@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
 import type { GeocodeResult } from '@/lib/types';
-import type { LayerMetadataEntry } from '@/lib/map-export';
 import { SUELOS_SERVICE_NAME, type SuelosStatus } from '@/lib/suelos';
 import { HUMEDALES_SERVICE_NAME, type HumedalesStatus } from '@/lib/humedales';
 import type { RelieveModo } from '@/lib/relieve';
@@ -42,6 +41,8 @@ import { kmlDisplayName } from '@/lib/kml';
 import type { Punto } from '@/lib/medicion';
 import { track } from '@/lib/analytics';
 import { buildExportMetadata } from '@/lib/export-metadata';
+import { canvasAJpeg, type MapaAnexo } from '@/lib/ficha-anexo-pdf';
+import type { ExtensionExport, LayerMetadataEntry, MapExportHandle } from '@/lib/map-export';
 import { serializeDestinos } from '@/lib/destinos';
 import { extensionRobusta } from '@/lib/encuadre';
 import { withDataset } from '@/lib/dataset';
@@ -116,8 +117,12 @@ const ShareIcon = (
  *  Acepta `{ metadata }` opcional: page.tsx construye el cajetín de
  *  trazabilidad legal en el momento del click (con los filtros vigentes) y
  *  se lo pasa para que MapView lo reenvíe a `exportMapToPng`. */
-type MapExportArgs = { metadata?: LayerMetadataEntry[] };
-type MapExportFn = (args?: MapExportArgs) => Promise<void>;
+/** Leyenda de lo que la ficha dibuja, para el mapa del anexo PDF (mismos
+ *  colores que `useFichaPredioLayer`). */
+const CAJETIN_ANEXO: LayerMetadataEntry[] = [
+  { title: 'Predio analizado', details: '', color: 'hsl(153, 40%, 32%)', shape: 'square' },
+  { title: 'Transacciones del anexo', details: 'Las más cercanas al predio', color: '#7c3aed', shape: 'dot' },
+];
 
 // La query con que se abrió la pestaña, leída una sola vez: las escrituras
 // posteriores del permalink (replaceState) no deben volver a montar la app.
@@ -357,7 +362,12 @@ function SigApp({ initial }: { initial: PermalinkState }) {
 
   // Ficha del predio: el polígono que «Medir» entregó y la respuesta vigente
   // (sus comparables se dibujan en el mapa).
-  const [predioAnalizado, setPredioAnalizado] = useState<{ geometry: PoligonoGeoJson; origen: string } | null>(null);
+  const [predioAnalizado, setPredioAnalizado] = useState<{
+    geometry: PoligonoGeoJson;
+    origen: string;
+    /** Vértices UTM pegados: el anexo advierte el datum. */
+    desdeUtm: boolean;
+  } | null>(null);
   const predioGeometry = predioAnalizado?.geometry ?? null;
   const [fichaPredio, setFichaPredio] = useState<FichaPredio | null>(null);
   const cerrarFicha = useCallback(() => {
@@ -367,18 +377,18 @@ function SigApp({ initial }: { initial: PermalinkState }) {
 
   // Toda entrada de la ficha del predio pasa por aquí: polígono dibujado con
   // «Medir», vértices UTM pegados, una capa KML o el predio CIREN por ROL.
-  const analizarPredio = useCallback((geometry: PoligonoGeoJson, origen: string) => {
+  const analizarPredio = useCallback((geometry: PoligonoGeoJson, origen: string, desdeUtm = false) => {
     setActivePanel(null);
     setDrawerOpen(false);
     setFichaPredio(null);
-    setPredioAnalizado({ geometry, origen });
+    setPredioAnalizado({ geometry, origen, desdeUtm });
   }, []);
   const handleAnalizarPredio = useCallback(
     (vertices: Punto[]) => analizarPredio(poligonoDesdeVertices(vertices), 'Polígono dibujado'),
     [analizarPredio],
   );
   const handleAnalizarUtm = useCallback(
-    (vertices: Punto[]) => analizarPredio(poligonoDesdeVertices(vertices), `${vertices.length} vértices UTM`),
+    (vertices: Punto[]) => analizarPredio(poligonoDesdeVertices(vertices), `${vertices.length} vértices UTM`, true),
     [analizarPredio],
   );
   const handleAnalizarRural = useCallback(() => {
@@ -560,19 +570,18 @@ function SigApp({ initial }: { initial: PermalinkState }) {
     if (layer && geometry) analizarPredio(geometry, `KML · ${kmlDisplayName(layer)}`);
   }, [analizarPredio, kmlLayers]);
 
-  const mapExportRef = useRef<MapExportFn | null>(null);
+  const mapExportRef = useRef<MapExportHandle | null>(null);
   const [exporting, setExporting] = useState(false);
   // Fallo del export. El PNG es el anexo del informe de tasación: si la
   // captura revienta, el usuario tiene que enterarse. Hasta la auditoría del
   // 2026-08-28 el botón volvía a su estado normal sin decir nada y la
   // excepción moría en la consola (ver docs/auditoria-ux-2026-08.md).
   const [exportError, setExportError] = useState<string | null>(null);
-  const handleExportClick = useCallback(async () => {
-    if (exporting || !mapExportRef.current) return;
-    setExporting(true);
-    setExportError(null);
-    try {
-      const metadata = buildExportMetadata({
+  // Cajetín de trazabilidad con el estado vigente; lo usan el PNG y el mapa
+  // del anexo PDF de la ficha.
+  const construirCajetin = useCallback(
+    () =>
+      buildExportMetadata({
         showBioclima,
         bioclimaVariable,
         showPoints,
@@ -607,8 +616,24 @@ function SigApp({ initial }: { initial: PermalinkState }) {
         rol,
         stats,
         kmlLayers,
-      });
-      await mapExportRef.current({ metadata });
+      }),
+    [
+      showBioclima, bioclimaVariable,
+      showPoints, showProtected, showUrbanLimit, showComunas, showRedVial,
+      showRedDrenaje, showLineasTransmision, showSuelos, showCatastroFruticola, showVegetacional, showHumedales, showPropiedadesRurales,
+      showNdviVisual, showRelieve, relieveModo,
+      showHexbins, hexbinStatus,
+      comuna, anioFrom, anioTo, fechaDesde, fechaHasta, montoMin, montoMax, montoUnidad, supMin, supMax, destinos, predio, rol,
+      stats, kmlLayers,
+    ],
+  );
+
+  const handleExportClick = useCallback(async () => {
+    if (exporting || !mapExportRef.current) return;
+    setExporting(true);
+    setExportError(null);
+    try {
+      await mapExportRef.current({ metadata: construirCajetin() });
       track('export_png', { ok: true });
     } catch (err) {
       track('export_png', { ok: false });
@@ -618,16 +643,29 @@ function SigApp({ initial }: { initial: PermalinkState }) {
     } finally {
       setExporting(false);
     }
-  }, [
-    exporting,
-    showBioclima, bioclimaVariable,
-    showPoints, showProtected, showUrbanLimit, showComunas, showRedVial,
-    showRedDrenaje, showLineasTransmision, showSuelos, showCatastroFruticola, showVegetacional, showHumedales, showPropiedadesRurales,
-    showNdviVisual, showRelieve, relieveModo,
-    showHexbins, hexbinStatus,
-    comuna, anioFrom, anioTo, fechaDesde, fechaHasta, montoMin, montoMax, montoUnidad, supMin, supMax, destinos, predio, rol,
-    stats, kmlLayers,
-  ]);
+  }, [exporting, construirCajetin]);
+
+  // Mapa del anexo PDF: encuadra el predio y sus comparables y devuelve la
+  // captura como JPEG. `null` = el anexo sale igual, sin mapa.
+  const capturarMapaPredio = useCallback(
+    async (extension: ExtensionExport): Promise<MapaAnexo | null> => {
+      if (exporting || !mapExportRef.current) return null;
+      setExporting(true);
+      try {
+        const canvas = await mapExportRef.current({
+          metadata: [...CAJETIN_ANEXO, ...construirCajetin()],
+          encuadre: extension,
+        });
+        return canvas ? canvasAJpeg(canvas) : null;
+      } catch (err) {
+        console.error('[anexo] captura del mapa:', err);
+        return null;
+      } finally {
+        setExporting(false);
+      }
+    },
+    [exporting, construirCajetin],
+  );
 
 
   // Analítica: qué filtros se usan. Solo los NOMBRES de los campos, nunca sus
@@ -1111,6 +1149,8 @@ function SigApp({ initial }: { initial: PermalinkState }) {
               <FichaPredioPanel
                 geometry={predioGeometry}
                 origen={predioAnalizado?.origen ?? ''}
+                desdeUtm={predioAnalizado?.desdeUtm ?? false}
+                capturarMapa={capturarMapaPredio}
                 onFicha={setFichaPredio}
                 onCerrar={cerrarFicha}
               />

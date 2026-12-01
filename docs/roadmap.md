@@ -754,8 +754,9 @@ respuesta calculada, no solo un mapa. Diseño y decisiones en
 - [ ] Humedales MMA en la ficha (CC0, se puede cargar; ver la duda de espacio).
 - [ ] NDVI histórico del polígono (la serie `/api/ndvi/serie` se retiró el
       2026-11-19; recuperarla del historial de git si vuelve a hacer falta).
-- [ ] Anexo **PDF** de la ficha (mapa + tablas + fuentes + avisos de
-      licencia) y export **GeoPackage**.
+- [x] Anexo **PDF** de la ficha (mapa + tablas + fuentes + avisos de
+      licencia) — 2026-12-01, v0.6.0.
+- [ ] Export **GeoPackage** de la ficha.
 - [~] Comparables: *hecho* «solo superficie similar» (½× a 2× del predio,
       `sup_min`/`sup_max`); *falta* rango de fechas y excluir las
       inscripciones del propio predio.
@@ -1686,8 +1687,8 @@ dirección del producto. Al retomar, el horizonte activo es el primero con
   pendiente media, clases de suelo (% por clase CIREN), cobertura CONAF,
   NDVI histórico, distancia a camino/río/línea eléctrica/área protegida,
   si cae en límite urbano y transacciones CBR comparables cercanas.
-- Exportar esa ficha como **anexo PDF** con mapa, leyenda, fuentes y
-  vintages (cumple la regla de los tres lugares de atribución).
+- ~~Exportar esa ficha como **anexo PDF** con mapa, leyenda, fuentes y
+  vintages~~ — hecho el 2026-12-01 (v0.6.0).
 - [~] **Comparables**: selección de transacciones por cercanía + destino +
   superficie, con su estadística (mediana, P25/P75) y su mapa. *Hecho:*
   cercanía, destino y superficie similar; *falta:* filtros de fecha.

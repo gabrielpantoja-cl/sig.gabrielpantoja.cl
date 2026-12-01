@@ -23,7 +23,13 @@ import {
   type BasemapId,
 } from '@/lib/basemap';
 import type { Feature, Geometry } from 'geojson';
-import { downloadCanvas, exportFilename, exportMapToPng, type LayerMetadataEntry } from '@/lib/map-export';
+import {
+  conEncuadre,
+  downloadCanvas,
+  exportFilename,
+  exportMapToPng,
+  type MapExportHandle,
+} from '@/lib/map-export';
 import { type NdviVisualEstado } from '@/lib/ndvi-visual';
 import { categoryColor, type ProtectedAreaProps } from '@/lib/protected-areas';
 import {
@@ -268,9 +274,7 @@ export default function MapView({
    *  cuando el usuario lo pulsa, `mapExportRef.current()` rasteriza y descarga
    *  la vista actual. Se re-bindea en cada cambio de flags para que la closure
    *  capture los toggles vigentes al momento del click. */
-  mapExportRef?: MutableRefObject<
-    ((args?: { metadata?: LayerMetadataEntry[] }) => Promise<void>) | null
-  >;
+  mapExportRef?: MutableRefObject<MapExportHandle | null>;
   /** «Analizar predio» de la herramienta Medir: vértices de la superficie elegida. */
   onAnalizarPredio?: (vertices: Punto[]) => void;
   /** Polígono de la ficha del predio abierta; MapView lo dibuja y lo encuadra. */
@@ -393,8 +397,12 @@ export default function MapView({
     if (!mapExportRef) return;
     mapExportRef.current = async (args) => {
       const map = mapRef.current;
-      if (!map) return;
-      const canvas = await exportMapToPng(map, {
+      if (!map) return null;
+      let incompleta = false;
+      const capturar = () => exportMapToPng(map, {
+        onTimeout: () => {
+          incompleta = true;
+        },
         showPoints,
         showProtected,
         showUrbanLimit,
@@ -416,7 +424,12 @@ export default function MapView({
         metadata: args?.metadata,
         mediciones: measureFixedRef.current,
       });
-      downloadCanvas(canvas, exportFilename());
+      if (args?.encuadre) {
+        const canvas = await conEncuadre(map, args.encuadre, capturar);
+        return incompleta ? null : canvas;
+      }
+      downloadCanvas(await capturar(), exportFilename());
+      return null;
     };
     return () => {
       mapExportRef.current = null;

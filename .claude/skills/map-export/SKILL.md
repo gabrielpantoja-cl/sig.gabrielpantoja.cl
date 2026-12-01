@@ -30,6 +30,11 @@ exportFilename / downloadCanvas
 The whole capture runs inside `Promise.race` with `EXPORT_TIMEOUT_MS` (8 s):
 a hung tile must never leave the perito without a file.
 
+The ficha's PDF annex reuses this pipeline: `mapExportRef({ metadata,
+encuadre })` runs it inside `conEncuadre` (integer zoom, wait, restore) and
+returns the canvas instead of downloading; `null` means the capture timed out
+(`onTimeout`). A change here shows up in both outputs.
+
 ## Hard rules
 
 1. **Capture what the user sees, in the order they see it.** The export does

@@ -1018,7 +1018,70 @@ export type MapExportOptions = LayerExportFlags & {
   /** Mediciones fijadas con «Medir»: sus etiquetas (las líneas ya están en el
    *  canvas vectorial). */
   mediciones?: readonly MedicionExport[];
+  /** La captura base venció `EXPORT_TIMEOUT_MS`: el canvas solo trae el marco.
+   *  El anexo PDF lo usa para decir «mapa no disponible». */
+  onTimeout?: () => void;
 };
+
+/** [[sur, oeste], [norte, este]]. */
+export type ExtensionExport = [[number, number], [number, number]];
+
+export type MapExportRequest = {
+  metadata?: LayerMetadataEntry[];
+  /** Con encuadre no se descarga nada: el mapa vuela ahí, se captura, vuelve
+   *  a la vista del usuario y se devuelve el canvas (anexo PDF). */
+  encuadre?: ExtensionExport;
+};
+
+/** Handle imperativo que MapView publica para la página. Devuelve el canvas
+ *  solo cuando se pidió con `encuadre` y la captura salió completa. */
+export type MapExportHandle = (args?: MapExportRequest) => Promise<HTMLCanvasElement | null>;
+
+const ENCUADRE_PADDING_PX = 40;
+const ENCUADRE_ZOOM_MAX = 17;
+/** Pausa fija tras mover el mapa: agrupamiento CBR y debounce de los rasters. */
+const ENCUADRE_ASENTAR_MS = 1500;
+const ENCUADRE_ESPERA_MAX_MS = 6000;
+
+const esperar = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+function mapaCargando(map: L.Map): boolean {
+  let cargando = false;
+  map.eachLayer((layer) => {
+    if (layer instanceof L.TileLayer && layer.isLoading()) cargando = true;
+  });
+  return (
+    cargando ||
+    Array.from(map.getPanes().overlayPane.querySelectorAll('img')).some((img) => !img.complete)
+  );
+}
+
+/**
+ * Encuadra `extension`, espera a que carguen las teselas, ejecuta `capturar` y
+ * devuelve el mapa a la vista que tenía, pase lo que pase. El zoom se fuerza a
+ * entero: el compositor de teselas calcula su grilla sobre el zoom del mapa y
+ * con un nivel fraccionario (`zoomSnap` 0,25) quedarían corridas.
+ */
+export async function conEncuadre<T>(
+  map: L.Map,
+  extension: ExtensionExport,
+  capturar: () => Promise<T>,
+): Promise<T> {
+  const centro = map.getCenter();
+  const zoom = map.getZoom();
+  const bounds = L.latLngBounds(extension);
+  const margen = L.point(ENCUADRE_PADDING_PX * 2, ENCUADRE_PADDING_PX * 2);
+  const ideal = map.getBoundsZoom(bounds, false, margen);
+  try {
+    map.setView(bounds.getCenter(), Math.min(ENCUADRE_ZOOM_MAX, Math.floor(ideal)), { animate: false });
+    await esperar(ENCUADRE_ASENTAR_MS);
+    const limite = Date.now() + ENCUADRE_ESPERA_MAX_MS;
+    while (mapaCargando(map) && Date.now() < limite) await esperar(100);
+    return await capturar();
+  } finally {
+    map.setView(centro, zoom, { animate: false });
+  }
+}
 
 export type MedicionExport = { anchor: L.LatLngExpression; texto: string };
 
@@ -1049,6 +1112,7 @@ export async function exportMapToPng(
   let timeoutHandle: ReturnType<typeof setTimeout> | null = null;
   const timeoutPromise = new Promise<HTMLCanvasElement>((resolve) => {
     timeoutHandle = setTimeout(() => {
+      opts.onTimeout?.();
       // Devolvemos un canvas en blanco del tamaño del mapa: el drawFrame
       // añadirá el norte/escala/atribución encima, así que el usuario ve
       // explícitamente que la captura base falló.
