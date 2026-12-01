@@ -13,6 +13,10 @@
 
 import type { Comparable, FichaPredio, PoligonoGeoJson } from '@/lib/analisis-predio';
 
+/** Aviso que acompaña toda descarga de la ficha (GeoJSON y anexo PDF). */
+export const AVISO_FICHA =
+  'Análisis referencial. La superficie legal es la del plano o el título; los comparables son inscripciones, no una tasación.';
+
 const redondear = (v: number, d: number) => Math.round(v * 10 ** d) / 10 ** d;
 
 export function fichaAGeoJson(
@@ -52,7 +56,7 @@ export function fichaAGeoJson(
       comparables_radio_m: comparables?.radioM ?? null,
       comparables_total: comparables?.total ?? null,
       fuentes: ficha.fuentes.map((f) => `${f.fuente}${f.descargado ? ` (${f.descargado})` : ''}`).join('; '),
-      aviso: 'Análisis referencial. La superficie legal es la del plano o el título; los comparables son inscripciones, no una tasación.',
+      aviso: AVISO_FICHA,
     },
   };
 

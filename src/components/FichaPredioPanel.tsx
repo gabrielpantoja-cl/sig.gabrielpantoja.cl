@@ -5,6 +5,11 @@ import { track } from '@/lib/analytics';
 import { destinoLabel } from '@/lib/hexbins';
 import { formatoDistancia, formatoSuperficie } from '@/lib/medicion';
 import { comparablesACsv, fichaAGeoJson } from '@/lib/ficha-export';
+import { ha, pct, porHa, ppm2 } from '@/lib/ficha-formato';
+import { extensionAnexo, fichaAAnexo, nombreAnexo } from '@/lib/ficha-anexo';
+import { anexoAPdf, type MapaAnexo } from '@/lib/ficha-anexo-pdf';
+import type { ExtensionExport } from '@/lib/map-export';
+import { APP_VERSION } from '@/lib/version';
 import {
   PENDIENTE_CLASES,
   RELIEVE_ATTRIBUTION,
@@ -22,18 +27,6 @@ import {
 } from '@/lib/analisis-predio';
 
 const RADIOS_M = [1_000, 3_000, 5_000, 10_000, 20_000];
-
-const ha = (v: number) => `${v.toLocaleString('es-CL', { maximumFractionDigits: v < 10 ? 2 : 1 })} ha`;
-const pct = (v: number) => `${v.toLocaleString('es-CL', { maximumFractionDigits: v < 1 ? 2 : 0 })} %`;
-const clp = (v: number | null) =>
-  v === null ? '—' : `$${Math.round(v).toLocaleString('es-CL')}`;
-/**
- * $/m² como lo lee un tasador: en suelo agrícola el número útil es $/ha. La
- * unidad la fija la mediana de la fila, así P25 y P75 se leen en la misma.
- */
-const porHa = (mediana: number | null) => mediana !== null && mediana < 10_000;
-const ppm2 = (v: number | null, enHa: boolean) =>
-  v === null ? '—' : enHa ? `${clp(v * 10_000)}/ha` : `${clp(v)}/m²`;
 
 function descargar(contenido: string, tipo: string, nombre: string) {
   const url = URL.createObjectURL(new Blob([contenido], { type: tipo }));
@@ -78,12 +71,18 @@ function Bloque({ titulo, children }: { titulo: string; children: React.ReactNod
 export function FichaPredioPanel({
   geometry,
   origen,
+  desdeUtm,
+  capturarMapa,
   onFicha,
   onCerrar,
 }: {
   geometry: PoligonoGeoJson;
   /** De dónde salió el polígono («Polígono dibujado», «KML · Lote 3»…). */
   origen: string;
+  /** El polígono se ingresó por vértices UTM. */
+  desdeUtm: boolean;
+  /** Captura del mapa encuadrado para el anexo PDF; `null` si no se pudo. */
+  capturarMapa: (extension: ExtensionExport) => Promise<MapaAnexo | null>;
   /** Ficha vigente (o null mientras carga), para dibujar los comparables en el mapa. */
   onFicha: (ficha: FichaPredio | null) => void;
   onCerrar: () => void;
@@ -144,6 +143,37 @@ export function FichaPredioPanel({
   }, [clave, cuerpo, qs]);
 
   const ficha = vigente?.tipo === 'ok' ? vigente.ficha : null;
+
+  const [anexo, setAnexo] = useState<'listo' | 'generando' | 'error'>('listo');
+  // El estado no se actualiza a tiempo ante un doble clic; la ref sí.
+  const generandoRef = useRef(false);
+  const generarAnexo = async (actual: FichaPredio) => {
+    if (generandoRef.current) return;
+    generandoRef.current = true;
+    setAnexo('generando');
+    try {
+      // La hora y los filtros son los del clic, no los del final de la captura.
+      const generado = new Date();
+      const modelo = fichaAAnexo(actual, {
+        origen,
+        version: APP_VERSION,
+        generado,
+        superficieSimilarHa: similar ? superficieHa : null,
+        desdeUtm,
+      });
+      const mapa = await capturarMapa(extensionAnexo(geometry, actual));
+      const doc = await anexoAPdf(modelo, mapa);
+      await doc.save(nombreAnexo(generado), { returnPromise: true });
+      setAnexo('listo');
+      track('export_data', { format: 'ficha_pdf' });
+    } catch (err) {
+      console.error('[anexo] generación del PDF:', err);
+      setAnexo('error');
+    } finally {
+      generandoRef.current = false;
+    }
+  };
+  const generando = anexo === 'generando';
 
   return (
     <section
@@ -306,6 +336,7 @@ export function FichaPredioPanel({
               <span className="opacity-70">Radio</span>
               <select
                 value={radioM}
+                disabled={generando}
                 onChange={(e) => setRadioM(Number(e.target.value))}
                 className="rounded border border-black/15 bg-transparent px-1 py-0.5 dark:border-white/20"
               >
@@ -319,6 +350,7 @@ export function FichaPredioPanel({
                 <input
                   type="checkbox"
                   checked={similar}
+                  disabled={generando}
                   onChange={(e) => setSimilar(e.target.checked)}
                   className="accent-[hsl(153_28%_35%)]"
                 />
@@ -370,7 +402,22 @@ export function FichaPredioPanel({
               ))}
           </Bloque>
 
+          {anexo === 'error' && (
+            <p role="alert" className="mb-1 rounded border border-red-500/35 bg-red-500/10 px-2 py-1.5 text-red-800 dark:text-red-200">
+              No se pudo generar el anexo PDF. Vuelve a intentar.
+            </p>
+          )}
           <div className="flex gap-2 border-t border-black/10 py-2 dark:border-white/10">
+            <button
+              type="button"
+              onClick={() => generarAnexo(ficha)}
+              disabled={generando}
+              aria-busy={generando}
+              className="flex-1 rounded-md border border-[hsl(153_28%_35%)] bg-[hsl(153_28%_35%)] px-2 py-1 font-medium text-white disabled:opacity-50"
+              title="Documento A4 con mapa, tablas, fuentes y avisos para el informe de tasación"
+            >
+              {generando ? 'Generando…' : 'Anexo PDF'}
+            </button>
             <button
               type="button"
               onClick={() => {

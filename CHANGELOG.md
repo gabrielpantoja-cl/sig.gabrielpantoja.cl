@@ -21,6 +21,19 @@ versionado.
 
 ## No publicado
 
+## [0.6.0] — 2026-12-01
+
+### Añadido
+
+- **Anexo PDF de la ficha del predio.** El botón «Anexo PDF» descarga un
+  documento A4 para el informe de tasación: mapa del predio y sus
+  comparables, resumen por sección, clases de pendiente, estadísticas por
+  destino SII, detalle de las transacciones más cercanas (apaisado), fuentes y
+  avisos de licencia. Se genera en el navegador (jsPDF + autotable, cargados
+  al hacer clic): ni el polígono ni el PDF salen del dispositivo. Las
+  secciones que no se pudieron consultar aparecen como tales, y si la captura
+  del mapa falla el documento sale igual, sin él.
+
 ### Cambiado
 
 - **Clústeres CBR como anillos monocromáticos sin conteo.** Se retiró
