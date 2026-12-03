@@ -43,6 +43,7 @@ import {
   PROPIEDADES_RURALES_DISCLAIMER,
 } from '@/lib/propiedades-rurales';
 import type { ConsultaSeccion } from '@/lib/consulta-punto';
+import { IPT_ATTRIBUTION, IPT_DISCLAIMER, type IptPoligono, type IptPuntoResult } from '@/lib/ipt';
 import {
   HUMEDALES_ATTRIBUTION,
   HUMEDALES_DISCLAIMER,
@@ -594,6 +595,57 @@ export function buildHumedalesPopup(results: HumedalIdentifyResult[]): string {
   return (
     `<div style="font-size:0.8rem;line-height:1.45;min-width:230px;max-width:320px">${body}` +
     `<div style="margin-top:.4rem;font-size:.62rem;opacity:.55">${esc(HUMEDALES_DISCLAIMER)}<br/>${esc(HUMEDALES_ATTRIBUTION)}</div></div>`
+  );
+}
+
+function normaIpt(z: IptPoligono): [string, string][] {
+  const n = z.norma;
+  if (!n) {
+    return z.tipo !== 'zonificacion' ? [] : [[
+      'Subdivisión mínima',
+      z.sdpmFuente ? `${esc(z.sdpmFuente)} (según MINVU)` : 'Norma no cargada: ver ordenanza local',
+    ]];
+  }
+  const rows: [string, string][] = [['Subdivisión mínima', `<strong>${n.sdpmM2.toLocaleString('es-CL')} m²</strong>`]];
+  const campos: [string, string | null][] = [
+    ['Altura máxima', n.alturaMax],
+    ['Agrupamiento', n.agrupamiento],
+    ['Ocupación de suelo', n.cos],
+    ['Constructibilidad', n.constructibilidad],
+    ['Densidad máxima', n.densidadMax],
+  ];
+  for (const [label, valor] of campos) if (valor) rows.push([label, esc(valor)]);
+  const fuente = [externalLink(n.url, 'Ordenanza'), esc(`pág. ${n.pagina}, revisado ${n.verificado}`)];
+  rows.push(['Norma', fuente.filter(Boolean).join(' · ')]);
+  return rows;
+}
+
+/** Zonas del plan regulador que contienen el punto (sección de la consulta). */
+export function buildIptPopup(result: IptPuntoResult): string {
+  const bloques = result.zonas.slice(0, 6).map((z) => {
+    const rows: [string, string][] = [];
+    const lugar = [z.comuna, z.localidad !== z.comuna ? z.localidad : null].filter(Boolean).join(' · ');
+    if (lugar) rows.push(['Comuna', esc(lugar)]);
+    if (z.usosPermitidos) rows.push(['Usos permitidos', esc(z.usosPermitidos)]);
+    if (z.usosProhibidos) rows.push(['Usos prohibidos', esc(z.usosProhibidos)]);
+    rows.push(...normaIpt(z));
+    if (z.publicacionDo) rows.push(['Diario Oficial', esc(z.publicacionDo)]);
+    const titulo = z.nombre && z.zona && z.nombre.startsWith(z.zona) ? z.nombre : [z.zona, z.nombre].filter(Boolean).join(' · ');
+    const clase = z.tipo === 'riesgo' ? 'Área de riesgo · ' : z.tipo === 'proteccion' ? 'Área de protección · ' : '';
+    return (
+      `<div style="font-weight:600;font-size:.92rem">${esc(titulo || 'Zona sin código')}</div>` +
+      `<div style="opacity:.7">${esc(clase + z.instrumento)}</div>` +
+      `<table style="border-collapse:collapse">${popupRows(rows)}</table>`
+    );
+  });
+  const parcial = result.incompleto
+    ? '<div style="margin-top:.35rem;color:#b91c1c">Un servicio del MINVU no respondió: la lista puede estar incompleta.</div>'
+    : '';
+  return (
+    `<div style="font-size:0.8rem;line-height:1.45;min-width:230px;max-width:320px">` +
+    bloques.join('<hr style="margin:.45rem 0;border:0;border-top:1px solid rgba(0,0,0,.12)"/>') +
+    parcial +
+    `<div style="margin-top:.4rem;font-size:.62rem;opacity:.55">${esc(IPT_DISCLAIMER)}<br/>${esc(IPT_ATTRIBUTION)}</div></div>`
   );
 }
 

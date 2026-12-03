@@ -14,6 +14,7 @@ import { formatoGrados, lecturaCursor } from '@/lib/coordenadas';
 import { AVISO_FICHA } from '@/lib/ficha-export';
 import { clp, ha, pct, porHa, ppm2 } from '@/lib/ficha-formato';
 import { destinoLabel } from '@/lib/hexbins';
+import { IPT_DISCLAIMER } from '@/lib/ipt';
 import { formatoDistancia, formatoSuperficie } from '@/lib/medicion';
 import {
   RELIEVE_ATTRIBUTION,
@@ -140,6 +141,23 @@ function resumen(ficha: FichaPredio, opciones: OpcionesAnexo): [string, string][
                 (i) =>
                   `${i.instrumento ?? 'Instrumento'} ${i.nombre ?? ''}${i.publicacionDo ? `, D.O. ${fecha(i.publicacionDo)}` : ''}`,
               ),
+            ].join('\n'),
+      ),
+    ],
+    [
+      'Plan regulador (MINVU)',
+      segun(ficha.zonificacion, (z) =>
+        z.zonas.length === 0
+          ? 'Sin zona de plan regulador en los datos del MINVU.'
+          : [
+              ...z.zonas.map(
+                (x) =>
+                  `${x.zona ?? 'Sin código'} (${x.instrumento}): ${ha(x.ha)}, ${pct(x.pct)}` +
+                  (x.norma
+                    ? `. Subdivisión mínima ${entero(x.norma.sdpmM2)} m² (ordenanza pág. ${x.norma.pagina}), hasta ${x.lotes} lote(s) por superficie`
+                    : ''),
+              ),
+              IPT_DISCLAIMER,
             ].join('\n'),
       ),
     ],

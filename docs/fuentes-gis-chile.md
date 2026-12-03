@@ -22,7 +22,7 @@ siempre el **organismo productor** del dato (regla 1 de la receta en
 | Organismo | Qué sirve | Acceso | Usada en |
 |---|---|---|---|
 | **MMA** — Ministerio del Medio Ambiente | Registro Nacional de Áreas Protegidas (RNAP), 12 categorías legales | Descarga GeoJSON, licencia CC0 | Capa áreas protegidas |
-| **MINVU** — geoide.minvu.cl | Instrumentos de Planificación Territorial: límites urbanos, PRC, zonificación | ArcGIS REST (`outSR=4326&f=geojson` OK) | Capa límite urbano |
+| **MINVU** — geoide.minvu.cl | Instrumentos de Planificación Territorial: límites urbanos, PRC, zonificación | ArcGIS REST (`outSR=4326&f=geojson` OK) | Capa límite urbano; zonificación PRC/PRI (`IPT/PRC_<Región>`, `PRI_*`, `PRMS`…, MapServer `export`/`identify` y FeatureServer `query`) |
 | **SUBDERE** vía geoportal.cl | División Político-Administrativa (comunas/provincias/regiones, 1:50.000, DPA 2023) | Zip shapefile (~311 MB) del catálogo geoportal.cl | Capa límites comunales |
 | **MOP — Dirección de Vialidad** — mapasvialidad.mop.gob.cl | Red Vial Nacional completa (toponimia oficial, ROL, clasificación, carpeta, concesiones) + Puentes | Zip Shp/Gdb/Kmz con vintage en el nombre (`Red_Vial_2026_06_30_shp.zip`) | Capa red caminera |
 | **DGA** (MOP) — ArcGIS REST `services3.arcgis.com/aSoEm9TBK2shtWjP` | Red hidrográfica nacional: ríos + esteros con nombre oficial BNA + jerarquía de cuencas | FeatureServer `Ríos` + `Esteros` (paginado `resultRecordCount=1000`). La Mapoteca Digital HTML (`dga.mop.gob.cl/.../mapoteca`) está caída (404) desde 2026-07 — el REST es la única vía estable | Capa red de drenaje |

@@ -13,6 +13,7 @@
  * evento de analítica lleva solo el número de vértices, nunca coordenadas.
  */
 
+import type { IptPoligono } from '@/lib/ipt';
 import { superficieM2, type Punto } from '@/lib/medicion';
 import type { RelieveZonal } from '@/lib/zonal';
 
@@ -236,6 +237,17 @@ export interface LimiteUrbanoPredio {
   instrumentos: InstrumentoUrbano[];
 }
 
+export type ZonaPredio = IptPoligono & {
+  ha: number;
+  pct: number;
+  /** Superficie en la zona ÷ subdivisión mínima, hacia abajo. Indicativo; null sin norma. */
+  lotes: number | null;
+};
+
+export interface ZonificacionPredio {
+  zonas: ZonaPredio[];
+}
+
 export interface AreaProtegidaPredio {
   codRnap: string | null;
   nombre: string | null;
@@ -303,6 +315,8 @@ export interface FichaPredio {
   centroide: { lat: number; lng: number };
   comunas: Seccion<ComunaIntersectada[]>;
   limiteUrbano: Seccion<LimiteUrbanoPredio>;
+  /** Zonas del MINVU (PRC, PRI) consultadas en vivo; no se cargan en PostGIS. */
+  zonificacion: Seccion<ZonificacionPredio>;
   areasProtegidas: Seccion<AreasProtegidasPredio>;
   comparables: Seccion<ComparablesPredio>;
   /** Pendiente y cotas desde Copernicus GLO-30; `datos: null` = el predio es mar o más chico que una celda. */

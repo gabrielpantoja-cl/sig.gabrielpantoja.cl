@@ -20,6 +20,7 @@ const ficha = (puntos: Comparable[]): FichaPredio => ({
   centroide: { lat: -45.57, lng: -72.06 },
   comunas: { estado: 'ok', datos: [{ cut: '11101', comuna: 'Coyhaique', provincia: 'Coyhaique', region: 'Aysén', ha: 189.3, pct: 100 }] },
   limiteUrbano: { estado: 'sin-capa' },
+  zonificacion: { estado: 'error' },
   areasProtegidas: { estado: 'ok', datos: { areas: [], masCercana: { nombre: 'RN Coyhaique', designacion: 'Reserva Nacional', distanciaM: 2345.6 } } },
   comparables: {
     estado: 'ok',

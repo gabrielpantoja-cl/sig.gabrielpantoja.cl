@@ -21,6 +21,22 @@ versionado.
 
 ## No publicado
 
+## [0.7.0] — 2026-12-03
+
+### Añadido
+
+- **Zonificación del plan regulador (MINVU).** Capa «Zonificación PRC»
+  nacional, servida en vivo, y capa «Planes intercomunales (PRI/PRM)». «¿Qué
+  hay aquí?» responde zona, usos permitidos y prohibidos, y áreas de riesgo o
+  protección.
+- **Normas urbanísticas de Temuco** (27 zonas, Ordenanza Local actualizada a
+  noviembre de 2015): subdivisión predial mínima, altura, agrupamiento,
+  coeficientes y densidad, con la página de la ordenanza.
+- **Plan regulador en la ficha del predio**: superficie por zona y máximo
+  aritmético de lotes donde hay norma; también en el anexo PDF y el GeoJSON.
+- `npm run data:build:ipt` y `data:check:ipt` (índice de servicios del MINVU y
+  aviso de cambios).
+
 ## [0.6.0] — 2026-12-01
 
 ### Añadido

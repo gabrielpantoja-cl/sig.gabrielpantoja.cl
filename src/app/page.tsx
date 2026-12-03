@@ -427,6 +427,10 @@ function SigApp({ initial }: { initial: PermalinkState }) {
   const [vegetacionalStatus, setVegetacionalStatus] = useState<RemoteRasterStatus>({ kind: 'idle' });
   const [showHumedales, setShowHumedales] = useState(on('humedales'));
   const [humedalesStatus, setHumedalesStatus] = useState<HumedalesStatus>({ kind: 'idle' });
+  const [showZonificacionPrc, setShowZonificacionPrc] = useState(on('zonificacion_prc'));
+  const [zonificacionPrcStatus, setZonificacionPrcStatus] = useState<RemoteRasterStatus>({ kind: 'idle' });
+  const [showZonificacionPri, setShowZonificacionPri] = useState(on('zonificacion_pri'));
+  const [zonificacionPriStatus, setZonificacionPriStatus] = useState<RemoteRasterStatus>({ kind: 'idle' });
   const [showNdviVisual, setShowNdviVisual] = useState(on('ndvi_visual'));
   const [ndviVisualStatus, setNdviVisualStatus] = useState<NdviVisualEstado>({ kind: 'idle' });
   const [showRelieve, setShowRelieve] = useState(on('relieve'));
@@ -481,6 +485,8 @@ function SigApp({ initial }: { initial: PermalinkState }) {
     catastro_fruticola: showCatastroFruticola,
     vegetacional: showVegetacional,
     humedales: showHumedales,
+    zonificacion_prc: showZonificacionPrc,
+    zonificacion_pri: showZonificacionPri,
     propiedades_rurales: showPropiedadesRurales,
     sii_predios: showSiiPredios,
     ndvi_visual: showNdviVisual,
@@ -489,6 +495,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
     showPoints, showConservadores, showHexbins, showProtected, showUrbanLimit, showComunas,
     showRedVial, showRedDrenaje, showLineasTransmision, showSuelos, showBioclima,
     showCatastroFruticola, showVegetacional, showHumedales, showPropiedadesRurales, showSiiPredios, showNdviVisual, showRelieve,
+    showZonificacionPrc, showZonificacionPri,
   ]);
   // Permalink: todo lo que define la vista, menos el encuadre (que llega de
   // MapView en cada `moveend`). `satisfies` arriba obliga a que cada capa
@@ -595,6 +602,8 @@ function SigApp({ initial }: { initial: PermalinkState }) {
         showCatastroFruticola,
         showVegetacional,
         showHumedales,
+        showZonificacionPrc,
+        showZonificacionPri,
         showPropiedadesRurales,
         showNdviVisual,
         showRelieve,
@@ -622,6 +631,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
       showPoints, showProtected, showUrbanLimit, showComunas, showRedVial,
       showRedDrenaje, showLineasTransmision, showSuelos, showCatastroFruticola, showVegetacional, showHumedales, showPropiedadesRurales,
       showNdviVisual, showRelieve, relieveModo,
+      showZonificacionPrc, showZonificacionPri,
       showHexbins, hexbinStatus,
       comuna, anioFrom, anioTo, fechaDesde, fechaHasta, montoMin, montoMax, montoUnidad, supMin, supMax, destinos, predio, rol,
       stats, kmlLayers,
@@ -906,6 +916,12 @@ function SigApp({ initial }: { initial: PermalinkState }) {
           showHumedales={showHumedales}
           onToggleHumedales={setShowHumedales}
           humedalesStatus={humedalesStatus}
+          showZonificacionPrc={showZonificacionPrc}
+          onToggleZonificacionPrc={setShowZonificacionPrc}
+          zonificacionPrcStatus={zonificacionPrcStatus}
+          showZonificacionPri={showZonificacionPri}
+          onToggleZonificacionPri={setShowZonificacionPri}
+          zonificacionPriStatus={zonificacionPriStatus}
           showPropiedadesRurales={showPropiedadesRurales}
           onTogglePropiedadesRurales={setShowPropiedadesRurales}
           propiedadesRuralesStatus={propiedadesRuralesStatus}
@@ -970,6 +986,10 @@ function SigApp({ initial }: { initial: PermalinkState }) {
               showVegetacional={showVegetacional}
               showHumedales={showHumedales}
               onHumedalesStatus={setHumedalesStatus}
+              showZonificacionPrc={showZonificacionPrc}
+              onZonificacionPrcStatus={setZonificacionPrcStatus}
+              showZonificacionPri={showZonificacionPri}
+              onZonificacionPriStatus={setZonificacionPriStatus}
               showPropiedadesRurales={showPropiedadesRurales}
               showNdviVisual={showNdviVisual}
               onNdviVisualStatus={setNdviVisualStatus}

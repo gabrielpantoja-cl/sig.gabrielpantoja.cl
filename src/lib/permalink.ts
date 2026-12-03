@@ -45,6 +45,8 @@ export const PERMALINK_LAYERS = [
   'catastro_fruticola',
   'vegetacional',
   'humedales',
+  'zonificacion_prc',
+  'zonificacion_pri',
   'propiedades_rurales',
   'sii_predios',
   'ndvi_visual',

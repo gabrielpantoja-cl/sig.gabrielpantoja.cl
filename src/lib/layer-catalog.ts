@@ -131,6 +131,18 @@ export const LAYER_CATALOG = [
     keywords: 'capas dinamicas remotas servicios arcgis bajo demanda sentinel ndvi vegetacion humedales turberas',
     layers: [
       {
+        id: 'zonificacionPrc',
+        label: 'Zonificación PRC (plan regulador)',
+        summary: 'MINVU · zonas y usos de suelo',
+        description: 'Zonas del Plan Regulador Comunal: código, usos permitidos y prohibidos; subdivisión mínima donde la ordenanza está transcrita',
+      },
+      {
+        id: 'zonificacionPri',
+        label: 'Planes intercomunales (PRI/PRM)',
+        summary: 'MINVU · PRI, PRMS, PREMVAL',
+        description: 'Planes reguladores intercomunales y metropolitanos: uso de suelo, extensión urbana y riesgos, incluida el área rural normada',
+      },
+      {
         id: 'suelos',
         label: 'Suelos agrológicos (CIREN)',
         summary: 'CIREN · capacidad de uso I a VIII',

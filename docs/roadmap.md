@@ -1602,8 +1602,9 @@ economía del suelo, conservación). Se reparten luego en los horizontes H1–H5
       activas y obtiene un mapa de prioridad de restauración.
 - [ ] 🟢 **Cuentas de extensión SEEA EA por comuna**: hectáreas por tipo de
       ecosistema (CONAF + humedales) en una tabla descargable.
-- [ ] 🟢 **Planes reguladores comunales** completos (zonificación, no solo
-      el límite urbano).
+- [ ] 🟡 **Planes reguladores comunales**: zonificación publicada en v0.7.0;
+      faltan las normas de otras comunas (Valdivia primero), ver
+      [`plan-ipt.md`](./plan-ipt.md).
 - [ ] 🟢 **Cada capa enlaza su nota** en gabrielpantoja.cl (fuente o método),
       y las notas abren el SIG con un permalink a la vista que discuten.
 
@@ -1815,7 +1816,8 @@ actuar, confirmar fuente primaria, licencia y endpoint en
 - **Sitios prioritarios para la conservación** (MMA): muy alineada con el
   eje de conservación.
 - **Planes reguladores intercomunales y metropolitanos** (PRI/PRM): hoy solo
-  está el límite urbano; es una restricción clave en tasación periurbana.
+  está el límite urbano; es una restricción clave en tasación periurbana Fase 4 de
+  [`plan-ipt.md`](./plan-ipt.md).
 - **Período libre de heladas / agroclima**: buscar la capa oficial antes de
   derivarla de bioclima + relieve (ver «Banco de ideas»).
 - **Riesgos de desastre** (remoción en masa, tsunami, volcánico): refuerzan

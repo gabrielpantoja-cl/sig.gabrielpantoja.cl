@@ -129,7 +129,8 @@ export default function PrivacidadPage() {
             <strong>Polígonos, vértices y archivos KML:</strong> los KML se leen en tu navegador
             y se guardan en él (no en nuestro servidor) para que sigan ahí cuando vuelvas; se
             borran al quitarlos con ✕ o al borrar los datos del sitio. Cuando pides «Analizar predio», el polígono se envía al servidor para calcularlo y no se
-            guarda.
+            guarda. Para saber su zona del plan regulador, nuestro servidor consulta al MINVU el
+            rectángulo que lo rodea (no el polígono ni tu IP).
           </li>
         </ul>
       </Seccion>

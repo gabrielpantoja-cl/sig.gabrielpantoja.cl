@@ -12,6 +12,7 @@ import {
   buildConsultaPuntoPopup,
   buildHexbinPopup,
   buildHumedalesPopup,
+  buildIptPopup,
   buildRelieveResult,
   buildPropiedadRuralResult,
   buildProtectedPopup,
@@ -28,6 +29,14 @@ import {
   PROPIEDADES_RURALES_MIN_ZOOM,
   PROPIEDADES_RURALES_SERVICE_NAME,
 } from '@/lib/propiedades-rurales';
+import {
+  IPT_AMBITOS,
+  IPT_LABEL,
+  IPT_MIN_ZOOM,
+  IPT_PUNTO_URL,
+  IPT_SERVICE_NAME,
+  type IptPuntoResult,
+} from '@/lib/ipt';
 import type { ProtectedAreaProps } from '@/lib/protected-areas';
 import type { UrbanLimitProps } from '@/lib/urban-limit';
 import type { ComunaProps } from '@/lib/comunas';
@@ -41,6 +50,8 @@ export interface PointQueryFlags {
   vegetacional: boolean;
   propiedadesRurales: boolean;
   hexbins: boolean;
+  zonificacionPrc: boolean;
+  zonificacionPri: boolean;
 }
 
 export interface PointQueryLayers {
@@ -198,6 +209,19 @@ export function usePointQuery({
       }
       estatica<ProtectedAreaProps>('protegidas', 'Áreas protegidas · RNAP', protectedRef.current,
         buildProtectedPopup, 'Fuera de las áreas protegidas del RNAP.');
+      for (const ambito of IPT_AMBITOS) {
+        if (!(ambito === 'comunal' ? flags.zonificacionPrc : flags.zonificacionPri)) continue;
+        const id = `ipt-${ambito}`;
+        const titulo = `${IPT_LABEL[ambito]} · MINVU`;
+        remota<IptPuntoResult>(id, titulo, IPT_MIN_ZOOM[ambito], IPT_PUNTO_URL, IPT_SERVICE_NAME,
+          (data) =>
+            data.zonas.length
+              ? { id, titulo, estado: 'listo', html: buildIptPopup(data) }
+              : data.incompleto
+                ? { id, titulo, estado: 'error', mensaje: `No responde ${IPT_SERVICE_NAME}. El resto de la consulta sigue siendo válido.` }
+                : { id, titulo, estado: 'vacio', mensaje: 'Sin zona de este instrumento en los datos del MINVU para este punto.' },
+          new URLSearchParams({ ambito, punto: `${latlng.lng.toFixed(6)},${latlng.lat.toFixed(6)}` }).toString());
+      }
       if (flags.suelos) {
         remota<{ results?: { layerName?: string; soilClass?: string | null }[] }>('suelos', 'Suelos agrológicos · CIREN',
           SUELOS_MIN_ZOOM, SUELOS_IDENTIFY_URL, SUELOS_SERVICE_NAME, (data) => {

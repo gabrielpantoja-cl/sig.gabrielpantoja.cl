@@ -7,6 +7,7 @@ import {
 import { buildFilters } from '@/lib/filters';
 import { getSql, isUsingFallback } from '@/lib/neon';
 import { relieveEnPoligono } from '@/lib/relieve-raster';
+import { poligonosIpt, resumirZonas } from '@/lib/ipt-predio';
 import type { RelieveZonal } from '@/lib/zonal';
 import {
   MAX_BODY_BYTES,
@@ -23,6 +24,7 @@ import {
   type FuenteCapa,
   type LimiteUrbanoPredio,
   type Seccion,
+  type ZonificacionPredio,
 } from '@/lib/analisis-predio';
 
 /**
@@ -40,6 +42,9 @@ import {
  * y una sola proyección no sirve para todo Chile. Las capas están troceadas
  * con ST_Subdivide: el área de una feature es la SUMA de sus trozos (que no se
  * solapan), por eso se agrupa por `fid`.
+ *
+ * La zonificación (PRC/PRI) se pide al MINVU en vivo (`ipt-predio.ts`) y solo
+ * la intersección la calcula PostGIS.
  *
  * La pendiente y las cotas no salen de la base: se calculan en el momento
  * sobre Copernicus GLO-30 (`relieveEnPoligono`, la misma grilla y el mismo
@@ -184,6 +189,20 @@ export async function POST(req: Request) {
           ha: Number(r.m2) / 10_000,
         })),
       };
+    });
+
+    const zonificacion = seccion('zonificacion', async (): Promise<ZonificacionPredio> => {
+      const poligonos = await poligonosIpt(validacion.geometry);
+      if (poligonos.length === 0) return { zonas: [] };
+      const rows = (await sql.query(
+        `WITH ${PREDIO_CTE},
+         z AS (SELECT * FROM jsonb_to_recordset($2::jsonb) AS z(i int, g jsonb))
+         SELECT z.i, ST_Area(ST_Intersection(
+                  ST_MakeValid(ST_SetSRID(ST_GeomFromGeoJSON(z.g::text), 4326)), u.g)::geography) AS m2
+         FROM z, u`,
+        [geojson, JSON.stringify(poligonos.map((p, i) => ({ i, g: p.geometria })))],
+      )) as Record<string, unknown>[];
+      return resumirZonas(poligonos, new Map(rows.map((r) => [Number(r.i), Number(r.m2)])), totalM2);
     });
 
     const areasProtegidas = seccion('areas_protegidas', async (): Promise<AreasProtegidasPredio> => {
@@ -360,6 +379,7 @@ export async function POST(req: Request) {
       centroide: { lat: Number(base.lat), lng: Number(base.lng) },
       comunas: await comunas,
       limiteUrbano: await limiteUrbano,
+      zonificacion: await zonificacion,
       areasProtegidas: await areasProtegidas,
       comparables: await comparables,
       relieve: await relieve,

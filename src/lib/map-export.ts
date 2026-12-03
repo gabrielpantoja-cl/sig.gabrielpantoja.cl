@@ -931,6 +931,7 @@ function drawFrame(
   if (opts.showCatastroFruticola) atts.push(ATTRIBUTION_CATASTRO);
   if (opts.showVegetacional) atts.push(ATTRIBUTION_VEGETACIONAL);
   if (opts.showHumedales) atts.push(ATTRIBUTION_HUMEDALES);
+  if (opts.showZonificacionPrc || opts.showZonificacionPri) atts.push('MINVU · Instrumentos de Planificación Territorial (no reemplaza el CIP)');
   if (opts.showPropiedadesRurales) atts.push(ATTRIBUTION_PROPIEDADES_RURALES);
   if (opts.showHexbins) atts.push(ATTRIBUTION_HEXBINS);
   if (opts.showNdviVisual) atts.push(NDVI_VISUAL_ATTRIBUTION);
@@ -955,6 +956,8 @@ export type LayerExportFlags = {
   /** Humedales MMA. Los píxeles entran solos (L.ImageOverlay del overlayPane);
    *  la bandera solo agrega la atribución del PNG. */
   showHumedales: boolean;
+  showZonificacionPrc?: boolean;
+  showZonificacionPri?: boolean;
   showPropiedadesRurales: boolean;
   /** Mapa de calor de valor ($/m² por hexágono). Se rasteriza solo con la
    *  captura de vectores (es un L.geoJSON sobre el canvas compartido); esta

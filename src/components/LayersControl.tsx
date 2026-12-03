@@ -39,6 +39,7 @@ import {
   HUMEDALES_URBANOS_COLOR,
   type HumedalesStatus,
 } from '@/lib/humedales';
+import { IPT_ATTRIBUTION, IPT_COLOR, IPT_DISCLAIMER, IPT_MIN_ZOOM, IPT_SOURCE_URL } from '@/lib/ipt';
 import {
   CATASTRO_FRUTICOLA_ATTRIBUTION,
   CATASTRO_FRUTICOLA_LEGEND,
@@ -724,6 +725,12 @@ export function LayersControl({
   showHumedales,
   onToggleHumedales,
   humedalesStatus,
+  showZonificacionPrc,
+  onToggleZonificacionPrc,
+  zonificacionPrcStatus,
+  showZonificacionPri,
+  onToggleZonificacionPri,
+  zonificacionPriStatus,
   showPropiedadesRurales,
   onTogglePropiedadesRurales,
   propiedadesRuralesStatus,
@@ -796,6 +803,12 @@ export function LayersControl({
   showHumedales: boolean;
   onToggleHumedales: (v: boolean) => void;
   humedalesStatus: HumedalesStatus;
+  showZonificacionPrc: boolean;
+  onToggleZonificacionPrc: (v: boolean) => void;
+  zonificacionPrcStatus: RemoteRasterStatus;
+  showZonificacionPri: boolean;
+  onToggleZonificacionPri: (v: boolean) => void;
+  zonificacionPriStatus: RemoteRasterStatus;
   showPropiedadesRurales: boolean;
   onTogglePropiedadesRurales: (v: boolean) => void;
   propiedadesRuralesStatus: PropiedadesRuralesStatus;
@@ -905,10 +918,10 @@ export function LayersControl({
   );
   const hasActiveLegend = showConservadores || showHexbins || showProtected || showUrbanLimit || showComunas ||
     showRedVial || showRedDrenaje || showLineasTransmision || showSuelos || showBioclima ||
-    showCatastroFruticola || showVegetacional || showHumedales || showPropiedadesRurales || showSiiPredios || showNdviVisual || showRelieve;
+    showCatastroFruticola || showVegetacional || showHumedales || showZonificacionPrc || showZonificacionPri || showPropiedadesRurales || showSiiPredios || showNdviVisual || showRelieve;
   const activeLayerCount = [showConservadores, showHexbins, showProtected, showUrbanLimit, showComunas,
     showRedVial, showRedDrenaje, showLineasTransmision, showSuelos, showBioclima,
-    showCatastroFruticola, showVegetacional, showHumedales, showPropiedadesRurales, showSiiPredios, showNdviVisual, showRelieve].filter(Boolean).length;
+    showCatastroFruticola, showVegetacional, showHumedales, showZonificacionPrc, showZonificacionPri, showPropiedadesRurales, showSiiPredios, showNdviVisual, showRelieve].filter(Boolean).length;
   const catalogue = (
       <div className="space-y-0.5">
         <LayerGroupHeader id="cbr" />
@@ -1362,6 +1375,46 @@ export function LayersControl({
             </p>
           </LayerRow>
           {showHumedales && <RemoteStatusNotice status={humedalesStatus} provider="MMA" />}
+        </div>
+
+        <div>
+          <LayerRow
+            checked={showZonificacionPrc}
+            onChange={onToggleZonificacionPrc}
+            layerId="zonificacionPrc"
+            label="Zonificación PRC (plan regulador)"
+            controls={opacityControl('zonificacionPrc')}
+            swatch={<span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: IPT_COLOR.comunal }} />}
+          >
+            <p className="text-[0.6rem] leading-snug opacity-50">
+              {IPT_ATTRIBUTION}. Zonas del plan regulador comunal, servidas en vivo; la subdivisión mínima aparece donde la ordenanza está transcrita (Temuco). Los colores son los de cada plan.{' '}
+              <strong>Visible desde zoom {IPT_MIN_ZOOM.comunal}.</strong> Haz clic para ver la zona. {IPT_DISCLAIMER}{' '}
+              <a href={IPT_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="underline hover:opacity-100">
+                Ver fuente oficial →
+              </a>
+            </p>
+          </LayerRow>
+          {showZonificacionPrc && <RemoteStatusNotice status={zonificacionPrcStatus} provider="MINVU" />}
+        </div>
+
+        <div>
+          <LayerRow
+            checked={showZonificacionPri}
+            onChange={onToggleZonificacionPri}
+            layerId="zonificacionPri"
+            label="Planes intercomunales (PRI/PRM)"
+            controls={opacityControl('zonificacionPri')}
+            swatch={<span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: IPT_COLOR.intercomunal }} />}
+          >
+            <p className="text-[0.6rem] leading-snug opacity-50">
+              {IPT_ATTRIBUTION}. Planes intercomunales y metropolitanos, servidos en vivo. Los colores son los de cada plan.{' '}
+              <strong>Visible desde zoom {IPT_MIN_ZOOM.intercomunal}.</strong> Haz clic para ver la zona. {IPT_DISCLAIMER}{' '}
+              <a href={IPT_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="underline hover:opacity-100">
+                Ver fuente oficial →
+              </a>
+            </p>
+          </LayerRow>
+          {showZonificacionPri && <RemoteStatusNotice status={zonificacionPriStatus} provider="MINVU" />}
         </div>
 
         <div>
