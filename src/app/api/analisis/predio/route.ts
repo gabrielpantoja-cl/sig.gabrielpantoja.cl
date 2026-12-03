@@ -196,7 +196,9 @@ export async function POST(req: Request) {
       if (poligonos.length === 0) return { zonas: [] };
       const rows = (await sql.query(
         `WITH ${PREDIO_CTE},
-         z AS (SELECT * FROM jsonb_to_recordset($2::jsonb) AS z(i int, g jsonb))
+         -- ::text primero: el driver del respaldo (postgres.js) vuelve a
+         -- codificar un parámetro declarado jsonb y llega como texto, no lista.
+         z AS (SELECT * FROM jsonb_to_recordset($2::text::jsonb) AS z(i int, g jsonb))
          SELECT z.i, ST_Area(ST_Intersection(
                   ST_MakeValid(ST_SetSRID(ST_GeomFromGeoJSON(z.g::text), 4326)), u.g)::geography) AS m2
          FROM z, u`,

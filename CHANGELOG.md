@@ -21,6 +21,13 @@ versionado.
 
 ## No publicado
 
+## [0.7.1] — 2026-12-03
+
+### Corregido
+
+- La sección «Plan regulador» de la ficha del predio fallaba cuando la
+  consulta caía en la base de respaldo.
+
 ## [0.7.0] — 2026-12-03
 
 ### Añadido
