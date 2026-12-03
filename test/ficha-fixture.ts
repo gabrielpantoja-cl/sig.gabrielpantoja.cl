@@ -46,6 +46,7 @@ export function fichaDePrueba(cambios: Partial<FichaPredio> = {}): FichaPredio {
       datos: [{ cut: '00000', comuna: 'Comuna de prueba', provincia: 'Provincia', region: 'Región', ha: 10, pct: 100 }],
     },
     limiteUrbano: { estado: 'ok', datos: { ha: 0, pct: 0, instrumentos: [] } },
+    zonificacion: { estado: 'ok', datos: { zonas: [] } },
     areasProtegidas: { estado: 'ok', datos: { areas: [], masCercana: null } },
     comparables: {
       estado: 'ok',

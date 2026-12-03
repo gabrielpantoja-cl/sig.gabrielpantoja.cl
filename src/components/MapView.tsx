@@ -94,6 +94,7 @@ import {
 } from '@/lib/catastro-fruticola';
 import { type HexbinRampId, type HexbinStatus } from '@/lib/hexbins';
 import { SUELOS_EXPORT_URL, SUELOS_MIN_ZOOM, SUELOS_SERVICE_NAME, type SuelosStatus } from '@/lib/suelos';
+import { IPT_MIN_ZOOM, IPT_SERVICE_NAME, iptExportUrl } from '@/lib/ipt';
 import { HUMEDALES_EXPORT_URL, HUMEDALES_MIN_ZOOM, HUMEDALES_SERVICE_NAME, type HumedalesStatus } from '@/lib/humedales';
 import { VEGETACIONAL_EXPORT_URL, VEGETACIONAL_MIN_ZOOM, VEGETACIONAL_SERVICE_NAME } from '@/lib/vegetacional';
 import type { PermalinkView } from '@/lib/permalink';
@@ -158,6 +159,10 @@ export default function MapView({
   showCatastroFruticola = false,
   showVegetacional = false,
   showHumedales = false,
+  showZonificacionPrc = false,
+  showZonificacionPri = false,
+  onZonificacionPrcStatus,
+  onZonificacionPriStatus,
   showPropiedadesRurales = false,
   showNdviVisual = false,
   showRelieve = false,
@@ -213,6 +218,11 @@ export default function MapView({
   showVegetacional?: boolean;
   /** Humedales MMA: inventario nacional + urbanos declarados, PNG por viewport. */
   showHumedales?: boolean;
+  /** Zonificación MINVU (plan comunal e intercomunal), PNG por viewport. */
+  showZonificacionPrc?: boolean;
+  showZonificacionPri?: boolean;
+  onZonificacionPrcStatus?: (status: RemoteRasterStatus) => void;
+  onZonificacionPriStatus?: (status: RemoteRasterStatus) => void;
   showPropiedadesRurales?: boolean;
   /** NDVI Visual: raster continuo por viewport (Sentinel-2 vía /api/ndvi/export). */
   showNdviVisual?: boolean;
@@ -297,6 +307,8 @@ export default function MapView({
   const catastroFruticolaRef = useRef<L.GeoJSON | null>(null);
   const vegetacionalRef = useRef<L.ImageOverlay | null>(null);
   const humedalesRef = useRef<L.ImageOverlay | null>(null);
+  const iptPrcRef = useRef<L.ImageOverlay | null>(null);
+  const iptPriRef = useRef<L.ImageOverlay | null>(null);
   const ndviVisualRef = useRef<L.ImageOverlay | null>(null);
   const relieveRef = useRef<L.ImageOverlay | null>(null);
   const propiedadesRuralesRef = useRef<L.ImageOverlay | null>(null);
@@ -320,6 +332,8 @@ export default function MapView({
     if (previous.bioclima !== layerOpacity.bioclima) bioclimaRef.current?.setOpacity(layerOpacity.bioclima);
     if (previous.vegetacional !== layerOpacity.vegetacional) vegetacionalRef.current?.setOpacity(layerOpacity.vegetacional);
     if (previous.humedales !== layerOpacity.humedales) humedalesRef.current?.setOpacity(layerOpacity.humedales);
+    if (previous.zonificacionPrc !== layerOpacity.zonificacionPrc) iptPrcRef.current?.setOpacity(layerOpacity.zonificacionPrc);
+    if (previous.zonificacionPri !== layerOpacity.zonificacionPri) iptPriRef.current?.setOpacity(layerOpacity.zonificacionPri);
     if (previous.ndviVisual !== layerOpacity.ndviVisual) ndviVisualRef.current?.setOpacity(layerOpacity.ndviVisual);
     if (previous.relieve !== layerOpacity.relieve) relieveRef.current?.setOpacity(layerOpacity.relieve);
     if (previous.propiedadesRurales !== layerOpacity.propiedadesRurales) propiedadesRuralesRef.current?.setOpacity(layerOpacity.propiedadesRurales);
@@ -359,6 +373,8 @@ export default function MapView({
   const initialViewRef = useRef(initialView);
   const onHumedalesStatusRef = useRef(onHumedalesStatus);
   const onPropiedadesRuralesStatusRef = useRef(onPropiedadesRuralesStatus);
+  const onZonificacionPrcStatusRef = useRef(onZonificacionPrcStatus);
+  const onZonificacionPriStatusRef = useRef(onZonificacionPriStatus);
   const onSiiPrediosStatusRef = useRef(onSiiPrediosStatus);
   const onNdviVisualStatusRef = useRef(onNdviVisualStatus);
   const onRelieveStatusRef = useRef(onRelieveStatus);
@@ -372,6 +388,8 @@ export default function MapView({
     onSuelosStatusRef.current = onSuelosStatus;
     onViewChangeRef.current = onViewChange;
     onHumedalesStatusRef.current = onHumedalesStatus;
+    onZonificacionPrcStatusRef.current = onZonificacionPrcStatus;
+    onZonificacionPriStatusRef.current = onZonificacionPriStatus;
     onPropiedadesRuralesStatusRef.current = onPropiedadesRuralesStatus;
     onSiiPrediosStatusRef.current = onSiiPrediosStatus;
     onNdviVisualStatusRef.current = onNdviVisualStatus;
@@ -380,7 +398,7 @@ export default function MapView({
     onHexbinStatusRef.current = onHexbinStatus;
     onConservadoresStatusRef.current = onConservadoresStatus;
     onAnalizarPredioRef.current = onAnalizarPredio;
-  }, [onRenderProgress, onRenderComplete, onSuelosStatus, onViewChange, onHumedalesStatus, onPropiedadesRuralesStatus, onSiiPrediosStatus, onNdviVisualStatus, onRelieveStatus, onVegetacionalStatus, onHexbinStatus, onConservadoresStatus, onAnalizarPredio]);
+  }, [onRenderProgress, onRenderComplete, onSuelosStatus, onViewChange, onHumedalesStatus, onPropiedadesRuralesStatus, onSiiPrediosStatus, onNdviVisualStatus, onRelieveStatus, onVegetacionalStatus, onHexbinStatus, onConservadoresStatus, onAnalizarPredio, onZonificacionPrcStatus, onZonificacionPriStatus]);
 
   // Publica el método de export en el ref entregado por la página. La closure
   // se re-bindea en cada cambio de flags para que la captura refleje siempre
@@ -415,6 +433,8 @@ export default function MapView({
         showCatastroFruticola,
         showVegetacional,
         showHumedales,
+        showZonificacionPrc,
+        showZonificacionPri,
         showPropiedadesRurales,
         showNdviVisual,
         showRelieve,
@@ -448,6 +468,8 @@ export default function MapView({
     showCatastroFruticola,
     showVegetacional,
     showHumedales,
+    showZonificacionPrc,
+    showZonificacionPri,
     showPropiedadesRurales,
     showNdviVisual,
     showRelieve,
@@ -478,6 +500,9 @@ export default function MapView({
     // que cubre todo el territorio, así que sobre cualquier otra capa las
     // taparía por completo. Va justo encima del mapa base (y del NDVI Visual).
     bioclimaRef.current?.bringToBack();
+    // Zonificación bajo el límite urbano; la comunal sobre la intercomunal.
+    iptPriRef.current?.bringToFront();
+    iptPrcRef.current?.bringToFront();
     urbanLimitRef.current?.bringToFront();
     // Catastro frutícola sobre los polígonos administrativos (los huertos
     // son el dato sustantivo de la capa: deben quedar visibles).
@@ -637,6 +662,8 @@ export default function MapView({
       catastroFruticolaRef.current = null;
       vegetacionalRef.current = null;
       humedalesRef.current = null;
+      iptPrcRef.current = null;
+      iptPriRef.current = null;
       ndviVisualRef.current = null;
       relieveRef.current = null;
       propiedadesRuralesRef.current = null;
@@ -1114,6 +1141,20 @@ export default function MapView({
   });
 
   useViewportRaster({
+    mapRef, overlayRef: iptPrcRef, show: showZonificacionPrc,
+    exportUrl: iptExportUrl('comunal'), minZoom: IPT_MIN_ZOOM.comunal, serviceName: IPT_SERVICE_NAME,
+    attribution: 'MINVU · Zonificación PRC', opacity: () => opacityRef.current.zonificacionPrc,
+    onStatusRef: onZonificacionPrcStatusRef, reorderOverlays,
+  });
+
+  useViewportRaster({
+    mapRef, overlayRef: iptPriRef, show: showZonificacionPri,
+    exportUrl: iptExportUrl('intercomunal'), minZoom: IPT_MIN_ZOOM.intercomunal, serviceName: IPT_SERVICE_NAME,
+    attribution: 'MINVU · PRI/PRM', opacity: () => opacityRef.current.zonificacionPri,
+    onStatusRef: onZonificacionPriStatusRef, reorderOverlays,
+  });
+
+  useViewportRaster({
     mapRef, overlayRef: relieveRef, show: showRelieve,
     exportUrl: `${RELIEVE_EXPORT_URL}?modo=${relieveModo}`, minZoom: RELIEVE_MIN_ZOOM,
     serviceName: RELIEVE_SERVICE_NAME, attribution: 'Copernicus WorldDEM-30 © DLR e.V., © Airbus DS',
@@ -1137,6 +1178,8 @@ export default function MapView({
   // encender o apagar una capa no vuelva a registrar el manejador.
   const pointQueryFlagsRef = useRef<PointQueryFlags>({
     humedales: showHumedales,
+    zonificacionPrc: showZonificacionPrc,
+    zonificacionPri: showZonificacionPri,
     relieve: showRelieve,
     suelos: showSuelos,
     vegetacional: showVegetacional,
@@ -1146,13 +1189,15 @@ export default function MapView({
   useEffect(() => {
     pointQueryFlagsRef.current = {
       humedales: showHumedales,
+      zonificacionPrc: showZonificacionPrc,
+      zonificacionPri: showZonificacionPri,
       relieve: showRelieve,
       suelos: showSuelos,
       vegetacional: showVegetacional,
       propiedadesRurales: showPropiedadesRurales,
       hexbins: showHexbins,
     };
-  }, [showHumedales, showRelieve, showSuelos, showVegetacional, showPropiedadesRurales, showHexbins]);
+  }, [showHumedales, showZonificacionPrc, showZonificacionPri, showRelieve, showSuelos, showVegetacional, showPropiedadesRurales, showHexbins]);
   usePointQuery({
     mapRef,
     flagsRef: pointQueryFlagsRef,

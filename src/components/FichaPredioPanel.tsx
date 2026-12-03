@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { track } from '@/lib/analytics';
 import { destinoLabel } from '@/lib/hexbins';
 import { formatoDistancia, formatoSuperficie } from '@/lib/medicion';
+import { IPT_DISCLAIMER } from '@/lib/ipt';
 import { comparablesACsv, fichaAGeoJson } from '@/lib/ficha-export';
 import { ha, pct, porHa, ppm2 } from '@/lib/ficha-formato';
 import { extensionAnexo, fichaAAnexo, nombreAnexo } from '@/lib/ficha-anexo';
@@ -251,6 +252,39 @@ export function FichaPredioPanel({
                       </li>
                     ))}
                   </ul>
+                </>
+              ))}
+          </Bloque>
+
+          <Bloque titulo="Plan regulador (MINVU)">
+            {ficha.zonificacion.estado === 'error' && (
+              <p className="text-red-800 dark:text-red-200">No se pudo consultar el servicio del MINVU.</p>
+            )}
+            {ficha.zonificacion.estado === 'ok' &&
+              (ficha.zonificacion.datos.zonas.length === 0 ? (
+                <p>Sin zona de plan regulador en los datos del MINVU.</p>
+              ) : (
+                <>
+                  <ul className="space-y-1">
+                    {ficha.zonificacion.datos.zonas.map((z, k) => (
+                      <li key={k}>
+                        <strong>{z.zona ?? 'Sin código'}</strong>{' '}
+                        <span className="opacity-60">({z.instrumento}{z.tipo !== 'zonificacion' ? `, ${z.tipo}` : ''})</span>
+                        <span className="tabular-nums"> · {ha(z.ha)} ({pct(z.pct)})</span>
+                        {z.norma && (
+                          <span className="block tabular-nums opacity-80">
+                            Subdivisión mínima {z.norma.sdpmM2.toLocaleString('es-CL')} m² · hasta {z.lotes} lote(s) por superficie ·{' '}
+                            <a href={z.norma.url} target="_blank" rel="noopener noreferrer" className="underline">
+                              ordenanza pág. {z.norma.pagina}
+                            </a>
+                          </span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-1 text-[0.65rem] opacity-50">
+                    Los lotes son un máximo aritmético: no descuentan vialidad, frente mínimo ni restricciones. {IPT_DISCLAIMER}
+                  </p>
                 </>
               ))}
           </Bloque>

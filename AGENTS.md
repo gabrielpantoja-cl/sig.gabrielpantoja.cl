@@ -30,6 +30,7 @@ sources.
 | `npm run typecheck` | `tsc --noEmit` (strict) |
 | `npm test` | Vitest 4 unit tests (`src/**/*.test.ts`, next to the module; `npm run test:watch`) |
 | `npm run data:build` | Regenerate every static layer; one layer: `npm run data:build:<capa>` (`protected`, `urban`, `comunas`, `red-vial`, `red-drenaje`, `lineas-transmision`, `catastro-fruticola`, `bioclima`) |
+| `npm run data:build:ipt` | Index of MINVU zoning services (`src/lib/ipt-indice.json`); `data:check:ipt` exits 1 if MINVU changed (then review `src/lib/ipt-normas/`) |
 | `npm run data:load:postgis [-- capa]` | Load official layers UNSIMPLIFIED into PostGIS `capas` for the ficha del predio (needs `ETL_DATABASE_URL`, role `etl_writer` from `db/capas.sql`; Node 22) |
 | `npm run analytics:report [-- días]` | Internal usage report from `analytics.events` |
 
@@ -44,6 +45,7 @@ Browser → NEXT_PUBLIC_PUNTOS_URL/{manifest.json,points-<token>.json.gz} → st
 Browser → /api/{points,stats,export,facets,hexbins,conservadores} → Neon (web_readonly, SELECT)
 Browser → /api/dataset → Neon (huella del conjunto: count + max timestamp; `s-maxage=30`)
 Browser → /api/{suelos,vegetacional,humedales,propiedades-rurales}/* → official ArcGIS (validated proxy)
+Browser → /api/ipt/{export,punto} → MINVU IPT ArcGIS (only services listed in src/lib/ipt-indice.json)
 Browser → /api/{ndvi,relieve}/* → public COGs on AWS, rendered by our server
 Browser → POST /api/analisis/predio → Neon PostGIS (capas.* + referenciales) + Copernicus COGs
 Browser → /api/geocode → Nominatim/OSM (Chile only, cached proxy)
@@ -69,6 +71,7 @@ key-files table lives there too. Invariants that are easy to break:
 - A 429 is OUR rate limit (60 req/min/IP, `enforce()`), never reported as the agency being down.
 - Shared ramps (`bioclima-ramp.json`, `ndvi-ramp.json`, `rampPosition`) are read by both painter and legend — never duplicate them.
 - The heat map always filters by a single `destino` and interpolates cell MEDIANS; the hex grid is never drawn.
+- Urban norms in `src/lib/ipt-normas/` are transcribed from the ordinance with page and review date; never infer or fill a value. Every zoning output carries the «no reemplaza el CIP» notice.
 - Transmission lines are referential axes: never derive servidumbres with buffers. Catastro frutícola `vintage` is the survey year, never the planting year. Relieve is a DSM and its Copernicus licence notice is mandatory.
 - Do NOT add CARTO or Stadia basemaps (they require API keys). The basemap preference is read via `useSyncExternalStore`, not `useState` + `useEffect`.
 - `/api/version` is the only route that skips `enforce()` and must stay `no-store`.
@@ -103,7 +106,7 @@ Exposed per point: `lat, lng, monto, montoUf, anio, comuna, predio, superficie, 
 
 ## Versioning
 
-SemVer, currently **0.6.0** (`package.json` and `src/lib/version.ts` must
+SemVer, currently **0.7.0** (`package.json` and `src/lib/version.ts` must
 agree). `0.x` because the `/api/*` contract is not frozen; `1.0.0` freezes it.
 MENOR = a user-visible capability ships; PARCHE = fixes, styling, data
 regeneration. Tag each release (`v0.2.0`) and record it in `CHANGELOG.md`.
@@ -125,6 +128,7 @@ The update monitor triggers on `BUILD_ID`, so un-bumped deploys still notify.
 - `docs/fuentes-gis-chile.md` — catalog of official Chilean GIS sources and verified endpoints
 - `docs/roadmap.md` — current state and prioritized backlog
 - `docs/plan-mapa-de-calor.md` — heat map design and calibration
+- `docs/plan-ipt.md` — plan for PRC/PRI zoning (MINVU IPT services, curated urban norms)
 - `docs/estructura-catastral.md` — SII catastral structure and coding tables
 - `docs/auditoria-ux-2026-08.md` — UX audit from a power GIS user's perspective
 

@@ -44,6 +44,8 @@ const THUMBS = {
   redDrenaje: { capa: 'red_drenaje', v: '-39.75,-72.9,10' },
   lineasTransmision: { capa: 'lineas_transmision', v: '-33.55,-70.8,9' },
   catastroFruticola: { capa: 'catastro_fruticola', v: '-34.42,-70.95,11' },
+  zonificacionPrc: { capa: 'zonificacion_prc', v: '-38.737,-72.6,14' },
+  zonificacionPri: { capa: 'zonificacion_pri', v: '-33.55,-70.7,11' },
   suelos: { capa: 'suelos', v: '-36.62,-72.1,11' },
   vegetacional: { capa: 'vegetacional', v: '-39.85,-73.05,11' },
   humedales: { capa: 'humedales', v: '-39.82,-73.25,12' },

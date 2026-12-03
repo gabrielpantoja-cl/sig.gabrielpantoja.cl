@@ -4,6 +4,7 @@ import { kmlDisplayName, type KmlLayer } from '@/lib/kml';
 import type { LayerMetadataEntry } from '@/lib/map-export';
 import { LINEAS_TRANSMISION_COLOR } from '@/lib/lineas-transmision';
 import { HUMEDALES_COLOR } from '@/lib/humedales';
+import { IPT_ATTRIBUTION, IPT_COLOR, IPT_DISCLAIMER, IPT_LABEL } from '@/lib/ipt';
 import { RELIEVE_MODO_LABEL, type RelieveModo } from '@/lib/relieve';
 import { HEXBINS_COLOR, destinoLabel, hexEdgeLabel, unidadM2Label, type HexbinStatus } from '@/lib/hexbins';
 import { bioclimaRamp, type BioclimaVariable } from '@/lib/bioclima';
@@ -48,6 +49,8 @@ export type BuildMetadataInput = {
   showCatastroFruticola: boolean;
   showVegetacional: boolean;
   showHumedales: boolean;
+  showZonificacionPrc?: boolean;
+  showZonificacionPri?: boolean;
   showPropiedadesRurales: boolean;
   showNdviVisual: boolean;
   /** Relieve Copernicus: optional para no romper a quien no lo conoce. */
@@ -229,6 +232,15 @@ export function buildExportMetadata(input: BuildMetadataInput): LayerMetadataEnt
         'Inventario Nacional de Humedales (continentales, artificiales, marinos y costeros) y humedales urbanos declarados (Ley 21.202); cartografía referencial\n' +
         'Fuente: Ministerio del Medio Ambiente · SIMBIO · CC0',
       color: HUMEDALES_COLOR,
+      shape: 'square',
+    });
+  }
+  for (const [ambito, visible] of [['comunal', input.showZonificacionPrc], ['intercomunal', input.showZonificacionPri]] as const) {
+    if (!visible) continue;
+    entries.push({
+      title: `${IPT_LABEL[ambito]} (MINVU)`,
+      details: `${IPT_DISCLAIMER}\n${IPT_ATTRIBUTION}`,
+      color: IPT_COLOR[ambito],
       shape: 'square',
     });
   }

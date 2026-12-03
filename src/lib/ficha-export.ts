@@ -31,6 +31,7 @@ export function fichaAGeoJson(
   const protegidas = ok(ficha.areasProtegidas);
   const comparables = ok(ficha.comparables);
   const relieve = ok(ficha.relieve);
+  const zonificacion = ok(ficha.zonificacion);
 
   const predio = {
     type: 'Feature' as const,
@@ -44,6 +45,11 @@ export function fichaAGeoJson(
       comunas: comunas ? comunas.map((c) => c.comuna).filter(Boolean).join(', ') : null,
       urbano_pct: urbano ? redondear(urbano.pct, 2) : null,
       urbano_ha: urbano ? redondear(urbano.ha, 4) : null,
+      zonas_ipt: zonificacion
+        ? zonificacion.zonas
+            .map((z) => `${z.instrumento} ${z.zona ?? ''} (${redondear(z.pct, 2)} %${z.norma ? `, subdivisión mínima ${z.norma.sdpmM2} m²` : ''})`)
+            .join('; ') || null
+        : null,
       areas_protegidas: protegidas
         ? protegidas.areas.map((a) => `${a.nombre} (${redondear(a.pct, 2)} %)`).join('; ') || null
         : null,
