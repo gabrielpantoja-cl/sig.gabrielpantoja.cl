@@ -21,6 +21,14 @@ versionado.
 
 ## No publicado
 
+## [0.7.2] — 2026-12-04
+
+### Corregido
+
+- Un error de la propia consulta (por ejemplo, una capa aún no cargada) ya no
+  se toma como caída de la base: la ficha del predio dejó de pasar el sitio a la
+  copia de respaldo, y las capas pendientes aparecen como «aún no cargada».
+
 ## [0.7.1] — 2026-12-03
 
 ### Corregido

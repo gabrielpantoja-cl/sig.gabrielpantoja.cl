@@ -1,6 +1,6 @@
 # Roadmap del SIG de suelo: `sig.gabrielpantoja.cl`
 
-> Tablero de lo que viene. Última actualización: 2026-12-04 (v0.7.1).
+> Tablero de lo que viene. Última actualización: 2026-12-04 (v0.7.2).
 > Lo ya hecho está en [`CHANGELOG.md`](../CHANGELOG.md); el diseño de lo que está
 > en producción, en [`design-notes.md`](./design-notes.md).
 
@@ -11,7 +11,7 @@ rural**, la **ecoinformática** y la **conservación**: qué es cada predio, qu�
 restricciones tiene, qué ha cambiado en él y cuánto paga el mercado por predios
 comparables.
 
-## Estado actual (v0.7.1)
+## Estado actual (v0.7.2)
 
 | Grupo | En producción |
 |---|---|
@@ -33,14 +33,12 @@ intercala (una por cada capa o función).
 | # | Qué | Por qué |
 |---|---|---|
 | 1 | 🔴 Cargar las capas oficiales en PostGIS (`db/capas.sql` + `npm run data:load:postgis`) | Sin ellas la ficha no responde comuna, límite urbano ni áreas protegidas |
-| 2 | 🔴 No tratar un error de consulta como caída de la base | Una tabla inexistente manda la instancia al respaldo |
-| 3 | 🔴 `web_readonly` con `SELECT` por columna, solo lectura y `statement_timeout`, versionado en `db/` | El rol no está definido en el repo y no se puede auditar |
-| 4 | 🔴 Filtros y estadísticas en el navegador desde el archivo diario de puntos | Cada filtro todavía consulta la base. Primer paso: agregados precalculados por región y comuna |
-| 5 | 🟡 Inventario del contrato público de `/api/*` (camino a `1.0.0`) | Qué rutas son públicas, OpenAPI, política de cambios, test de contrato |
-| 6 | 🟡 Cupos de consulta separados por costo (datos, imágenes, consultas) y tope por organismo | El cupo único de 60/min se agota con varias capas remotas |
-| 7 | 🟡 Dividir `LayersControl.tsx`, `MapView.tsx` y `page.tsx` | 1.880, 1.406 y 1.243 líneas |
-| 8 | 🟡 Normas urbanísticas de Valdivia y cotejo de las de Temuco | Ver [plan IPT](./planes/plan-ipt.md) |
-| 9 | 🟢 Humo end-to-end con Playwright | Protege el export PNG y las capas remotas |
+| 2 | 🔴 Filtros y estadísticas en el navegador desde el archivo diario de puntos | Cada filtro todavía consulta la base. Primer paso: agregados precalculados por región y comuna |
+| 3 | 🟡 Inventario del contrato público de `/api/*` (camino a `1.0.0`) | Qué rutas son públicas, OpenAPI, política de cambios, test de contrato |
+| 4 | 🟡 Cupos de consulta separados por costo (datos, imágenes, consultas) y tope por organismo | El cupo único de 60/min se agota con varias capas remotas |
+| 5 | 🟡 Dividir `LayersControl.tsx`, `MapView.tsx` y `page.tsx` | 1.880, 1.406 y 1.243 líneas |
+| 6 | 🟡 Normas urbanísticas de Valdivia y cotejo de las de Temuco | Ver [plan IPT](./planes/plan-ipt.md) |
+| 7 | 🟢 Humo end-to-end con Playwright | Protege el export PNG y las capas remotas |
 
 ## Capas y fuentes
 
@@ -151,6 +149,8 @@ Accesibilidad y mobile ([auditoría 2026-08](./historico/auditoria-ux-2026-08.md
 **Tests, seguridad y operación**
 
 - [ ] 🟡 Tests de hooks y componentes (Testing Library).
+- [ ] 🟡 Versionar en `db/` los permisos de `web_readonly` (SELECT por columna,
+      solo lectura, `statement_timeout`) para poder auditarlos desde el código.
 - [ ] 🟡 Rate limit y cachés compartidos entre instancias.
 - [ ] 🟡 `analytics_writer` solo con `INSERT`; la purga va a un cron con otro rol.
 - [ ] 🟡 Chequeo diario liviano de las fuentes remotas.
