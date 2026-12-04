@@ -9,7 +9,8 @@ import postgres from 'postgres';
  *
  * Fallback: `FALLBACK_DATABASE_URL`, a read-only role on the daily restored
  * copy of the same tables (identical columns, at most ~1 day behind). Used
- * when a Neon query fails — above all when Neon blocks the project for
+ * when Neon is unavailable (network, auth, quota; never for an error of the
+ * query itself, see `isQueryError`) — above all when Neon blocks the project for
  * exhausting its monthly network-transfer quota, which took the whole map
  * down on 2026-11-13. The role's `search_path` points at the copy's schema, so
  * every route runs its SQL unchanged. Tables only the primary has (the
@@ -58,6 +59,20 @@ function getFallback(url: string) {
     });
   }
   return fallbackClient;
+}
+
+/**
+ * SQLSTATE classes that mean «this query is wrong», not «Neon is down»: bad
+ * data (22), constraint (23), unsupported feature (0A), missing schema (3F),
+ * syntax or missing relation/permission (42), program limit (54), and the
+ * statement timeout (57014). Anything else, including errors without a code
+ * (network, HTTP status), counts as an outage. A missing `capas.*` table once
+ * sent every parcel report to the fallback for 5 minutes (2026-12-03).
+ */
+function isQueryError(err: unknown): boolean {
+  const code = (err as { code?: unknown } | null)?.code;
+  if (typeof code !== 'string') return false;
+  return code === '57014' || /^(0A|22|23|3F|42|54)[0-9A-Z]{3}$/.test(code);
 }
 
 /** Never throws: the stamp is informative, the query is what matters. */
@@ -124,7 +139,7 @@ export function getSql(): ReadOnlySql {
           if (fallback) markPrimaryOk(fallback);
           return rows;
         } catch (err) {
-          if (!fallback) throw err;
+          if (!fallback || isQueryError(err)) throw err;
           neonDownUntil = Date.now() + NEON_COOLDOWN_MS;
           // Only the error class/message: never the query params or rows.
           console.warn(
