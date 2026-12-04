@@ -10,7 +10,7 @@
  * capas de fondo, y derechos individuales como link-out desde el popup
  * (cada expediente es un PDF + shapefile individual sin consolidación pública).
  *
- * @see docs/roadmap.md § 2.2
+ * @see docs/investigacion/derechos-agua-dga.md
  * @see https://dga.mop.gob.cl/servicios-de-informacion/catastro-publico-de-aguas/
  */
 

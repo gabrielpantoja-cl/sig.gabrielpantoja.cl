@@ -78,9 +78,13 @@ Each point exposes `lat`, `lng`, `monto`, `anio`, `comuna`, `predio`,
 | Agricultural soils | CIREN public ArcGIS service (esri.ciren.cl) | CIREN attribution; see `src/lib/suelos.ts` | Remote dynamic layer through a validated proxy (one PNG per viewport) |
 | Rural properties (ROL) | CIREN `PROPIEDADES_RURALES` through IDE Minagri | CIREN attribution; referential parcels, they do not prove ownership or legal boundaries — see `src/lib/propiedades-rurales.ts` | Remote dynamic layer through a validated proxy (export, identify, search) |
 | Bioclimate (mean temperature, annual precipitation) | [WorldClim 2.1](https://www.worldclim.org/data/worldclim21.html), 1970–2000 climatology at 2.5 arc-minutes | **CC BY 4.0**; the Fick & Hijmans (2017) citation is part of the attribution, see `src/lib/bioclima.ts` | `npm run data:build:bioclima` (static PNG overlay) |
+| Wetlands | Ministry of the Environment — National Wetland Inventory and urban wetlands (Law 21,202), SIMBIO | **CC0** | Remote dynamic layer: `/api/humedales/*` |
+| Zoning (PRC, PRI/PRM) | MINVU — Territorial Planning Instruments | No licence declared; referential use, the municipal certificate is authoritative | Remote dynamic layer: `/api/ipt/*`; `npm run data:build:ipt` (service index) |
+| Relief (slope, aspect, hillshade) | Copernicus DEM GLO-30 | Free licence with mandatory notice, see `src/lib/relieve.ts` | Remote dynamic layer composed server-side: `/api/relieve/*` |
+| Real Estate Registry offices | Project-maintained table, jurisdiction from DPA polygons | See `src/lib/conservadores.ts` | `/api/conservadores` |
 | NDVI (Sentinel-2) | [Sentinel-2 L2A COGs](https://registry.opendata.aws/sentinel-2-l2a-cogs/) via Element 84 Earth Search / AWS Open Data | Copernicus open licence; *"Contains modified Copernicus Sentinel data"* attribution, see `src/lib/ndvi-visual.ts` | Remote dynamic layer: one PNG composed server-side per viewport (`/api/ndvi/export`, zoom ≥ 10) |
 
-Static layers ship under `public/data/` (~45 MB) with a `*.meta.json`
+Static layers ship under `public/data/` (~62 MB) with a `*.meta.json`
 provenance file and are rebuilt with `npm run data:build:<layer>`. Exact
 attribution strings live in `src/lib/*.ts`.
 
@@ -107,7 +111,8 @@ and never commit `.env.local`.
 ## Roadmap and contributing
 
 Planned layers and UX work are prioritised in
-[`docs/roadmap.md`](./docs/roadmap.md). Contributions are welcome — read
+[`docs/roadmap.md`](./docs/roadmap.md); plans in progress live in
+[`docs/planes/`](./docs/planes/). Contributions are welcome — read
 [`CONTRIBUTING.md`](./CONTRIBUTING.md) and
 [`CODE_OF_CONDUCT.md`](./CODE_OF_CONDUCT.md) first. Report security issues via
 [`SECURITY.md`](./SECURITY.md), not a public issue.

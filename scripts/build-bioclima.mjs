@@ -27,7 +27,7 @@
  * 700 MB que no pertenecen al repositorio. Lo que sí se versiona es el PNG
  * recortado y su manifiesto.
  *
- * @see docs/roadmap.md § 5.1
+ * @see docs/roadmap.md (bioclima)
  */
 
 import { promises as fs } from 'fs';

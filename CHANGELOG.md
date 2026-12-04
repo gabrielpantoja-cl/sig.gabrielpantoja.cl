@@ -605,7 +605,7 @@ Primer release etiquetado.
 ### Problemas conocidos
 
 Se etiqueta declarándolos, no ocultándolos. Detalle, evidencia y causa raíz en
-[`docs/auditoria-ux-2026-08.md`](./docs/auditoria-ux-2026-08.md).
+[`docs/auditoria-ux-2026-08.md`](./docs/historico/auditoria-ux-2026-08.md).
 
 - **El export a PNG está roto.** `drawCbrMarkers` llama
   `cluster.getAllChildMarkers()` sobre el `MarkerClusterGroup`, método que solo

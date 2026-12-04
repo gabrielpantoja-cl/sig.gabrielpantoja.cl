@@ -2,7 +2,7 @@
 
 > Estado: **implementado en v0.7.0** (2026-12-03), salvo lo listado en
 > [Pendiente](#pendiente). Lo que sigue es el plan original; donde difiere de lo
-> construido manda [`design-notes.md`](./design-notes.md).
+> construido manda [`design-notes.md`](../design-notes.md).
 
 ## Por qué
 

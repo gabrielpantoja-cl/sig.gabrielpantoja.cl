@@ -126,7 +126,7 @@ export function useHexbinLayer({
           .join(','),
       );
       // La escalera de borde de celda se calibra por nivel ENTERO de zoom
-      // (docs/plan-mapa-de-calor.md). Con zoomSnap 0.25 el mapa puede estar en
+      // (docs/planes/plan-mapa-de-calor.md). Con zoomSnap 0.25 el mapa puede estar en
       // 14,5: se redondea acá para no depender del redondeo del servidor.
       params.set('z', String(Math.round(map.getZoom())));
       params.set('destino', hexbinDestino ?? DESTINO_DEFAULT);

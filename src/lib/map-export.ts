@@ -401,7 +401,7 @@ function loadCbrPinSprite(): Promise<HTMLImageElement> {
  * `getAllChildMarkers(): Marker[]` también en la interfaz del grupo
  * (`index.d.ts:250`), así que `tsc --noEmit` pasa en verde y el fallo solo
  * aparece cuando alguien pulsa el botón. Estuvo roto y sin detectar hasta la
- * auditoría del 2026-08-28 (`docs/auditoria-ux-2026-08.md`).
+ * auditoría del 2026-08-28 (`docs/historico/auditoria-ux-2026-08.md`).
  */
 async function drawCbrMarkers(
   canvas: HTMLCanvasElement,
