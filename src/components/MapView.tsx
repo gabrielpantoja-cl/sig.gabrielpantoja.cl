@@ -240,7 +240,7 @@ export default function MapView({
   showHexbins?: boolean;
   /** Código de destino SII sobre el que se agrega. Obligatorio: la mediana de
    *  $/m² es 261× mayor en habitacional que en agrícola, así que una escala
-   *  mezclada no dice nada (ver `docs/plan-mapa-de-calor.md` §1.2). */
+   *  mezclada no dice nada (ver `docs/planes/plan-mapa-de-calor.md` §1.2). */
   hexbinDestino?: string;
   /** Mínimo de transacciones por celda para dibujarla. */
   hexbinMinN?: number;

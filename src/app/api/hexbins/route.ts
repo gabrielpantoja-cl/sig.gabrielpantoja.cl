@@ -37,7 +37,7 @@ import {
  * Privacidad: la consulta solo toca `lat`, `lng`, `monto`, `superficieTerreno`
  * y `destino`. Las columnas PII (`comprador`, `vendedor`, `rut`, `userId`,
  * `observaciones`) no se seleccionan ni se filtran por ellas, y la salida es
- * agregada. Ver `docs/plan-mapa-de-calor.md`.
+ * agregada. Ver `docs/planes/plan-mapa-de-calor.md`.
  */
 
 /** Amplitud máxima del bbox en grados: descarta peticiones de escala mundial. */

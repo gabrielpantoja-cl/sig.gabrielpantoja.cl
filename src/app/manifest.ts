@@ -3,7 +3,7 @@ import type { MetadataRoute } from 'next';
 /**
  * Web App Manifest: hace el SIG instalable desde Chrome en Android («Instalar
  * app»), con ícono propio y sin la barra del navegador. Es el camino elegido
- * en vez de un APK propio (ver `docs/roadmap.md` § Producto y mercado); si se
+ * en vez de un APK propio (ver `docs/design-notes.md`, «PWA, no APK»); si se
  * quiere estar en Play Store, esta misma PWA se empaqueta como TWA.
  *
  * Los PNG de `public/icons/` salen de `src/app/icon.svg`; el maskable lleva

@@ -600,7 +600,7 @@ function InlineEditableKmlName({
  * resolución, destino, umbral y cobertura — porque el color de una celda no
  * significa nada sin esos cuatro datos: la misma comuna se ve distinta con
  * `N_min = 3` que con `N_min = 5`, y radicalmente distinta entre destinos
- * (261× entre habitacional y agrícola). Ver `docs/plan-mapa-de-calor.md` §2.
+ * (261× entre habitacional y agrícola). Ver `docs/planes/plan-mapa-de-calor.md` §2.
  */
 function HexbinLegend({ status }: { status: HexbinStatus }) {
   if (status.kind === 'idle') return null;

@@ -582,7 +582,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
   // Fallo del export. El PNG es el anexo del informe de tasación: si la
   // captura revienta, el usuario tiene que enterarse. Hasta la auditoría del
   // 2026-08-28 el botón volvía a su estado normal sin decir nada y la
-  // excepción moría en la consola (ver docs/auditoria-ux-2026-08.md).
+  // excepción moría en la consola (ver docs/historico/auditoria-ux-2026-08.md).
   const [exportError, setExportError] = useState<string | null>(null);
   // Cajetín de trazabilidad con el estado vigente; lo usan el PNG y el mapa
   // del anexo PDF de la ficha.

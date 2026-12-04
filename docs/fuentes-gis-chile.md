@@ -76,7 +76,7 @@ El MOP publica el mismo dato vial por varios canales; en orden de utilidad:
    **Solo consumo por imagen**: además de la fragilidad del 10.21, el dato
    IGM está protegido por la Ley 17.336 y se vende en su tienda oficial
    (SHP y GEOTIFF incluidos), así que descargarlo y republicarlo desde este
-   repo no corresponde. Ver `roadmap.md` § 1.4.
+   repo no corresponde. Ver [`investigacion/carta-igm.md`](./investigacion/carta-igm.md).
 4. **www.mapas.mop.cl / mapas.mop.gov.cl** — visor web (Carta Caminera); es
    frontend del REST anterior, no ofrece descarga masiva.
 5. **ide.mop.gob.cl/geomop/** — IDE ministerial GEOMOP: catálogo de todas las

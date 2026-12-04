@@ -16,7 +16,7 @@
  * - Las 19 variables se publican en un solo ZIP de 628 MiB; no hay descarga por
  *   variable individual.
  *
- * @see docs/roadmap.md § 5.1
+ * @see docs/roadmap.md (bioclima)
  * @see scripts/build-bioclima.mjs
  */
 

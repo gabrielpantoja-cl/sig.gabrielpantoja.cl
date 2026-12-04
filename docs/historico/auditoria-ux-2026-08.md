@@ -1,5 +1,7 @@
 # Auditoría de uso — 2026-08-28
 
+> **Documento histórico.** Lo que seguía abierto está en el backlog del [roadmap](../roadmap.md); las casillas de abajo ya no se actualizan.
+
 > Sesión de inspección del SIG en `localhost:3000` conducida con Playwright,
 > adoptando el criterio de un **usuario avanzado de SIG** (perito/tasador
 > acostumbrado a QGIS o ArcGIS Pro) trabajando un caso real: buscar una
@@ -14,7 +16,7 @@ Los hallazgos se ordenan por severidad, no por esfuerzo. Cada uno lleva
 **evidencia** (lo que se observó) y **por qué importa** desde el oficio, no
 desde el gusto. Este documento es el registro de la evidencia; el
 **seguimiento** de cada ítem vive en
-[`roadmap.md` § Mejoras no-capa](./roadmap.md#mejoras-no-capa-ux-y-producto--independiente-de-las-fases),
+[`roadmap.md` § Mejoras no-capa](../roadmap.md),
 y las casillas de abajo reflejan su estado al 2026-10-18.
 
 ## Nota metodológica

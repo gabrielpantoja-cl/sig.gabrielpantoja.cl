@@ -14,7 +14,7 @@
  *
  * Esfuerzo: L (bajo) — esta primera entrega es validación de fuente.
  *
- * @see docs/roadmap.md § 2.2
+ * @see docs/investigacion/derechos-agua-dga.md
  */
 
 import { promises as fs } from 'fs';
@@ -78,14 +78,14 @@ async function buildDerechosAgua() {
     features: [],
     properties: {
       status: 'INVESTIGACIÓN — endpoint WFS no confirmado aún',
-      message: 'Ver build-derechos-agua.mjs y docs/roadmap.md § 2.2',
+      message: 'Ver build-derechos-agua.mjs y docs/investigacion/derechos-agua-dga.md',
     },
   };
   await fs.writeFile(GEOJSON_FILE, JSON.stringify(geojsonStub, null, 2));
   console.log(`✅ GeoJSON stub en ${GEOJSON_FILE}\n`);
 
   console.log('📖 Documentación:\n');
-  console.log('  • Roadmap: docs/roadmap.md § 2.2');
+  console.log('  • Roadmap: docs/investigacion/derechos-agua-dga.md');
   console.log('  • Fuentes: docs/fuentes-gis-chile.md § DGA');
   console.log('  • Referencias: https://dga.mop.gob.cl/servicios-de-informacion/catastro-publico-de-aguas/\n');
 }

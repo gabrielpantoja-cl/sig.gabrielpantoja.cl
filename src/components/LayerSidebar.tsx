@@ -43,7 +43,7 @@ function tabClassName(selected: boolean): string {
  *   a `ResizeObserver`. When closed, a narrow vertical tab docked to the left
  *   edge of the map is the only thing rendered.
  * - Mobile: a bottom drawer over a backdrop, mirroring the filter drawer, so
- *   the panel never eats ~80 % of the viewport (docs/auditoria-ux-2026-08.md
+ *   the panel never eats ~80 % of the viewport (docs/historico/auditoria-ux-2026-08.md
  *   § P4). It mounts only while open: a translated-off-screen drawer would
  *   keep its links and inputs in the tab order.
  *

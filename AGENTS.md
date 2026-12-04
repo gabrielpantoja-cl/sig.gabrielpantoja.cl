@@ -126,11 +126,12 @@ The update monitor triggers on `BUILD_ID`, so un-bumped deploys still notify.
 - `docs/estado.md` — `/estado` and `/api/health`: data source, levels, why they never query Neon
 - `docs/estadisticas.md` — how the stats panel is computed (READ before touching `/api/stats` or `StatsFields`)
 - `docs/fuentes-gis-chile.md` — catalog of official Chilean GIS sources and verified endpoints
-- `docs/roadmap.md` — current state and prioritized backlog
-- `docs/plan-mapa-de-calor.md` — heat map design and calibration
-- `docs/plan-ipt.md` — plan for PRC/PRI zoning (MINVU IPT services, curated urban norms)
+- `docs/roadmap.md` — current state and prioritized backlog (board, under 400 lines; done work goes to `CHANGELOG.md`)
+- `docs/planes/` — plans in progress (heat map, IPT zoning, report sheets, KML labels); once done, summarise in `design-notes.md` and delete
+- `docs/investigacion/` — per-source research (IGM chart, DGA water rights, SERNAGEOMIN, SII cadastre)
+- `docs/preservacion-datos.md` — data preservation and verifiable public cut
 - `docs/estructura-catastral.md` — SII catastral structure and coding tables
-- `docs/auditoria-ux-2026-08.md` — UX audit from a power GIS user's perspective
+- `docs/historico/auditoria-ux-2026-08.md` — closed UX audit from a power GIS user's perspective
 
 ## HARD RULES
 

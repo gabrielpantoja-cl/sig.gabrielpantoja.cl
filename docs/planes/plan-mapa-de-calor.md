@@ -5,8 +5,8 @@
 > Alcance: capa de superficie de valor (`$/m²`) sobre los puntos CBR y su
 > escala de color.
 >
-> Lee antes: [`estadisticas.md`](./estadisticas.md) (los tres denominadores y
-> las dos lecturas del `$/m²`) y [`arquitectura-capas.md`](./arquitectura-capas.md).
+> Lee antes: [`estadisticas.md`](../estadisticas.md) (los tres denominadores y
+> las dos lecturas del `$/m²`) y [`arquitectura-capas.md`](../arquitectura-capas.md).
 
 ---
 
@@ -42,7 +42,7 @@ para un promedio hay que usar `'MEAN'`, y aun así el resultado es un promedio
 ponderado por kernel, no una mediana robusta.
 
 Dado que el promedio/mediana de nuestros montos es **5,06×**
-([`estadisticas.md` §1](./estadisticas.md)), cualquier agregación por promedio
+([`estadisticas.md` §1](../estadisticas.md)), cualquier agregación por promedio
 va a estar dominada por outliers. La agregación honesta es **mediana por celda**,
 y la mediana necesita bins discretos → hexágonos, no kernel continuo.
 

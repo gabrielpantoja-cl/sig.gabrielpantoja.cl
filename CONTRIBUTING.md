@@ -35,8 +35,9 @@ cp .env.example .env.local
 # Completar NEON_DATABASE_URL con la cadena read-only de Neon
 # (consulta al maintainer si no la tienes; rol web_readonly, SELECT only)
 
-# 3. Instala dependencias y arranca
+# 3. Instala dependencias (Node 22) y arranca
 npm install
+npm run agents:link          # activa el hook pre-push (lint, typecheck, test)
 npm run dev                  # http://localhost:3000
 
 # 4. Regenera los GeoJSON de las capas (opcional; ya commiteados al repo)
@@ -65,6 +66,8 @@ npm run data:build
 | `npm run data:build:catastro-fruticola` | Regenera `public/data/catastro-fruticola.geojson` |
 | `npm run data:build:bioclima` | Regenera `public/data/bioclima-*.png` (descarga 628 MiB la primera vez) |
 | `npm run data:build` | Regenera todas las capas estáticas con ETL |
+| `npm run data:build:ipt` | Regenera el índice de servicios IPT del MINVU |
+| `npm run data:check:ipt` | Avisa si cambiaron los servicios IPT |
 
 ## Convenciones de código
 
@@ -117,8 +120,8 @@ Estas nunca se negocian en un PR:
 
 0. **El check `ESLint + TypeScript` debe pasar antes de mergear**. La rama
    `main` está protegida por un ruleset (`Protect main`) que exige ese job del
-   workflow `.github/workflows/lint.yml` (corre `npm run lint` y
-   `npm run typecheck`) y bloquea el force-push y el borrado de `main`. El
+   workflow `.github/workflows/lint.yml` (lint, typecheck, tests
+   y build) y bloquea el force-push y el borrado de `main`. El
    ruleset **no** exige aprobaciones: el mantenedor solo (proyecto de un
    desarrollador) puede empujar directo a `main`, y las contribuciones externas
    llegan por fork + PR, que pasan por el mismo check. Un PR con el check en
@@ -130,9 +133,9 @@ Estas nunca se negocian en un PR:
    - `chore/<descripción>` — mantenimiento
    - `docs/<descripción>` — solo docs
 2. Commits chicos y con mensaje descriptivo. Conventional Commits sugerido.
-3. Antes de abrir el PR corre:
+3. Antes de abrir el PR corre (el hook pre-push hace lo mismo):
    ```bash
-   npm run lint
+   npm run lint && npm run typecheck && npm test
    ```
 4. Llena la [PR template](./.github/PULL_REQUEST_TEMPLATE.md) al abrir.
 5. Si tu PR agrega una capa nueva, enlaza en la descripción al issue de
@@ -162,6 +165,7 @@ Estas nunca se negocian en un PR:
 - [docs/fuentes-gis-chile.md](./docs/fuentes-gis-chile.md) — fuentes oficiales
   del Estado de Chile consultadas y su confiabilidad.
 - [docs/roadmap.md](./docs/roadmap.md) — backlog priorizado.
+- [docs/planes/](./docs/planes/) e [docs/investigacion/](./docs/investigacion/) — planes en curso e investigación de fuentes.
 
 ## ¿Dudas?
 

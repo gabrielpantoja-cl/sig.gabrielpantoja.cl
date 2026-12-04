@@ -7,7 +7,7 @@
  *
  * La zona y sus usos vienen del MINVU; las normas urbanísticas (subdivisión
  * predial mínima, altura, coeficientes) NO: salen de las ordenanzas locales
- * transcritas en `ipt-normas/`. Plan y decisiones: `docs/plan-ipt.md`.
+ * transcritas en `ipt-normas/`. Plan y decisiones: `docs/planes/plan-ipt.md`.
  */
 
 export const IPT_AMBITOS = ['comunal', 'intercomunal'] as const;
