@@ -20,9 +20,12 @@
 --      web no escribe capas.
 
 -- Las funciones SQL de PostGIS quedaron en 3.3.3 mientras la librería ya es
--- 3.3.x posterior (`SELECT postgis_full_version();` lo advierte). Alinearlas
--- evita sorpresas en ST_MakeValid / ST_Intersection.
-ALTER EXTENSION postgis UPDATE;
+-- 3.3.x posterior (`SELECT postgis_full_version();` lo advierte). En Neon,
+-- `ALTER EXTENSION postgis UPDATE` falla con «permission denied to load shared
+-- library» (2026-12-04) y la carga funciona sin él, así que no se ejecuta aquí.
+--
+-- Si la base se respalda con pg_dump, excluir este esquema
+-- (`--exclude-schema=capas`): se regenera con el ETL y pesa cientos de MB.
 
 CREATE SCHEMA IF NOT EXISTS capas;
 REVOKE ALL ON SCHEMA capas FROM PUBLIC;
@@ -36,6 +39,10 @@ END
 $$;
 
 GRANT USAGE, CREATE ON SCHEMA capas TO etl_writer;
+-- Los tipos y funciones de PostGIS viven en `public`; si PUBLIC no tiene USAGE
+-- ahí, la carga falla con «type "geometry" does not exist». USAGE no da lectura
+-- sobre ninguna tabla.
+GRANT USAGE ON SCHEMA public TO etl_writer;
 GRANT USAGE ON SCHEMA capas TO web_readonly;
 -- El SELECT sobre cada tabla lo concede el propio cargador (dueño de la tabla)
 -- al crearla: ALTER DEFAULT PRIVILEGES FOR ROLE exige ser miembro del rol, y
