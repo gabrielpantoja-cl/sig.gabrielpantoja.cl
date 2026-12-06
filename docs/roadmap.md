@@ -34,7 +34,7 @@ intercala (una por cada capa o función).
 |---|---|---|
 | 1 | 🔴 Cargar las capas oficiales en PostGIS (`db/capas.sql` + `npm run data:load:postgis`) | Sin ellas la ficha no responde comuna, límite urbano ni áreas protegidas |
 | 2 | 🔴 Filtros y estadísticas en el navegador desde el archivo diario de puntos | Cada filtro todavía consulta la base. Primer paso: agregados precalculados por región y comuna |
-| 3 | 🟡 Contrato público de `/api/*` (camino a `1.0.0`) | Hecho: inventario, OpenAPI y test de contrato ([api-contrato](./api-contrato.md)). Faltan decidir CORS para terceros (#1) y el destino de `stats`/`facets` (#6), y etiquetar `v1.0.0` |
+| 3 | 🟡 Contrato público de `/api/*` (camino a `1.0.0`) | Hecho: inventario, OpenAPI y test de contrato ([api-contrato](./api-contrato.md)). Descarga completa resuelta con archivo estático (#9). Faltan decidir CORS para terceros (#1) y el destino de `stats`/`facets` (#6), confirmar la política de cambios y etiquetar `v1.0.0` |
 | 4 | 🟡 Cupos de consulta separados por costo (datos, imágenes, consultas) y tope por organismo | El cupo único de 60/min se agota con varias capas remotas |
 | 5 | 🟡 Dividir `LayersControl.tsx`, `MapView.tsx` y `page.tsx` | 1.880, 1.406 y 1.243 líneas |
 | 6 | 🟡 Normas urbanísticas de Valdivia y cotejo de las de Temuco | Ver [plan IPT](./planes/plan-ipt.md) |

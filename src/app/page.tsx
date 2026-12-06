@@ -47,6 +47,7 @@ import { serializeDestinos } from '@/lib/destinos';
 import { extensionRobusta } from '@/lib/encuadre';
 import { withDataset } from '@/lib/dataset';
 import { useCbrData } from '@/hooks/useCbrData';
+import { useFullExport } from '@/hooks/useFullExport';
 import { useCloseOnBack } from '@/hooks/useCloseOnBack';
 import { useKmlLayers } from '@/hooks/useKmlLayers';
 import { useRuralRolSearch } from '@/hooks/useRuralRolSearch';
@@ -687,13 +688,25 @@ function SigApp({ initial }: { initial: PermalinkState }) {
     lastFilterKeys.current = keys;
     if (keys) track('filter', { fields: keys });
   }, [debouncedQs]);
+  // Sin filtros, la descarga es el archivo completo publicado junto al de
+  // puntos: /api/export corta en 120.000 filas y el conjunto las supera.
+  const fullExport = useFullExport();
   // El token del conjunto va también en la descarga: así el CSV/GeoJSON
   // corresponde exactamente a lo que el usuario tiene en pantalla, aunque
   // alguna capa de caché decidiera guardar esta respuesta.
   const exportHref = (format: 'csv' | 'geojson') => {
+    const completo = !debouncedQs ? fullExport?.[format] : null;
+    if (completo) return completo;
     const qs = withDataset(debouncedQs, datasetToken);
     return `/api/export?${qs ? `${qs}&` : ''}format=${format}`;
   };
+  const exportNote = debouncedQs
+    ? null
+    : fullExport
+      ? `Conjunto completo: ${fullExport.count.toLocaleString('es-CL')} transacciones${
+          fullExport.generatedAt ? ` al ${new Date(fullExport.generatedAt).toLocaleDateString('es-CL')}` : ''
+        }.`
+      : 'Sin filtros se descargan las 120.000 transacciones más recientes.';
 
   const searchFields = (
     <div className="flex flex-col gap-3">
@@ -736,6 +749,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
       destinos={destinos}
       setDestinos={setDestinos}
       exportHref={exportHref}
+      exportNote={exportNote}
       activeCount={activeFilters}
       onClear={clearFilters}
     />
