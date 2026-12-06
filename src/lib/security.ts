@@ -66,6 +66,26 @@ export const RATE_LIMIT_SERVICE = 'sig.gabrielpantoja.cl';
  * `code: RATE_LIMITED` keeps it from blaming CIREN/MMA/CONAF, and the header
  * tells it when to retry on its own.
  */
+export type ApiErrorCode = 'BAD_REQUEST' | 'FORBIDDEN' | 'RATE_LIMITED' | 'INTERNAL';
+
+/**
+ * Error del contrato público: `{ error: { code, message, service, operation } }`.
+ * Es la misma forma del 429 (`rateLimitResponse`): un cliente lee siempre
+ * `error.code`. `message` es genérico — nunca parámetros ni valores de filas.
+ */
+export function apiError(
+  status: number,
+  code: ApiErrorCode,
+  message: string,
+  operation: string,
+  headers: Record<string, string>,
+): Response {
+  return Response.json(
+    { error: { code, message, service: RATE_LIMIT_SERVICE, operation } },
+    { status, headers },
+  );
+}
+
 export function rateLimitResponse(req: Request, waitMs: number, message?: string): Response {
   return Response.json(
     {
@@ -136,7 +156,7 @@ export function enforce(req: Request): Response | null {
   const origin = req.headers.get('origin') || '';
 
   if (isProd() && origin && !ALLOWED_ORIGINS.includes(origin)) {
-    return Response.json({ error: 'Forbidden' }, { status: 403, headers });
+    return apiError(403, 'FORBIDDEN', 'Origin not allowed.', 'origin-check', headers);
   }
   const waitMs = rateLimitWait(req);
   if (waitMs > 0) return rateLimitResponse(req, waitMs);

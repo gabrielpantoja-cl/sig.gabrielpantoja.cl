@@ -106,7 +106,7 @@ Exposed per point: `lat, lng, monto, montoUf, anio, comuna, predio, superficie, 
 
 ## Versioning
 
-SemVer, currently **0.7.3** (`package.json` and `src/lib/version.ts` must
+SemVer, currently **0.8.0** (`package.json` and `src/lib/version.ts` must
 agree). `0.x` because the `/api/*` contract is not frozen; `1.0.0` freezes it.
 MENOR = a user-visible capability ships; PARCHE = fixes, styling, data
 regeneration. Tag each release (`v0.2.0`) and record it in `CHANGELOG.md`.

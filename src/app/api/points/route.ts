@@ -1,4 +1,4 @@
-import { enforce, corsHeaders } from '@/lib/security';
+import { enforce, corsHeaders, apiError } from '@/lib/security';
 import { buildFilters, parsePartition, partitionCondition } from '@/lib/filters';
 import { getSql } from '@/lib/neon';
 
@@ -54,7 +54,7 @@ export async function GET(req: Request) {
          WHERE ${where}
          ORDER BY COALESCE(fechaescritura, "fechaInscripcion") DESC NULLS LAST,
                   anio DESC NULLS LAST
-         LIMIT ${MAX_POINTS}
+         LIMIT ${MAX_POINTS + 1}
        )
        SELECT r.lat, r.lng, r.monto, r."montoUf", r.anio, r.comuna, r.predio, r.superficie,
               r.rol, r.destino, r."fechaEscritura", r."fechaInscripcion", r.fojas, r.numero,
@@ -64,7 +64,9 @@ export async function GET(req: Request) {
       params,
     )) as Record<string, unknown>[];
 
-    const points = rows.map((r) => ({
+    // One extra row tells whether the LIMIT cut the result (X-Truncated).
+    const truncated = rows.length > MAX_POINTS;
+    const points = (truncated ? rows.slice(0, MAX_POINTS) : rows).map((r) => ({
       lat: Number(r.lat),
       lng: Number(r.lng),
       monto: r.monto != null ? Number(r.monto) : null,
@@ -91,15 +93,13 @@ export async function GET(req: Request) {
         ...headers,
         'Content-Type': 'application/json',
         'X-Total-Bytes': String(Buffer.byteLength(body)),
-        'Access-Control-Expose-Headers': 'X-Total-Bytes',
+        'X-Truncated': String(truncated),
+        'Access-Control-Expose-Headers': 'X-Total-Bytes, X-Truncated',
         'Cache-Control': 's-maxage=3600, stale-while-revalidate=86400',
       },
     });
   } catch (error) {
     console.error('Error fetching points:', error);
-    return Response.json(
-      { error: 'Failed to fetch points' },
-      { status: 500, headers },
-    );
+    return apiError(500, 'INTERNAL', 'Failed to fetch points', 'points', headers);
   }
 }

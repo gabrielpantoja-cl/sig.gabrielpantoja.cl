@@ -1,4 +1,4 @@
-import { enforce, corsHeaders } from '@/lib/security';
+import { enforce, corsHeaders, apiError } from '@/lib/security';
 import { buildFilters } from '@/lib/filters';
 import { getSql } from '@/lib/neon';
 
@@ -9,16 +9,17 @@ import { getSql } from '@/lib/neon';
  * montos are raw numbers (no thousands formatting) so spreadsheets can compute.
  * GeoJSON: a FeatureCollection of Point features, consumable directly in QGIS.
  *
- * Same column whitelist and same filters as /api/points — no PII ever.
+ * Same 15 fields, same filters as /api/points — no PII ever. `X-Truncated: true`
+ * when the set exceeded MAX_ROWS and was cut (narrow the filters).
  */
 
 const MAX_ROWS = 120000;
-// SELECT expression (maps the camelCase Neon column to a clean output key) and
-// the output keys used for CSV headers / GeoJSON properties / row access.
-const SELECT_EXPR =
-  'lat, lng, monto, anio, comuna, predio, "superficieTerreno" AS superficie, rol, destino, fechaescritura::text AS fechaescritura, "fechaInscripcion"::text AS "fechaInscripcion"';
+// Same 15 fields and names as `MapPoint` (/api/points); a test keeps them equal.
+// The CTE filters on the unambiguous `referenciales` columns, then joins
+// `conservadores` for the human-readable CBR name (both tables have `comuna`).
 const COLUMNS = [
-  'lat', 'lng', 'monto', 'anio', 'comuna', 'predio', 'superficie', 'rol', 'destino', 'fechaescritura', 'fechaInscripcion',
+  'lat', 'lng', 'monto', 'montoUf', 'anio', 'comuna', 'predio', 'superficie', 'rol', 'destino',
+  'fechaEscritura', 'fechaInscripcion', 'fojas', 'numero', 'conservador',
 ] as const;
 
 function csvCell(value: unknown): string {
@@ -46,15 +47,34 @@ export async function GET(req: Request) {
     const { where, params } = buildFilters(searchParams);
     const sql = getSql();
 
-    const rows = (await sql.query(
-      `SELECT ${SELECT_EXPR}
-       FROM referenciales
-       WHERE ${where}
-       ORDER BY COALESCE(fechaescritura, "fechaInscripcion") DESC NULLS LAST,
-                anio DESC NULLS LAST
-       LIMIT ${MAX_ROWS}`,
+    // One extra row tells whether the LIMIT cut the result (X-Truncated).
+    const fetched = (await sql.query(
+      `WITH r AS (
+         SELECT lat, lng, monto, "montoUf", anio, comuna, predio,
+                "superficieTerreno" AS superficie, rol, destino,
+                fechaescritura::text AS "fechaEscritura",
+                "fechaInscripcion"::text AS "fechaInscripcion",
+                fojas, numero, "conservadorId"
+         FROM referenciales
+         WHERE ${where}
+         ORDER BY COALESCE(fechaescritura, "fechaInscripcion") DESC NULLS LAST,
+                  anio DESC NULLS LAST
+         LIMIT ${MAX_ROWS + 1}
+       )
+       SELECT r.lat, r.lng, r.monto, r."montoUf", r.anio, r.comuna, r.predio, r.superficie,
+              r.rol, r.destino, r."fechaEscritura", r."fechaInscripcion", r.fojas, r.numero,
+              c.nombre AS conservador
+       FROM r
+       LEFT JOIN conservadores c ON c.id = r."conservadorId"`,
       params,
     )) as Record<string, unknown>[];
+    const truncated = fetched.length > MAX_ROWS;
+    const rows = truncated ? fetched.slice(0, MAX_ROWS) : fetched;
+    const downloadHeaders = {
+      ...headers,
+      'X-Truncated': String(truncated),
+      'Access-Control-Expose-Headers': 'X-Truncated, Content-Disposition',
+    };
 
     if (format === 'geojson') {
       const features = rows.map((r) => ({
@@ -65,20 +85,24 @@ export async function GET(req: Request) {
         },
         properties: {
           monto: r.monto != null ? Number(r.monto) : null,
+          montoUf: r.montoUf != null ? Number(r.montoUf) : null,
           anio: r.anio != null ? Number(r.anio) : null,
           comuna: r.comuna,
           predio: r.predio,
           superficie: r.superficie != null ? Number(r.superficie) : null,
           rol: r.rol,
           destino: r.destino,
-          fechaescritura: r.fechaescritura ?? null,
+          fechaEscritura: r.fechaEscritura ?? null,
           fechaInscripcion: r.fechaInscripcion ?? null,
+          fojas: r.fojas ?? null,
+          numero: r.numero != null ? Number(r.numero) : null,
+          conservador: r.conservador ?? null,
         },
       }));
       const fc = { type: 'FeatureCollection' as const, features };
       return new Response(JSON.stringify(fc), {
         headers: {
-          ...headers,
+          ...downloadHeaders,
           'Content-Type': 'application/geo+json; charset=utf-8',
           'Content-Disposition': 'attachment; filename="referenciales.geojson"',
         },
@@ -95,16 +119,13 @@ export async function GET(req: Request) {
 
     return new Response(csv, {
       headers: {
-        ...headers,
+        ...downloadHeaders,
         'Content-Type': 'text/csv; charset=utf-8',
         'Content-Disposition': 'attachment; filename="referenciales.csv"',
       },
     });
   } catch (error) {
     console.error('Error exporting:', error);
-    return Response.json(
-      { error: 'Failed to export' },
-      { status: 500, headers },
-    );
+    return apiError(500, 'INTERNAL', 'Failed to export', 'export', headers);
   }
 }

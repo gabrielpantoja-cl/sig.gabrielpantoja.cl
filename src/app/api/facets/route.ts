@@ -1,4 +1,4 @@
-import { enforce, corsHeaders } from '@/lib/security';
+import { enforce, corsHeaders, apiError } from '@/lib/security';
 import { getSql } from '@/lib/neon';
 
 /**
@@ -89,9 +89,6 @@ export async function GET(req: Request) {
     });
   } catch (error) {
     console.error('Error fetching facets:', error);
-    return Response.json(
-      { error: 'Failed to fetch facets' },
-      { status: 500, headers },
-    );
+    return apiError(500, 'INTERNAL', 'Failed to fetch facets', 'facets', headers);
   }
 }

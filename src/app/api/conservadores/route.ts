@@ -1,4 +1,4 @@
-import { enforce, corsHeaders } from '@/lib/security';
+import { enforce, corsHeaders, apiError } from '@/lib/security';
 import { getSql } from '@/lib/neon';
 import { normalizeConservadorRow } from '@/lib/conservadores';
 import type { Conservador } from '@/lib/types';
@@ -44,9 +44,6 @@ export async function GET(req: Request) {
     });
   } catch (error) {
     console.error('Error fetching conservadores:', error);
-    return Response.json(
-      { error: 'Failed to fetch conservadores' },
-      { status: 500, headers },
-    );
+    return apiError(500, 'INTERNAL', 'Failed to fetch conservadores', 'conservadores', headers);
   }
 }

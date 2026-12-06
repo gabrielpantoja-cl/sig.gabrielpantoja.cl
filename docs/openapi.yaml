@@ -1,0 +1,494 @@
+openapi: 3.1.0
+info:
+  title: SIG de suelo — API de datos CBR
+  version: 0.8.0
+  summary: Compraventas de suelo inscritas en los Conservadores de Bienes Raíces de Chile.
+  description: |
+    Contrato público de `sig.gabrielpantoja.cl/api/*` (niveles A y B de
+    `docs/api-contrato.md`). Las rutas de capas (`/api/humedales`, `/api/suelos`,
+    `/api/ipt`, `/api/ndvi`, `/api/relieve`, etc.), `/api/geocode`, `/api/analytics`
+    y `/api/analisis/predio` son internas y NO forman parte de este contrato.
+
+    **Privacidad.** Nunca se expone comprador, vendedor, RUT, usuario ni
+    observaciones (Ley 19.628). El `rol` del SII sí es público.
+
+    **Uso.** Hasta 60 peticiones por minuto por IP (mejor esfuerzo, en memoria
+    por instancia). En producción una petición con cabecera `Origin` distinta de
+    los dominios del sitio recibe 403: la API es para scripts y herramientas
+    (curl, Python, R, QGIS), no para páginas de terceros.
+
+    **Caché y `ds`.** `ds` es el token de `/api/dataset`. Solo forma parte de la
+    clave de caché de la CDN (nunca filtra); sin él una respuesta puede ir hasta
+    1 h (más `stale-while-revalidate`) por detrás de la base.
+
+    **Estabilidad.** Mientras la versión sea `0.x` el contrato puede cambiar y
+    cada cambio incompatible se anota en `CHANGELOG.md`.
+  license:
+    name: MIT (código); cada capa conserva su licencia (ver README)
+security: []
+servers:
+  - url: https://sig.gabrielpantoja.cl
+tags:
+  - name: Datos CBR
+  - name: Operación
+paths:
+  /api/points:
+    get:
+      tags: [Datos CBR]
+      summary: Puntos de compraventa geolocalizados
+      description: |
+        Arreglo de `MapPoint`, ordenado por fecha descendente, máximo 120.000
+        filas (`X-Truncated: true` si se cortó). Sin filtros la respuesta es muy
+        grande: el mapa lee un archivo estático diario y usa esta ruta con filtros
+        o por partes (`part`/`parts`).
+      parameters:
+        - $ref: '#/components/parameters/ds'
+        - $ref: '#/components/parameters/comuna'
+        - $ref: '#/components/parameters/anio_min'
+        - $ref: '#/components/parameters/anio_max'
+        - $ref: '#/components/parameters/fecha_desde'
+        - $ref: '#/components/parameters/fecha_hasta'
+        - $ref: '#/components/parameters/monto_min'
+        - $ref: '#/components/parameters/monto_max'
+        - $ref: '#/components/parameters/uf_min'
+        - $ref: '#/components/parameters/uf_max'
+        - $ref: '#/components/parameters/sup_min'
+        - $ref: '#/components/parameters/sup_max'
+        - $ref: '#/components/parameters/destinos'
+        - $ref: '#/components/parameters/predio'
+        - $ref: '#/components/parameters/rol'
+        - name: part
+          in: query
+          description: Índice (desde 0) de la porción disjunta pedida. Requiere `parts`.
+          schema: { type: integer, minimum: 0 }
+        - name: parts
+          in: query
+          description: Total de porciones (2 a 16).
+          schema: { type: integer, minimum: 2, maximum: 16 }
+      responses:
+        '200':
+          description: Puntos.
+          headers:
+            X-Total-Bytes: { $ref: '#/components/headers/X-Total-Bytes' }
+            X-Truncated: { $ref: '#/components/headers/X-Truncated' }
+            Cache-Control:
+              schema: { type: string, example: 's-maxage=3600, stale-while-revalidate=86400' }
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/MapPoint' }
+        '403': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/Error' }
+  /api/stats:
+    get:
+      tags: [Datos CBR]
+      summary: Estadísticas descriptivas del conjunto filtrado
+      parameters:
+        - $ref: '#/components/parameters/ds'
+        - $ref: '#/components/parameters/comuna'
+        - $ref: '#/components/parameters/anio_min'
+        - $ref: '#/components/parameters/anio_max'
+        - $ref: '#/components/parameters/fecha_desde'
+        - $ref: '#/components/parameters/fecha_hasta'
+        - $ref: '#/components/parameters/monto_min'
+        - $ref: '#/components/parameters/monto_max'
+        - $ref: '#/components/parameters/uf_min'
+        - $ref: '#/components/parameters/uf_max'
+        - $ref: '#/components/parameters/sup_min'
+        - $ref: '#/components/parameters/sup_max'
+        - $ref: '#/components/parameters/destinos'
+        - $ref: '#/components/parameters/predio'
+        - $ref: '#/components/parameters/rol'
+      responses:
+        '200':
+          description: Agregados. Pesos y UF nunca se convierten entre sí. Cálculo en `docs/estadisticas.md`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Stats' }
+        '403': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/Error' }
+  /api/facets:
+    get:
+      tags: [Datos CBR]
+      summary: Valores disponibles para los filtros
+      parameters:
+        - $ref: '#/components/parameters/ds'
+      responses:
+        '200':
+          description: Comunas, rango de años y de montos, y conteos por comuna.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Facets' }
+        '403': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/Error' }
+  /api/export:
+    get:
+      tags: [Datos CBR]
+      summary: Descarga del conjunto filtrado (CSV o GeoJSON)
+      description: |
+        Mismos 15 campos y filtros que `/api/points`. CSV en UTF-8 con BOM y
+        separador `;` (abre en Excel en español); montos como números sin
+        formato. GeoJSON: `FeatureCollection` de `Point`, con `lat`/`lng` como
+        coordenadas y los otros 13 campos como propiedades. Máximo 120.000 filas.
+      parameters:
+        - name: format
+          in: query
+          schema: { type: string, enum: [csv, geojson], default: csv }
+        - $ref: '#/components/parameters/comuna'
+        - $ref: '#/components/parameters/anio_min'
+        - $ref: '#/components/parameters/anio_max'
+        - $ref: '#/components/parameters/fecha_desde'
+        - $ref: '#/components/parameters/fecha_hasta'
+        - $ref: '#/components/parameters/monto_min'
+        - $ref: '#/components/parameters/monto_max'
+        - $ref: '#/components/parameters/uf_min'
+        - $ref: '#/components/parameters/uf_max'
+        - $ref: '#/components/parameters/sup_min'
+        - $ref: '#/components/parameters/sup_max'
+        - $ref: '#/components/parameters/destinos'
+        - $ref: '#/components/parameters/predio'
+        - $ref: '#/components/parameters/rol'
+      responses:
+        '200':
+          description: Archivo adjunto.
+          headers:
+            X-Truncated: { $ref: '#/components/headers/X-Truncated' }
+            Content-Disposition: { schema: { type: string } }
+          content:
+            text/csv:
+              schema: { type: string }
+            application/geo+json:
+              schema: { $ref: '#/components/schemas/ExportGeoJSON' }
+        '403': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/Error' }
+  /api/hexbins:
+    get:
+      tags: [Datos CBR]
+      summary: Mediana de precio por m² por celda hexagonal
+      description: |
+        Una celda por punto (centroide) con la mediana, el rango intercuartil y
+        el conteo. El destino es obligatorio en la práctica: una escala
+        compartida entre destinos no es comparable. Máximo 4.000 celdas.
+      parameters:
+        - $ref: '#/components/parameters/ds'
+        - name: bbox
+          in: query
+          required: true
+          description: '`oeste,sur,este,norte` en grados WGS84; lado máximo 40°.'
+          schema: { type: string, example: '-73.5,-40.2,-72.6,-39.4' }
+        - name: destino
+          in: query
+          description: Código SII de una letra (mayúscula).
+          schema: { type: string, pattern: '^[A-Za-z]$', default: H }
+        - name: unidad
+          in: query
+          description: Unidad del valor por m². La API responde en pesos si se omite; el mapa pide UF.
+          schema: { type: string, enum: [uf, clp], default: clp }
+        - name: min_n
+          in: query
+          description: Mínimo de transacciones por celda (1 a 50; por omisión 2).
+          schema: { type: integer, minimum: 1, maximum: 50, default: 2 }
+        - name: z
+          in: query
+          description: Nivel de zoom del mapa (entero) que fija el tamaño de celda.
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Celdas.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Hexbins' }
+        '400': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/Error' }
+  /api/conservadores:
+    get:
+      tags: [Datos CBR]
+      summary: Conservadores de Bienes Raíces georreferenciados
+      description: Los teléfonos, correos y sitios web son los institucionales de cada oficina.
+      responses:
+        '200':
+          description: Arreglo ordenado por nombre.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Conservador' }
+        '403': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/Error' }
+  /api/dataset:
+    get:
+      tags: [Datos CBR]
+      summary: Huella del conjunto de datos
+      description: Cuenta de filas georreferenciadas y fecha de la última modificación. Caché de 30 s.
+      responses:
+        '200':
+          description: Token para usar como `ds`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DatasetVersion' }
+        '403': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/Error' }
+  /api/version:
+    get:
+      tags: [Operación]
+      summary: Versión y build desplegados
+      description: Nunca se cachea y no cuenta para el límite de uso.
+      responses:
+        '200':
+          description: Versión.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [version, build]
+                properties:
+                  version: { type: string, example: 0.8.0 }
+                  build: { type: string, description: 'SHA corto del commit, o `dev`.' }
+  /api/health:
+    get:
+      tags: [Operación]
+      summary: Salud del servicio y de los respaldos
+      description: Pensada para monitores. Nunca consulta la base de datos.
+      responses:
+        '200':
+          description: Estado.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+                  version: { type: string }
+                  build: { type: string }
+                  servicio: { type: string, description: 'Base que atiende el mapa; `respaldo` = copia diaria.' }
+                  servicio_desde: { type: [string, 'null'] }
+                  datos:
+                    type: object
+                    properties:
+                      nivel: { type: string }
+                      ultima_verificacion: { type: [string, 'null'], format: date-time }
+                      ultimo_respaldo_verificado: { type: [string, 'null'], format: date-time }
+                      transacciones: { type: [integer, 'null'] }
+        '403': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+components:
+  parameters:
+    ds:
+      name: ds
+      in: query
+      description: Token de `/api/dataset`. Solo clave de caché; no filtra.
+      schema: { type: string }
+    comuna:
+      name: comuna
+      in: query
+      description: Nombre exacto de la comuna; `todas` equivale a no filtrar.
+      schema: { type: string }
+    anio_min: { name: anio_min, in: query, schema: { type: integer } }
+    anio_max: { name: anio_max, in: query, schema: { type: integer } }
+    fecha_desde:
+      name: fecha_desde
+      in: query
+      description: Fecha de escritura (si falta, la de inscripción), `AAAA-MM-DD`.
+      schema: { type: string, format: date }
+    fecha_hasta:
+      name: fecha_hasta
+      in: query
+      schema: { type: string, format: date }
+    monto_min: { name: monto_min, in: query, description: Pesos., schema: { type: integer } }
+    monto_max: { name: monto_max, in: query, description: Pesos., schema: { type: integer } }
+    uf_min: { name: uf_min, in: query, description: UF., schema: { type: integer } }
+    uf_max: { name: uf_max, in: query, description: UF., schema: { type: integer } }
+    sup_min: { name: sup_min, in: query, description: Superficie de terreno en m²., schema: { type: integer } }
+    sup_max: { name: sup_max, in: query, description: Superficie de terreno en m²., schema: { type: integer } }
+    destinos:
+      name: destinos
+      in: query
+      description: Códigos SII de destino separados por coma (ver `src/lib/destinos.ts`).
+      schema: { type: string, example: 'H,A' }
+    predio:
+      name: predio
+      in: query
+      description: Texto contenido en el nombre del predio (máx. 100 caracteres).
+      schema: { type: string, maxLength: 100 }
+    rol:
+      name: rol
+      in: query
+      description: Texto contenido en el ROL del SII (máx. 100 caracteres).
+      schema: { type: string, maxLength: 100 }
+  headers:
+    X-Total-Bytes:
+      description: Tamaño descomprimido del cuerpo, para barras de progreso.
+      schema: { type: integer }
+    X-Truncated:
+      description: '`true` si el resultado superó 120.000 filas y se cortó; acotar los filtros.'
+      schema: { type: string, enum: ['true', 'false'] }
+  responses:
+    Error:
+      description: Error del servicio. `message` es genérico.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    RateLimited:
+      description: Límite de uso de ESTE sitio (no una caída de un organismo).
+      headers:
+        Retry-After:
+          description: Segundos hasta poder reintentar.
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, service, operation]
+          properties:
+            code: { type: string, enum: [BAD_REQUEST, FORBIDDEN, RATE_LIMITED, INTERNAL] }
+            message: { type: string }
+            service: { type: string, example: sig.gabrielpantoja.cl }
+            operation: { type: string }
+    MapPoint:
+      type: object
+      required: [lat, lng, monto, montoUf, anio, comuna, predio, superficie, rol, destino, fechaEscritura, fechaInscripcion, fojas, numero, conservador]
+      properties:
+        lat: { type: number }
+        lng: { type: number }
+        monto: { type: [number, 'null'], description: Pesos. }
+        montoUf: { type: [number, 'null'], description: 'UF tal como se registró; nunca se deriva del monto en pesos.' }
+        anio: { type: [integer, 'null'] }
+        comuna: { type: string }
+        predio: { type: [string, 'null'] }
+        superficie: { type: [number, 'null'], description: Superficie de terreno en m². }
+        rol: { type: [string, 'null'], description: ROL del SII (público). }
+        destino: { type: [string, 'null'], description: Uso SII. }
+        fechaEscritura: { type: [string, 'null'], format: date }
+        fechaInscripcion: { type: [string, 'null'], format: date }
+        fojas: { type: [string, 'null'] }
+        numero: { type: [integer, 'null'] }
+        conservador: { type: [string, 'null'], description: Nombre del Conservador. }
+    ExportGeoJSON:
+      type: object
+      required: [type, features]
+      properties:
+        type: { const: FeatureCollection }
+        features:
+          type: array
+          items:
+            type: object
+            required: [type, geometry, properties]
+            properties:
+              type: { const: Feature }
+              geometry:
+                type: object
+                properties:
+                  type: { const: Point }
+                  coordinates: { type: array, items: { type: number }, minItems: 2, maxItems: 2, description: '[lng, lat]' }
+              properties:
+                type: object
+                description: Los campos de `MapPoint` salvo `lat` y `lng`.
+    Stats:
+      type: object
+      description: Pesos y UF por separado; `null` cuando no hay filas con el dato.
+      required: [count, count_monto, count_precio_m2, avg, mediana, min, max, precio_m2, precio_m2_mediana, count_uf, count_uf_m2, avg_uf, mediana_uf, min_uf, max_uf, uf_m2, uf_m2_mediana]
+      properties:
+        count: { type: integer }
+        count_monto: { type: integer }
+        count_precio_m2: { type: integer }
+        avg: { type: [number, 'null'] }
+        mediana: { type: [number, 'null'] }
+        min: { type: [number, 'null'] }
+        max: { type: [number, 'null'] }
+        precio_m2: { type: [number, 'null'], description: 'Razón de totales: suma de montos / suma de superficies.' }
+        precio_m2_mediana: { type: [number, 'null'] }
+        count_uf: { type: integer }
+        count_uf_m2: { type: integer }
+        avg_uf: { type: [number, 'null'] }
+        mediana_uf: { type: [number, 'null'] }
+        min_uf: { type: [number, 'null'] }
+        max_uf: { type: [number, 'null'] }
+        uf_m2: { type: [number, 'null'] }
+        uf_m2_mediana: { type: [number, 'null'] }
+    Facets:
+      type: object
+      required: [comunas, minAnio, maxAnio, anios, destinos, minMonto, maxMonto]
+      properties:
+        comunas: { type: array, items: { type: string } }
+        minAnio: { type: integer }
+        maxAnio: { type: integer }
+        anios:
+          type: object
+          description: 'comuna → { año → cantidad }'
+          additionalProperties: { type: object, additionalProperties: { type: integer } }
+        destinos:
+          type: object
+          description: 'comuna → { código de destino → cantidad }'
+          additionalProperties: { type: object, additionalProperties: { type: integer } }
+        minMonto: { type: number }
+        maxMonto: { type: number }
+    Hexbins:
+      type: object
+      required: [type, features, edge_m, destino, unidad, min_n, cells, points]
+      properties:
+        type: { const: FeatureCollection }
+        features:
+          type: array
+          items:
+            type: object
+            required: [type, geometry, properties]
+            properties:
+              type: { const: Feature }
+              geometry:
+                type: object
+                properties:
+                  type: { const: Point }
+                  coordinates: { type: array, items: { type: number }, minItems: 2, maxItems: 2, description: '[lng, lat] del centroide' }
+              properties:
+                type: object
+                required: [n, mediana_ppm2, p25, p75, mediana_monto]
+                properties:
+                  n: { type: integer }
+                  mediana_ppm2: { type: number, description: Mediana de valor por m² en la unidad pedida. }
+                  p25: { type: number }
+                  p75: { type: number }
+                  mediana_monto: { type: [number, 'null'] }
+        edge_m: { type: number, description: Arista de la celda en metros. }
+        destino: { type: string }
+        unidad: { type: string, enum: [uf, clp] }
+        min_n: { type: integer }
+        cells: { type: integer }
+        points: { type: integer }
+    Conservador:
+      type: object
+      required: [id, nombre, direccion, comuna, region, telefono, email, sitioWeb, jurisdiccion, jurisdiccion_cut, lat, lng]
+      properties:
+        id: { type: string }
+        nombre: { type: string }
+        direccion: { type: [string, 'null'] }
+        comuna: { type: [string, 'null'] }
+        region: { type: [string, 'null'] }
+        telefono: { type: [string, 'null'] }
+        email: { type: [string, 'null'] }
+        sitioWeb: { type: [string, 'null'] }
+        jurisdiccion: { type: array, items: { type: string } }
+        jurisdiccion_cut: { type: array, items: { type: string }, description: Códigos CUT de las comunas de la jurisdicción. }
+        lat: { type: number }
+        lng: { type: number }
+    DatasetVersion:
+      type: object
+      required: [token, count, updated]
+      properties:
+        token: { type: string, description: Valor para el parámetro `ds`. }
+        count: { type: integer }
+        updated: { type: [string, 'null'], format: date-time }
