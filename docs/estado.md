@@ -3,7 +3,7 @@
 **Creado:** 2026-10-26.
 
 Esta página le dice a quien usa el SIG si puede confiar en los datos de
-transacciones CBR: si están respaldados, si el respaldo de verdad se puede
+compraventas de suelo: si están respaldados, si el respaldo de verdad se puede
 recuperar y qué tan al día están. No es un panel de infraestructura: no
 muestra CPU, conexiones ni dónde se guardan los respaldos.
 

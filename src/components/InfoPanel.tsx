@@ -114,7 +114,7 @@ export function InfoPanel() {
             investigar cómo el mercado de suelo puede contribuir a la conservación
             de la naturaleza.
           </p>
-          <p className="mt-2 text-xs opacity-60">Transacciones: {FUENTE_TRANSACCIONES}.</p>
+          <p className="mt-2 text-xs opacity-60">Compraventas: {FUENTE_TRANSACCIONES}.</p>
           <Link
             href="/estado"
             className="mt-3 flex items-center gap-2 rounded-md border border-border px-2 py-1.5 text-xs transition-colors hover:bg-accent  "

@@ -191,7 +191,7 @@ export function FichaPredioPanel({
           <p className="opacity-60">
             {ficha
               ? `${formatoSuperficie(ficha.superficieHa * 10_000)} · perímetro ${formatoDistancia(ficha.perimetroM)}`
-              : 'Cruce del polígono con capas oficiales y transacciones CBR'}
+              : 'Cruce del polígono con capas oficiales y compraventas'}
           </p>
         </div>
         <button
@@ -371,7 +371,7 @@ export function FichaPredioPanel({
               ))}
           </Bloque>
 
-          <Bloque titulo="Transacciones CBR cercanas">
+          <Bloque titulo="Compraventas cercanas">
             <label className="mb-1 flex items-center gap-1.5">
               <span className="opacity-70">Radio</span>
               <select

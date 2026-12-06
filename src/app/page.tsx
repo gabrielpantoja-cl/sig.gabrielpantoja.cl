@@ -975,7 +975,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
               role="alert"
               className="absolute left-1/2 top-28 z-(--z-map-overlay) w-[min(30rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-lg border border-red-500/35 bg-[var(--background)]/95 px-3 py-2 text-center md:top-16 text-xs leading-snug text-red-800 shadow-lg backdrop-blur dark:text-red-200"
             >
-              <strong>No se pudieron cargar las transacciones CBR.</strong>{' '}
+              <strong>No se pudieron cargar las compraventas.</strong>{' '}
               Las demás capas del mapa siguen disponibles.
             </div>
           )}

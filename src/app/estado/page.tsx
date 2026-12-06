@@ -28,7 +28,7 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: 'Estado de los datos — SIG de suelo | gabrielpantoja.cl',
   description:
-    'Respaldo diario verificado, volumen y vigencia de las transacciones CBR publicadas en el SIG de suelo.',
+    'Respaldo diario verificado, volumen y vigencia de las compraventas de suelo publicadas en el SIG de suelo.',
 };
 
 const DIAS_HISTORIAL = 30;

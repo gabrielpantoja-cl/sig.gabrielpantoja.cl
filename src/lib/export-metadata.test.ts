@@ -67,7 +67,7 @@ describe('buildExportMetadata', () => {
       rol: ' 123-4 ',
       stats: { count: 1234 } as BuildMetadataInput['stats'],
     });
-    expect(cbr.title).toBe('Transacciones CBR');
+    expect(cbr.title).toBe('Compraventas');
     expect(cbr.details).toContain('1.234 inscripciones');
     expect(cbr.details).toContain('Comuna: Valdivia');
     expect(cbr.details).toContain('Años (fecha disponible): 2020–2024');

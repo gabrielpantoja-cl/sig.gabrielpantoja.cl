@@ -15,7 +15,7 @@ comparables.
 
 | Grupo | En producción |
 |---|---|
-| Mercado | Transacciones CBR, mapa de calor ($/m²), oficinas de Conservadores |
+| Mercado | Compraventas, mapa de calor ($/m²), oficinas de Conservadores |
 | Predio y normativa | Propiedades rurales CIREN (con búsqueda por ROL), zonificación PRC y PRI/PRM (normas de Temuco), límite urbano, límites comunales |
 | Suelo y coberturas | Suelos CIREN, catastro frutícola, recursos vegetacionales CONAF, NDVI Sentinel-2 |
 | Agua y conservación | Áreas protegidas, humedales MMA, red de drenaje DGA |

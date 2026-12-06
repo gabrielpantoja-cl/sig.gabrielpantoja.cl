@@ -12,7 +12,7 @@ import type { MetadataRoute } from 'next';
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'SIG de suelo — Transacciones CBR',
+    name: 'SIG de suelo — Compraventas de suelo',
     short_name: 'SIG de suelo',
     description:
       'Mapa de compraventas de suelo, a partir de registros públicos del SII y de los CBR, y capas oficiales de Chile; datos de consulta pública.',

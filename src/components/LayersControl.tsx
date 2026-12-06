@@ -929,7 +929,7 @@ export function LayersControl({
           checked={showPoints}
           onChange={onTogglePoints}
           layerId="points"
-          label="Transacciones CBR"
+          label="Compraventas"
           swatch={
             <span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: CBR_POINT_COLOR }} />
           }

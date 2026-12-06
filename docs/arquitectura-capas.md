@@ -140,7 +140,7 @@ enriquecer con propietarios, RUT, domicilios personales u otros datos
 restringidos.
 
 El buscador de ROL conserva dos semánticas explícitamente separadas: el campo
-continúa filtrando las transacciones CBR por coincidencia parcial, mientras el
+continúa filtrando las compraventas por coincidencia parcial, mientras el
 botón **«Ubicar predio CIREN»** ejecuta una consulta exacta y voluntaria contra
 `/api/propiedades-rurales/search`. El proxy construye internamente una igualdad
 sobre `rol`, consulta las 14 subcapas con concurrencia limitada y devuelve solo

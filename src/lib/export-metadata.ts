@@ -84,7 +84,7 @@ export type BuildMetadataInput = {
  *  necesario: la captura es momentánea, el cajetín solo se usa en ese PNG.
  *
  *  Estructura del cajetín (cada entrada = un bloque con negrita + detalles):
- *  - Transacciones CBR (título con conteo de inscripciones en la selección)
+ *  - Compraventas (título con conteo de inscripciones en la selección)
  *  - Una entrada por cada capa vectorial activa con su fuente oficial
  *  - Una entrada por cada capa KML subida por el usuario */
 export function buildExportMetadata(input: BuildMetadataInput): LayerMetadataEntry[] {
@@ -142,7 +142,7 @@ export function buildExportMetadata(input: BuildMetadataInput): LayerMetadataEnt
       `Fuente: ${FUENTE_TRANSACCIONES}`,
     ].join('\n');
     entries.push({
-      title: 'Transacciones CBR',
+      title: 'Compraventas',
       details,
       color: '#e11d48', // carmesí — color de marca CBR (lib/cbr-points)
       shape: 'dot',

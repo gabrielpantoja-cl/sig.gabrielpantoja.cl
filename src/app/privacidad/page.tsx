@@ -139,7 +139,7 @@ export default function PrivacidadPage() {
 
       <Seccion titulo="3. De dónde vienen los datos">
         <p>
-          Transacciones: {FUENTE_TRANSACCIONES} (fuentes de acceso público según el art. 2 letra i
+          Compraventas: {FUENTE_TRANSACCIONES} (fuentes de acceso público según el art. 2 letra i
           de la Ley 19.628). {METODO_TRANSACCIONES} Las demás capas del mapa provienen de
           servicios oficiales y abiertos; cada una indica su fuente y licencia en la leyenda.
         </p>

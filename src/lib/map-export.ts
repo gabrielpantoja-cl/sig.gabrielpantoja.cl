@@ -90,7 +90,7 @@ const ATTRIBUTION_VEGETACIONAL = 'CONAF · Catastro de Recursos Vegetacionales';
 const ATTRIBUTION_PROPIEDADES_RURALES = 'CIREN · Propiedades rurales';
 const ATTRIBUTION_HUMEDALES = 'MMA · Inventario Nacional de Humedales y Humedales Urbanos (Ley 21.202) · CC0';
 const ATTRIBUTION_HEXBINS = `Mapa de calor: ${FUENTE_TRANSACCIONES}`;
-const ATTRIBUTION_TRANSACCIONES = `Transacciones: ${FUENTE_TRANSACCIONES}`;
+const ATTRIBUTION_TRANSACCIONES = `Compraventas: ${FUENTE_TRANSACCIONES}`;
 
 /* ---------- Captura base (tiles + vectores), propia ---------- */
 

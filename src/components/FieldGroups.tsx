@@ -76,7 +76,7 @@ export function SearchFields({
       </label>
 
       <label className="flex flex-col gap-1 text-sm">
-        <span className="font-medium">ROL en transacciones CBR</span>
+        <span className="font-medium">ROL en compraventas</span>
         <input
           type="text"
           placeholder="ej. 123-45"

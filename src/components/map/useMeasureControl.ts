@@ -346,7 +346,7 @@ export function useMeasureControl({
       botonBorrar = crearBoton(acciones, 'Borrar todo', 'sig-medir-accion', borrarTodo);
       botonAnalizar = crearBoton(panel, 'Analizar predio', 'sig-medir-accion sig-medir-analizar', analizar);
       botonAnalizar.title =
-        'Cruza el polígono con comuna, límite urbano, áreas protegidas y transacciones CBR cercanas';
+        'Cruza el polígono con comuna, límite urbano, áreas protegidas y compraventas cercanas';
 
       const nota = L.DomUtil.create('p', 'sig-medir-nota', panel);
       nota.textContent =

@@ -32,7 +32,7 @@ Hallazgos, de mayor a menor impacto:
 | H2 | **El color de marca está repetido a mano.** `hsl(153_28%_35%)` aparece 40 veces y hay 165 opacidades sueltas `black/…`/`white/…`. Cambiar la paleta hoy significa editar decenas de archivos. | `grep -ro "hsl(153_28%_35%)" src` |
 | H3 | **Sin escala de z-index.** 11 valores arbitrarios (`z-[600]` … `z-[2000]`). Los popovers, tooltips y sheets de Radix se montan en un *portal* en `body`: sin escala, quedarán debajo de los panes de Leaflet o de los drawers. | `grep -roh "z-\[[0-9]*\]" src` |
 | H4 | **Los grupos del catálogo hablan como código.** «Capas temáticas estáticas» y «Capas dinámicas remotas» describen cómo se sirve la capa, no qué es. El usuario busca por tema (suelo, agua, normativa, clima). | Captura del panel |
-| H5 | **El contador «Activas (0)» engaña.** Con «Transacciones CBR» encendida, la pestaña dice 0, porque solo cuenta capas temáticas. | Captura del panel |
+| H5 | **El contador «Activas (0)» engaña.** Con «Compraventas» encendida, la pestaña dice 0, porque solo cuenta capas temáticas. | Captura del panel |
 | H6 | **Objetivos táctiles chicos.** Casillas nativas de ~16 px y botón de detalles de 24 px. La [auditoría 2026-08](../historico/auditoria-ux-2026-08.md) ya pidió 48 dp. | Captura móvil |
 | H7 | **Los subtítulos se cortan sin forma de leerlos** («SUBDERE · comunas y regi…», «Mediana de $/m² por destino…»). | Captura del panel |
 | H8 | **Error de hidratación en desarrollo** («A tree hydrated but some attributes… didn't match»). No es de diseño, pero hay que resolverlo antes de agregar componentes Radix, que generan ids en el servidor y el cliente. | Consola de Playwright |

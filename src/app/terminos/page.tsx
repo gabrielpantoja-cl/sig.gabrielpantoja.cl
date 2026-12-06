@@ -62,7 +62,7 @@ export default function TerminosPage() {
 
       <Seccion titulo="2. Origen de los datos">
         <p>
-          Transacciones: {FUENTE_TRANSACCIONES}. {METODO_TRANSACCIONES}
+          Compraventas: {FUENTE_TRANSACCIONES}. {METODO_TRANSACCIONES}
         </p>
         <p>
           Las demás capas del mapa provienen de servicios oficiales y abiertos; cada una indica su

@@ -53,12 +53,12 @@ export interface LayerCatalogGroup {
 export const LAYER_CATALOG = [
   {
     id: 'cbr',
-    title: 'Transacciones CBR',
+    title: 'Compraventas',
     keywords: 'escrituras mercado transaccion compra venta',
     layers: [
       {
         id: 'points',
-        label: 'Transacciones CBR',
+        label: 'Compraventas',
         summary: 'Compraventas inscritas',
         description: 'Compraventas, elaboración propia a partir de registros públicos del SII y de los CBR: predio, rol, monto, destino SII, comuna',
       },
