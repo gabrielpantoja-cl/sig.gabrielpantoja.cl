@@ -8,6 +8,19 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  /* Tokens de shadcn/ui (src/components/ui). Se derivan de background/foreground. */
+  --color-card: var(--background);
+  --color-card-foreground: var(--foreground);
+  --color-primary: var(--foreground);
+  --color-primary-foreground: var(--background);
+  --color-secondary: color-mix(in srgb, var(--foreground) 8%, var(--background));
+  --color-secondary-foreground: var(--foreground);
+  --color-accent: color-mix(in srgb, var(--foreground) 8%, var(--background));
+  --color-accent-foreground: var(--foreground);
+  --color-muted-foreground: color-mix(in srgb, var(--foreground) 60%, var(--background));
+  --color-destructive: #b91c1c;
+  --color-border: color-mix(in srgb, var(--foreground) 12%, transparent);
+  --color-ring: color-mix(in srgb, var(--foreground) 50%, transparent);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }

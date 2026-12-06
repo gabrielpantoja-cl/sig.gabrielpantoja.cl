@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { track } from '@/lib/analytics';
+import { Badge } from '@/components/ui/badge';
+import { Separator } from '@/components/ui/separator';
 import { destinoLabel } from '@/lib/hexbins';
 import { formatoDistancia, formatoSuperficie } from '@/lib/medicion';
 import { IPT_DISCLAIMER } from '@/lib/ipt';
@@ -56,7 +58,8 @@ function Estado({ seccion }: { seccion: Seccion<unknown> }) {
 
 function Bloque({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
-    <div className="border-t border-black/10 py-2 dark:border-white/10">
+    <div className="py-2">
+      <Separator className="mb-2" />
       <h3 className="mb-1 font-semibold">{titulo}</h3>
       {children}
     </div>
@@ -238,10 +241,13 @@ export function FichaPredioPanel({
             <Estado seccion={ficha.limiteUrbano} />
             {ficha.limiteUrbano.estado === 'ok' &&
               (ficha.limiteUrbano.datos.instrumentos.length === 0 ? (
-                <p>Fuera de todo límite urbano: suelo rural.</p>
+                <p>
+                  <Badge variant="secondary">Rural</Badge> Fuera de todo límite urbano.
+                </p>
               ) : (
                 <>
                   <p className="tabular-nums">
+                    <Badge variant="outline" className="mr-1">Urbano</Badge>
                     {pct(ficha.limiteUrbano.datos.pct)} dentro ({ha(ficha.limiteUrbano.datos.ha)})
                   </p>
                   <ul className="opacity-70">
