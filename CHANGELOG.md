@@ -23,6 +23,21 @@ versionado.
 
 ## No publicado
 
+### Cambiado
+
+- **Volver al mapa es instantáneo.** Desde `/terminos`, `/privacidad` o
+  `/estado`, el mapa reaparece sin pantalla de carga y en la misma vista
+  (centro, zoom, capas y filtros): los datos ya descargados quedan en memoria
+  y la última vista de la pestaña se recuerda. Antes la vista volvía a la de
+  apertura y el loader cubría el mapa mientras se repintaban los marcadores.
+- **Recargar la página no vuelve a descargar las compraventas** mientras la
+  publicación del día siga vigente: el conjunto completo se guarda en el
+  navegador (IndexedDB, comprimido) bajo el token de `/api/dataset` y se
+  reemplaza con cada publicación. Si la copia quedó atrás, el mapa la muestra
+  y ofrece «Hay datos nuevos». Sin IndexedDB (navegación privada, cuota) se
+  descarga como siempre. El mapa de calor reutiliza en memoria las vistas ya
+  consultadas. Ningún endpoint ni cabecera de la API cambia.
+
 ## [1.0.0] — 2026-12-06
 
 El contrato público de `/api/*` queda congelado.

@@ -113,7 +113,7 @@ export async function fetchSnapshotPoints(
   base: string,
   signal: AbortSignal,
   onProgress: (frac: number) => void,
-): Promise<{ points: MapPoint[]; manifest: PointsManifest }> {
+): Promise<{ points: MapPoint[]; manifest: PointsManifest; json: Uint8Array }> {
   const rawManifest = await fetchWithStallRetry(`${base}/manifest.json`, {
     signal,
     stallMs: 8_000,
@@ -131,5 +131,7 @@ export async function fetchSnapshotPoints(
   if (!Array.isArray(points) || points.length !== manifest.count) {
     throw new Error('el archivo de puntos no calza con su manifiesto');
   }
-  return { points: points as MapPoint[], manifest };
+  // `json` son los bytes ya descargados: la caché persistente los guarda tal
+  // cual, sin volver a serializar (`lib/cbr-cache.ts`).
+  return { points: points as MapPoint[], manifest, json: buf };
 }

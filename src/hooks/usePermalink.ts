@@ -10,6 +10,7 @@ import {
   type PermalinkView,
 } from '@/lib/permalink';
 import { RELIEVE_DEFAULT_MODO } from '@/lib/relieve';
+import { recordarVista } from '@/lib/vista-sesion';
 
 /** Valores que no se escriben en la URL (ver `serializePermalink`). */
 export const PERMALINK_DEFAULTS: PermalinkDefaults = {
@@ -29,7 +30,8 @@ const WRITE_DELAY_MS = 400;
  * (no `pushState`): mover el mapa no debe llenar el historial, y «Atrás»
  * sigue llevando a la página anterior. La escritura espera a que el usuario
  * se detenga; `flush()` la fuerza, para que «Compartir» nunca copie una URL
- * atrasada.
+ * atrasada. Cada escritura se recuerda en `lib/vista-sesion.ts`, y al
+ * desmontar (ir a `/terminos`) se fuerza: volver al mapa repone esta vista.
  *
  * `state` es todo menos el encuadre; el encuadre llega por `onViewChange`
  * desde MapView en cada `moveend`, sin pasar por el estado de React (re-
@@ -43,13 +45,20 @@ export function usePermalinkSync(
   const viewRef = useRef(initialView);
   const timer = useRef(0);
 
+  /** Recuerda la vista vigente y devuelve su query (sin `?`). */
+  const recordar = useCallback(() => {
+    const qs = serializePermalink({ ...stateRef.current, view: viewRef.current }, PERMALINK_DEFAULTS);
+    recordarVista(qs ? `?${qs}` : '');
+    return qs;
+  }, []);
+
   const flush = useCallback(() => {
     window.clearTimeout(timer.current);
-    const qs = serializePermalink({ ...stateRef.current, view: viewRef.current }, PERMALINK_DEFAULTS);
+    const qs = recordar();
     const { pathname, search, hash } = window.location;
     const next = `${pathname}${qs ? `?${qs}` : ''}${hash}`;
     if (next !== `${pathname}${search}${hash}`) window.history.replaceState(null, '', next);
-  }, []);
+  }, [recordar]);
 
   const schedule = useCallback(() => {
     window.clearTimeout(timer.current);
@@ -61,7 +70,15 @@ export function usePermalinkSync(
     schedule();
   }, [state, schedule]);
 
-  useEffect(() => () => window.clearTimeout(timer.current), []);
+  // Al desmontar solo se recuerda, sin tocar la URL: a esa altura la
+  // navegación ya puede haber cambiado `location` a la otra página.
+  useEffect(
+    () => () => {
+      window.clearTimeout(timer.current);
+      recordar();
+    },
+    [recordar],
+  );
 
   const onViewChange = useCallback(
     (view: PermalinkView) => {

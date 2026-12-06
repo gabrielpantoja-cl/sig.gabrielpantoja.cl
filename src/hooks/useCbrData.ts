@@ -6,6 +6,13 @@ import {
   withDataset,
   type DatasetVersion,
 } from '@/lib/dataset';
+import {
+  guardarFacetasRam,
+  guardarPersistente,
+  guardarRam,
+  leerPersistente,
+  leerRam,
+} from '@/lib/cbr-cache';
 import { fetchWithStallRetry } from '@/lib/fetch-stall';
 import { fetchSnapshotPoints, PUNTOS_URL } from '@/lib/points-snapshot';
 import type { Facets, MapPoint, Stats } from '@/lib/types';
@@ -63,17 +70,18 @@ async function fetchPoints(
   suffix: string,
   signal: AbortSignal,
   onProgress: (frac: number) => void,
-): Promise<MapPoint[]> {
+): Promise<{ points: MapPoint[]; json?: Uint8Array }> {
   if (!debouncedQs && PUNTOS_URL) {
     try {
-      return (await fetchSnapshotPoints(PUNTOS_URL, signal, onProgress)).points;
+      const { points, json } = await fetchSnapshotPoints(PUNTOS_URL, signal, onProgress);
+      return { points, json };
     } catch (err) {
       if (signal.aborted) throw err;
       console.warn('[points] archivo estático no disponible, uso /api/points:', (err as Error).message);
       onProgress(0);
     }
   }
-  return fetchPointParts(suffix, signal, onProgress);
+  return { points: await fetchPointParts(suffix, signal, onProgress) };
 }
 
 /** Huella del conjunto; `null` si el sondeo falló (la red, un 429, un 500). */
@@ -89,30 +97,26 @@ async function fetchDatasetVersion(): Promise<DatasetVersion | null> {
 }
 
 /**
- * Último conjunto resuelto, a nivel de módulo: sobrevive al desmontaje de la
- * página. Ir a `/privacidad` o `/estado` y volver con «Volver al mapa» es una
- * navegación de cliente que desmonta y remonta la página; sin esto se volvían
- * a descargar y decodificar los ~31 MB. Solo se guarda UNA entrada (la última)
- * para no retener varios conjuntos en memoria, y solo se reutiliza si coincide
- * el query de filtros. La versión viaja con ella: el sondeo sigue corriendo al
- * volver y, si entró una carga nueva mientras tanto, ofrece «Hay datos nuevos»
- * como siempre, sin recargar solo. Una recarga completa del navegador la vacía.
+ * Espera antes de copiar el conjunto a IndexedDB: comprimir ~60 MB compite
+ * con el pintado de los marcadores, así que se hace cuando el mapa ya está.
  */
-interface CbrCache {
-  version: DatasetVersion | null;
-  qs: string;
-  points: MapPoint[];
-  stats: Stats | null;
-  facets: Facets | null;
-}
-let cache: CbrCache | null = null;
+const PERSIST_DELAY_MS = 4_000;
+/**
+ * A nivel de módulo, no del componente: si el usuario se va a `/terminos`
+ * antes de que venza, la copia igual se guarda. Una carga nueva reemplaza la
+ * pendiente.
+ */
+let persistTimer: ReturnType<typeof setTimeout> | undefined;
 
 export interface CbrDataCallbacks {
   /** Avance 0..1 de la descarga de /api/points. */
   onDownloadProgress?: (fraction: number) => void;
   /** Puntos y estadísticas listos (falta pintarlos en el mapa). */
-  /** Dataset decodificado; `count` = transacciones recibidas (puede ser 0). */
-  onDecoded?: (count: number) => void;
+  /**
+   * Dataset decodificado; `count` = transacciones recibidas (puede ser 0).
+   * `desdeCache`: vino de la caché del navegador (RAM o IndexedDB), no de la red.
+   */
+  onDecoded?: (count: number, desdeCache: boolean) => void;
   /** Falló la carga del query vigente. */
   onError?: () => void;
 }
@@ -148,11 +152,22 @@ export interface CbrDataCallbacks {
  * de setState sincrónico dentro del efecto de fetch): si lo cargado no
  * corresponde al filtro Y a la versión actuales, estamos cargando. Los
  * callbacks se leen de un ref, así cambiarlos no relanza la descarga de ~31 MB.
+ *
+ * ## Caché del navegador (`lib/cbr-cache.ts`)
+ *
+ * Al montar, si la RAM tiene el conjunto de estos filtros, todo arranca desde
+ * ahí, sin descarga ni loader (volver de `/terminos` al mapa). Si no, y el
+ * query es el completo, se lee IndexedDB EN PARALELO con el primer sondeo: si
+ * hay copia se muestra de inmediato y el sondeo verifica después. Si su token
+ * quedó atrás, se ofrece «Hay datos nuevos» como con cualquier carga nueva
+ * (nunca se recarga solo); si el sondeo ya respondió otro token antes de leer
+ * el disco, la copia se descarta y se descarga. Lo que llega por la red se
+ * guarda en RAM y, el conjunto completo, en IndexedDB.
  */
 export function useCbrData(debouncedQs: string, callbacks: CbrDataCallbacks = {}) {
   // Al remontar con el mismo query, todo arranca desde la caché de módulo:
   // `loadedKey` ya coincide con la clave, así que no hay descarga ni loader.
-  const [initial] = useState(() => (cache && cache.qs === debouncedQs ? cache : null));
+  const [initial] = useState(() => leerRam(debouncedQs));
   const [facets, setFacets] = useState<Facets | null>(initial?.facets ?? null);
   const [points, setPoints] = useState<MapPoint[]>(initial?.points ?? []);
   const [stats, setStats] = useState<Stats | null>(initial?.stats ?? null);
@@ -170,6 +185,13 @@ export function useCbrData(debouncedQs: string, callbacks: CbrDataCallbacks = {}
   const [aplicada, setAplicada] = useState<DatasetVersion | null>(initial?.version ?? null);
   const [ultima, setUltima] = useState<DatasetVersion | null>(initial?.version ?? null);
   const [sondeada, setSondeada] = useState(initial != null);
+  // Lectura de IndexedDB pendiente: solo sin RAM y para el conjunto completo.
+  // Mientras dure, no se descarga nada (sería bajar lo que quizás ya está).
+  const [discoPendiente, setDiscoPendiente] = useState(initial == null && debouncedQs === '');
+  const ultimaRef = useRef(ultima);
+  useEffect(() => {
+    ultimaRef.current = ultima;
+  });
 
   const callbacksRef = useRef(callbacks);
   useEffect(() => {
@@ -215,6 +237,36 @@ export function useCbrData(debouncedQs: string, callbacks: CbrDataCallbacks = {}
     };
   }, []);
 
+  // Lectura única de IndexedDB al montar. Corre en paralelo con el sondeo.
+  useEffect(() => {
+    if (!discoPendiente) return;
+    let vigente = true;
+    void leerPersistente().then((entry) => {
+      if (!vigente) return;
+      // Si el sondeo ya dio otro token, la copia es de una publicación vieja.
+      const actual = ultimaRef.current?.token;
+      if (entry && entry.version && (actual == null || actual === entry.version.token)) {
+        const v = entry.version;
+        setPoints(entry.points);
+        setStats(entry.stats);
+        if (entry.facets) setFacets(entry.facets);
+        setAplicada(v);
+        setUltima((u) => u ?? v);
+        setLoadedKey(`${v.token}|`);
+        fromCache.current = `${v.token}|`;
+        guardarRam(entry);
+        callbacksRef.current.onDecoded?.(entry.points.length, true);
+      }
+      setDiscoPendiente(false);
+    });
+    return () => {
+      vigente = false;
+    };
+    // Solo al montar: `discoPendiente` pasa a false una vez y no vuelve.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const listo = sondeada && !discoPendiente;
   const token = aplicada?.token ?? null;
   // Facetas más recientes, para guardarlas junto a los puntos en la caché
   // (pueden llegar antes o después que ellos).
@@ -230,25 +282,32 @@ export function useCbrData(debouncedQs: string, callbacks: CbrDataCallbacks = {}
   // Facetas: también van por versión, si no el histograma de años y la lista
   // de comunas seguirían describiendo el conjunto viejo tras una carga.
   useEffect(() => {
-    if (!sondeada) return;
-    if (initial?.facets && (initial.version?.token ?? null) === token) return;
+    if (!listo) return;
+    // Ya en pantalla desde la caché (RAM al montar, o IndexedDB): no se piden.
+    const enCache = leerRam(debouncedQs);
+    if (enCache?.facets && enCache.facets === facetsRef.current && (enCache.version?.token ?? null) === token) {
+      return;
+    }
     const ctrl = new AbortController();
     const qs = withDataset('', token);
     fetch(`/api/facets${qs ? `?${qs}` : ''}`, { signal: ctrl.signal })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((f: Facets) => {
         setFacets(f);
-        if (cache && (cache.version?.token ?? null) === token) cache.facets = f;
+        guardarFacetasRam(token, f);
       })
       .catch(() => {});
     return () => ctrl.abort();
-  }, [sondeada, token, initial]);
+    // Las facetas no dependen de los filtros: `debouncedQs` solo elige qué
+    // entrada de RAM mirar al montar.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listo, token]);
 
   // Fetch points + stats whenever the (debounced) filters or the dataset
   // version change.
   const reqId = useRef(0);
   useEffect(() => {
-    if (!sondeada) return;
+    if (!listo) return;
     const id = ++reqId.current;
     const ctrl = new AbortController();
 
@@ -259,7 +318,7 @@ export function useCbrData(debouncedQs: string, callbacks: CbrDataCallbacks = {}
       // Ya en pantalla desde la caché: solo se avisa al loader de arranque.
       // No se limpia aquí (StrictMode corre el efecto dos veces); se limpia
       // en cuanto se pide cualquier otra clave.
-      callbacksRef.current.onDecoded?.(points.length);
+      callbacksRef.current.onDecoded?.(points.length, true);
       return;
     }
     fromCache.current = null;
@@ -272,19 +331,22 @@ export function useCbrData(debouncedQs: string, callbacks: CbrDataCallbacks = {}
         r.ok ? r.json() : Promise.reject(),
       ),
     ])
-      .then(([pts, st]: [MapPoint[], Stats]) => {
+      .then(([res, st]: [{ points: MapPoint[]; json?: Uint8Array }, Stats]) => {
         if (id !== reqId.current) return;
-        callbacksRef.current.onDecoded?.(Array.isArray(pts) ? pts.length : 0);
-        setPoints(Array.isArray(pts) ? pts : []);
+        const pts = Array.isArray(res.points) ? res.points : [];
+        callbacksRef.current.onDecoded?.(pts.length, false);
+        setPoints(pts);
         setStats(st);
         setLoadedKey(pedida);
-        cache = {
-          version,
-          qs: debouncedQs,
-          points: Array.isArray(pts) ? pts : [],
-          stats: st,
-          facets: facetsRef.current,
-        };
+        const entry = { version, qs: debouncedQs, points: pts, stats: st, facets: facetsRef.current };
+        guardarRam(entry);
+        if (debouncedQs === '' && version) {
+          // Con las facetas que hayan llegado para entonces (van en la RAM).
+          clearTimeout(persistTimer);
+          persistTimer = setTimeout(() => {
+            void guardarPersistente(leerRam('') ?? entry, res.json);
+          }, PERSIST_DELAY_MS);
+        }
       })
       .catch(() => {
         if (ctrl.signal.aborted || id !== reqId.current) return;
@@ -296,7 +358,7 @@ export function useCbrData(debouncedQs: string, callbacks: CbrDataCallbacks = {}
     // `points` y `aplicada` se leen solo como instantánea (aviso desde caché y
     // versión a guardar); `token` ya representa a `aplicada` en las deps.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sondeada, token, debouncedQs]);
+  }, [listo, token, debouncedQs]);
 
   /** Vuelve a pedir el conjunto con la versión nueva, sin recargar la página. */
   const recargarDatos = useCallback(() => {

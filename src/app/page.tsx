@@ -54,6 +54,8 @@ import { useRuralRolSearch } from '@/hooks/useRuralRolSearch';
 import { PERMALINK_DEFAULTS, usePermalinkSync } from '@/hooks/usePermalink';
 import { montoParams, parsePermalink, type MontoUnidad, type PermalinkLayer, type PermalinkState } from '@/lib/permalink';
 import type { RangoAnios } from '@/lib/anios';
+import { leerRam } from '@/lib/cbr-cache';
+import { vistaRecordada } from '@/lib/vista-sesion';
 
 // El RetroLoader de page.tsx cubre también la carga del módulo, así que el
 // dynamic no necesita fallback propio (evita dos loaders superpuestos).
@@ -129,8 +131,29 @@ const CAJETIN_ANEXO: LayerMetadataEntry[] = [
 // posteriores del permalink (replaceState) no deben volver a montar la app.
 let openingSearch: string | null = null;
 const subscribeNever = () => () => {};
-const getOpeningSearch = () => (openingSearch ??= window.location.search);
+// Sin query en la URL (se volvió con «Volver al mapa»), se repone la última
+// vista de la pestaña (`lib/vista-sesion.ts`). Un permalink siempre gana.
+const getOpeningSearch = () => (openingSearch ??= window.location.search || vistaRecordada());
 const getServerSearch = () => '';
+
+/**
+ * `openingSearch` se fija una vez por montaje de la página. Al salir del mapa
+ * se suelta, para que volver lea la vista recordada y no la query con que se
+ * abrió la pestaña. El contador evita soltarla en el desmontaje simulado de
+ * StrictMode (desmontaje y montaje van en el mismo tick).
+ */
+let montajes = 0;
+function useSoltarBusquedaAlSalir() {
+  useEffect(() => {
+    montajes++;
+    return () => {
+      montajes--;
+      queueMicrotask(() => {
+        if (montajes === 0) openingSearch = null;
+      });
+    };
+  }, []);
+}
 
 /**
  * El servidor no conoce la query (la página es estática), así que pinta la
@@ -142,6 +165,7 @@ const getServerSearch = () => '';
  */
 export default function Home() {
   const search = useSyncExternalStore(subscribeNever, getOpeningSearch, getServerSearch);
+  useSoltarBusquedaAlSalir();
   const initial = useMemo(() => parsePermalink(search, PERMALINK_DEFAULTS), [search]);
   return <SigApp key={search} initial={initial} />;
 }
@@ -182,56 +206,6 @@ function SigApp({ initial }: { initial: PermalinkState }) {
     setFocus(result);
   }, []);
 
-  // Arranque con progreso real, en dos fases: descarga del dataset (5–60%) y
-  // render de los marcadores en el mapa (64–99%). `bootDone` recién se activa
-  // cuando MapView confirma que los clusters están pintados, de modo que el
-  // 100% de la barra coincide con el mapa visible (sin pantallazo en blanco).
-  const [bootProgress, setBootProgress] = useState(3);
-  const [bootDone, setBootDone] = useState(false);
-  const booting = useRef(true);
-  // «Saltar y explorar mientras carga»: el loader se va, la carga sigue y una
-  // píldora avisa el avance y el final. Mientras el loader está a la vista la
-  // página queda `inert`: nada parece usable antes de tiempo.
-  const [loaderSkipped, setLoaderSkipped] = useState(false);
-  const [loaderGone, setLoaderGone] = useState(false);
-  const [loadedNotice, setLoadedNotice] = useState(false);
-  const loaderSkippedRef = useRef(false);
-  const loadedNoticeTimer = useRef(0);
-  // Si las transacciones están apagadas (permalink sin `puntos`) o el filtro
-  // devuelve 0, el clúster nunca informa que terminó de pintar: el arranque
-  // se da por cumplido al decodificar. Antes el loader quedaba trabado.
-  const showPointsRef = useRef(initial.layers.includes('puntos'));
-
-  const handleRenderProgress = useCallback((processed: number, total: number) => {
-    if (!booting.current || total === 0) return;
-    setBootProgress(64 + Math.round((processed / total) * 35));
-  }, []);
-
-  const handleRenderComplete = useCallback(() => {
-    if (!booting.current) return;
-    booting.current = false;
-    setBootProgress(100);
-    setBootDone(true);
-    // Tiempo real hasta el mapa usable: la métrica a optimizar (21 MB de puntos).
-    track('boot', { ms: Math.round(performance.now()) });
-    if (loaderSkippedRef.current) {
-      setLoadedNotice(true);
-      window.clearTimeout(loadedNoticeTimer.current);
-      loadedNoticeTimer.current = window.setTimeout(() => setLoadedNotice(false), 5000);
-    }
-  }, []);
-  useEffect(() => () => window.clearTimeout(loadedNoticeTimer.current), []);
-
-  const bootProgressRef = useRef(3);
-  useEffect(() => {
-    bootProgressRef.current = bootProgress;
-  }, [bootProgress]);
-  const handleSkipLoader = useCallback(() => {
-    loaderSkippedRef.current = true;
-    setLoaderSkipped(true);
-    track('boot_skip', { pct: bootProgressRef.current });
-  }, []);
-  const handleLoaderGone = useCallback(() => setLoaderGone(true), []);
 
   const queryString = useMemo(() => {
     const p = new URLSearchParams();
@@ -279,6 +253,63 @@ function SigApp({ initial }: { initial: PermalinkState }) {
 
   const activeSearch = [predio.trim(), rol.trim()].filter(Boolean).length;
 
+  // Arranque con progreso real, en dos fases: descarga del dataset (5–60%) y
+  // render de los marcadores en el mapa (64–99%). `bootDone` recién se activa
+  // cuando MapView confirma que los clusters están pintados, de modo que el
+  // 100% de la barra coincide con el mapa visible (sin pantallazo en blanco).
+  //
+  // Si el conjunto de estos filtros ya está en la RAM (se volvió al mapa desde
+  // `/terminos` o `/privacidad`), no hay arranque: ni loader ni página inerte.
+  const [enCaliente] = useState(() => leerRam(queryString) != null);
+  const [bootProgress, setBootProgress] = useState(enCaliente ? 100 : 3);
+  const [bootDone, setBootDone] = useState(enCaliente);
+  const booting = useRef(!enCaliente);
+  // «Saltar y explorar mientras carga»: el loader se va, la carga sigue y una
+  // píldora avisa el avance y el final. Mientras el loader está a la vista la
+  // página queda `inert`: nada parece usable antes de tiempo.
+  const [loaderSkipped, setLoaderSkipped] = useState(false);
+  const [loaderGone, setLoaderGone] = useState(enCaliente);
+  const [loadedNotice, setLoadedNotice] = useState(false);
+  const loaderSkippedRef = useRef(false);
+  const loadedNoticeTimer = useRef(0);
+  // Si las transacciones están apagadas (permalink sin `puntos`) o el filtro
+  // devuelve 0, el clúster nunca informa que terminó de pintar: el arranque
+  // se da por cumplido al decodificar. Antes el loader quedaba trabado.
+  const showPointsRef = useRef(initial.layers.includes('puntos'));
+
+  const handleRenderProgress = useCallback((processed: number, total: number) => {
+    if (!booting.current || total === 0) return;
+    setBootProgress(64 + Math.round((processed / total) * 35));
+  }, []);
+
+  const finishBoot = useCallback((medir: boolean) => {
+    if (!booting.current) return;
+    booting.current = false;
+    setBootProgress(100);
+    setBootDone(true);
+    // Tiempo real hasta el mapa usable: la métrica a optimizar (21 MB de puntos).
+    // Un arranque desde la caché del navegador no se mide: no es la descarga.
+    if (medir) track('boot', { ms: Math.round(performance.now()) });
+    if (loaderSkippedRef.current) {
+      setLoadedNotice(true);
+      window.clearTimeout(loadedNoticeTimer.current);
+      loadedNoticeTimer.current = window.setTimeout(() => setLoadedNotice(false), 5000);
+    }
+  }, []);
+  const handleRenderComplete = useCallback(() => finishBoot(true), [finishBoot]);
+  useEffect(() => () => window.clearTimeout(loadedNoticeTimer.current), []);
+
+  const bootProgressRef = useRef(3);
+  useEffect(() => {
+    bootProgressRef.current = bootProgress;
+  }, [bootProgress]);
+  const handleSkipLoader = useCallback(() => {
+    loaderSkippedRef.current = true;
+    setLoaderSkipped(true);
+    track('boot_skip', { pct: bootProgressRef.current });
+  }, []);
+  const handleLoaderGone = useCallback(() => setLoaderGone(true), []);
+
   const debouncedQs = useDebounced(queryString, 400);
 
   const {
@@ -295,8 +326,14 @@ function SigApp({ initial }: { initial: PermalinkState }) {
     onDownloadProgress: (frac) => {
       if (booting.current) setBootProgress(5 + Math.round(frac * 55));
     },
-    onDecoded: (count) => {
+    onDecoded: (count, desdeCache) => {
       if (!booting.current) return;
+      // Copia de IndexedDB (tras un F5): el mapa se muestra ya; los marcadores
+      // se pintan con el mapa a la vista, sin esperar la barra.
+      if (desdeCache) {
+        finishBoot(false);
+        return;
+      }
       setBootProgress(64); // dataset decodificado; falta el render
       // Sin marcadores que pintar no habrá aviso del clúster: se cierra aquí,
       // después de que el estado nuevo alcance a renderizar.
@@ -763,14 +800,14 @@ function SigApp({ initial }: { initial: PermalinkState }) {
   return (
     <>
     {/* Fuera de <main> para cubrir también la cabecera; se desmonta solo. */}
-    <RetroLoader
+    {!enCaliente && <RetroLoader
       progress={bootProgress}
       done={bootDone}
       total={datasetCount}
       skipped={loaderSkipped}
       onSkip={handleSkipLoader}
       onGone={handleLoaderGone}
-    />
+    />}
     <main
       className="flex flex-1 flex-col md:max-h-screen md:overflow-hidden"
       inert={pageInert}

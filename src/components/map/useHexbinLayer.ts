@@ -33,6 +33,25 @@ export interface HexbinSamples {
   meta: HexbinMeta;
 }
 
+type HexbinResponse = FeatureCollection<Point, HexbinProps> & HexbinMeta;
+
+/**
+ * Respuestas ya recibidas, en RAM y a nivel de módulo: volver al mapa desde
+ * `/terminos` (o volver a un encuadre ya visto) no repite la consulta. La URL
+ * lleva el token del conjunto (`ds`), así que una publicación nueva nunca
+ * reutiliza medianas viejas. Tope chico: cada respuesta es una vista.
+ */
+const HEXBIN_CACHE_MAX = 40;
+const hexbinCache = new Map<string, HexbinResponse>();
+function recordarHexbins(url: string, data: HexbinResponse): void {
+  hexbinCache.delete(url);
+  hexbinCache.set(url, data);
+  if (hexbinCache.size > HEXBIN_CACHE_MAX) {
+    const masVieja = hexbinCache.keys().next().value;
+    if (masVieja !== undefined) hexbinCache.delete(masVieja);
+  }
+}
+
 /**
  * Mapa de calor de valor — superficie continua interpolada por viewport.
  *
@@ -134,16 +153,20 @@ export function useHexbinLayer({
       params.set('unidad', hexbinUnidad ?? HEXBIN_UNIDAD_DEFAULT);
 
       try {
-        const response = await fetch(`${HEXBINS_URL}?${params}`, { signal: ctrl.signal });
-        if (response.status === 429) {
-          // Límite de consultas del SIG, no una falla: se reintenta solo.
-          if (debounce) clearTimeout(debounce);
-          debounce = setTimeout(() => void refresh(), retryAfterSeconds(response) * 1000);
-          return;
+        const url = `${HEXBINS_URL}?${params}`;
+        let data = hexbinCache.get(url);
+        if (!data) {
+          const response = await fetch(url, { signal: ctrl.signal });
+          if (response.status === 429) {
+            // Límite de consultas del SIG, no una falla: se reintenta solo.
+            if (debounce) clearTimeout(debounce);
+            debounce = setTimeout(() => void refresh(), retryAfterSeconds(response) * 1000);
+            return;
+          }
+          if (!response.ok) throw new Error(String(response.status));
+          data = (await response.json()) as HexbinResponse;
+          recordarHexbins(url, data);
         }
-        if (!response.ok) throw new Error(String(response.status));
-        const data = (await response.json()) as FeatureCollection<Point, HexbinProps> &
-          HexbinMeta;
         if (id !== sequence || !mapRef.current) return;
 
         const meta: HexbinMeta = {

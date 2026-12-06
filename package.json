@@ -96,6 +96,7 @@
     "ajv": "^6.15.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "fake-indexeddb": "^6.2.9",
     "mapshaper": "^0.7.33",
     "shadcn": "^4.24.1",
     "tailwindcss": "^4",

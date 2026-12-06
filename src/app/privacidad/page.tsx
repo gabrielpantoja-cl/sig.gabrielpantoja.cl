@@ -135,6 +135,12 @@ export default function PrivacidadPage() {
             rectángulo que lo rodea (no el polígono ni tu IP).
           </li>
         </ul>
+        <p className="mt-3">
+          Para no volver a descargar el mapa en cada visita, tu navegador guarda una copia de las
+          compraventas publicadas (los mismos datos públicos del mapa, nada tuyo) y la última vista
+          del mapa en esta pestaña. No se envían a ningún lado; la copia se reemplaza con cada
+          publicación nueva y se borra al borrar los datos del sitio.
+        </p>
       </Seccion>
 
       <Seccion titulo="3. De dónde vienen los datos">

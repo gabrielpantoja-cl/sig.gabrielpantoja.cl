@@ -98,6 +98,8 @@ Layer catalog and the recipe for a new layer: `docs/arquitectura-capas.md`.
 | `src/hooks/useCbrData.ts` | Facets + points/stats for the debounced filter query AND the dataset version (byte-level download progress, derived loading/error, «hay datos nuevos» + in-place refresh) |
 | `src/hooks/useRuralRolSearch.ts` | ROL search against CIREN rural properties (`/search` → `/feature`), abortable |
 | `src/hooks/useKmlLayers.ts` | User KML layers: in-browser parse, toggle, rename, remove, colour (single / per feature), persisted in the browser |
+| `src/lib/cbr-cache.ts` | Browser cache of the CBR data in two levels keyed by the `/api/dataset` token: module RAM (one entry; returning from `/terminos` remounts with no loader) and IndexedDB `sig-compraventas` (unfiltered set only, gzip, one token kept). Any IndexedDB failure = no cache. Never localStorage (quota) |
+| `src/lib/vista-sesion.ts` | Last permalink query of the tab (module + sessionStorage); `/` without a query restores it, a permalink in the URL always wins |
 | `src/lib/kml-store.ts` | IndexedDB store of the user KML layers (one record per layer, debounced writes, never leaves the device) |
 | `src/lib/analisis-predio.ts` | Ficha del predio: response contract, polygon validation (Chile bounds, vertex/area caps, holes), comparables radius and GiST prefilter margin. Tested |
 | `src/app/api/analisis/predio/route.ts` | POST geoprocess: PostGIS intersections with `capas.*` + CBR comparables per destino, per-section `sin-capa`/`error` |
