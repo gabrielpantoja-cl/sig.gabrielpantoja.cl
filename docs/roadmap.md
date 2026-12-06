@@ -87,6 +87,8 @@ Planes en curso:
 - [Zonificación IPT](./planes/plan-ipt.md): resto de comunas y mantenimiento.
 - [Láminas de informe y control automatizado](./planes/laminas.md).
 - [Etiquetas de los Placemark KML](./planes/etiquetas-kml.md).
+- [Rediseño UX/UI con shadcn/ui](./planes/ux-ui-shadcn.md): cimientos (tokens,
+  tipografía, z-index), panel de capas, barra superior, ficha e identidad.
 
 Pendientes sueltos:
 
