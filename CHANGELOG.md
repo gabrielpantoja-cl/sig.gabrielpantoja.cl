@@ -21,6 +21,11 @@ versionado.
 
 ## No publicado
 
+## [0.9.0] — 2026-12-06
+
+Descarga del conjunto completo, fuente de los datos unificada, términos de
+uso y licencia de los datos.
+
 ### Añadido
 
 - **Descarga del conjunto completo.** Sin filtros, «Exportar» CSV o GeoJSON

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: SIG de suelo — API de datos CBR
-  version: 0.8.0
+  version: 0.9.0
   summary: Compraventas de suelo en Chile. Elaboración propia a partir de registros públicos del Servicio de Impuestos Internos (SII) y de los Conservadores de Bienes Raíces (CBR).
   description: |
     Contrato público de `sig.gabrielpantoja.cl/api/*` (niveles A y B de
@@ -265,7 +265,7 @@ paths:
                 type: object
                 required: [version, build]
                 properties:
-                  version: { type: string, example: 0.8.0 }
+                  version: { type: string, example: 0.9.0 }
                   build: { type: string, description: 'SHA corto del commit, o `dev`.' }
   /api/health:
     get:
