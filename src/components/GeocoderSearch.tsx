@@ -100,7 +100,7 @@ export function GeocoderSearch({
 
   return (
     <div className={`relative ${className}`}>
-      <div className="flex items-center gap-2 rounded-lg border border-black/15 bg-[var(--background)]/95 px-3 shadow-lg backdrop-blur dark:border-white/20">
+      <div className="flex items-center gap-2 rounded-lg border border-border bg-[var(--background)]/95 px-3 shadow-lg backdrop-blur ">
         <svg
           width="15"
           height="15"
@@ -159,7 +159,7 @@ export function GeocoderSearch({
           id={listboxId}
           role="listbox"
           aria-label="Sugerencias de lugares"
-          className="absolute left-0 right-0 top-[calc(100%+0.5rem)] z-[700] overflow-hidden rounded-lg border border-black/15 bg-[var(--background)]/95 shadow-xl backdrop-blur animate-[panel-in_140ms_ease-out] dark:border-white/20"
+          className="absolute left-0 right-0 top-[calc(100%+0.5rem)] z-(--z-map-popover) overflow-hidden rounded-lg border border-border bg-[var(--background)]/95 shadow-xl backdrop-blur animate-[panel-in_140ms_ease-out] "
         >
           {results.length === 0 ? (
             <li className="px-3 py-2.5 text-sm opacity-60">Sin resultados en Chile</li>
@@ -174,7 +174,7 @@ export function GeocoderSearch({
                     onClick={() => choose(r)}
                     onMouseEnter={() => setActive(i)}
                     className={`block w-full px-3 py-2 text-left text-sm ${
-                      i === active ? 'bg-[hsl(153_28%_35%)]/15' : ''
+                      i === active ? 'bg-primary/15' : ''
                     }`}
                   >
                     <span className="block truncate font-medium">{main}</span>
@@ -184,7 +184,7 @@ export function GeocoderSearch({
               );
             })
           )}
-          <li className="border-t border-black/10 px-3 py-1 text-[0.6rem] opacity-45 dark:border-white/10">
+          <li className="border-t border-border px-3 py-1 text-[0.6rem] opacity-45 ">
             © OpenStreetMap · Nominatim
           </li>
         </ul>

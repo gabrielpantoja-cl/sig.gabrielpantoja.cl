@@ -54,7 +54,7 @@ export function KmlRemoveConfirm({
           type="button"
           onClick={onCancel}
           autoFocus
-          className="min-h-9 flex-1 whitespace-nowrap rounded-md border border-black/20 bg-[var(--background)] px-3 text-[0.7rem] font-medium hover:bg-black/5 focus-visible:outline-2 dark:border-white/25 dark:hover:bg-white/10"
+          className="min-h-9 flex-1 whitespace-nowrap rounded-md border border-input bg-[var(--background)] px-3 text-[0.7rem] font-medium hover:bg-accent focus-visible:outline-2  "
         >
           Cancelar
         </button>

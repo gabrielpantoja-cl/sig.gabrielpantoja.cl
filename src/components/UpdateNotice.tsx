@@ -93,7 +93,7 @@ export function UpdateNotice() {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-4 right-3 z-[1200] w-[min(20rem,calc(100vw-1.5rem))] rounded-lg border border-[hsl(153_28%_35%)]/60 bg-[var(--background)]/97 px-3 py-2.5 text-sm shadow-xl backdrop-blur animate-[panel-in_140ms_ease-out]"
+      className="fixed bottom-4 right-3 z-(--z-toast) w-[min(20rem,calc(100vw-1.5rem))] rounded-lg border border-primary/60 bg-[var(--background)]/97 px-3 py-2.5 text-sm shadow-xl backdrop-blur animate-[panel-in_140ms_ease-out]"
     >
       <div className="flex items-start justify-between gap-2">
         <p className="font-medium leading-snug">
@@ -125,7 +125,7 @@ export function UpdateNotice() {
           setReloading(true);
           window.location.reload();
         }}
-        className="mt-2 w-full rounded-md bg-[hsl(153_28%_30%)] py-1.5 text-sm font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60"
+        className="mt-2 w-full rounded-md bg-primary py-1.5 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
       >
         {reloading ? 'Actualizando…' : 'Actualizar'}
       </button>

@@ -30,7 +30,7 @@ const link =
 export default function PrivacidadPage() {
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 md:px-6 md:py-10">
-      <header className="flex items-center justify-between gap-4 border-b border-black/10 pb-4 dark:border-white/10">
+      <header className="flex items-center justify-between gap-4 border-b border-border pb-4 ">
         <div>
           <p className="text-[0.65rem] uppercase tracking-[0.18em] opacity-60 md:text-xs">
             SIG de suelo · gabrielpantoja.cl
@@ -39,7 +39,7 @@ export default function PrivacidadPage() {
         </div>
         <Link
           href="/"
-          className="shrink-0 rounded-full border border-black/15 px-3 py-1.5 text-xs transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(153_28%_35%)] dark:border-white/20 dark:hover:bg-white/10"
+          className="shrink-0 rounded-full border border-border px-3 py-1.5 text-xs transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary  "
         >
           ← Volver al mapa
         </Link>
@@ -49,7 +49,7 @@ export default function PrivacidadPage() {
         Vigente desde el {FECHA}
       </p>
 
-      <section className="mt-6 rounded-lg border border-l-[3px] border-black/10 border-l-[hsl(153_28%_35%)] p-4 text-sm dark:border-white/10 dark:border-l-[hsl(153_28%_35%)]">
+      <section className="mt-6 rounded-lg border border-l-[3px] border-border border-l-primary p-4 text-sm  ">
         <p className="opacity-85">
           Este sitio publica compraventas de inmuebles inscritas en los Conservadores de Bienes
           Raíces para estudiar el valor y el contexto del suelo en Chile, sobre todo cómo esos datos
@@ -300,7 +300,7 @@ export default function PrivacidadPage() {
 
 function Seccion({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
-    <section className="mt-8 border-t border-black/10 pt-6 text-sm dark:border-white/10">
+    <section className="mt-8 border-t border-border pt-6 text-sm ">
       <h2 className="text-base font-medium">{titulo}</h2>
       <div className="mt-3 space-y-3 opacity-85">{children}</div>
     </section>

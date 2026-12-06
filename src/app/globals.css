@@ -1,42 +1,129 @@
 @import "tailwindcss";
 
+/* Tokens de diseño (shadcn/ui sobre Tailwind v4). Una sola fuente para color,
+   radio y capas; los componentes usan `bg-primary`, `border-border`, etc., nunca
+   el valor literal. El modo oscuro sigue al sistema (`prefers-color-scheme`):
+   no hay selector de tema en la interfaz, así que `dark:` de Tailwind v4
+   (que por defecto sigue al sistema) y el bloque de abajo coinciden. Si algún
+   día se agrega un selector, cambiar a `@custom-variant dark` basado en clase. */
 :root {
+  --radius: 0.5rem;
   --background: #ffffff;
   --foreground: #171717;
+  --card: #ffffff;
+  --card-foreground: #171717;
+  --popover: #ffffff;
+  --popover-foreground: #171717;
+  /* Verde suelo: único acento de la interfaz. */
+  --primary: hsl(153 28% 35%);
+  --primary-foreground: #ffffff;
+  --secondary: #f0f0f0;
+  --secondary-foreground: #171717;
+  --muted: #f2f2f2;
+  --muted-foreground: #5f5f5f;
+  --accent: #ebebeb;
+  --accent-foreground: #171717;
+  --destructive: #b91c1c;
+  --warning: #fef3c7;
+  --warning-foreground: #78350f;
+  --border: rgb(0 0 0 / 0.12);
+  --input: rgb(0 0 0 / 0.22);
+  --ring: hsl(153 28% 35% / 0.55);
+  /* Series de gráficos: tonos del verde suelo. Las rampas de bioclima y NDVI
+     siguen en sus JSON (bioclima-ramp.json, ndvi-ramp.json) y NO se copian aquí. */
+  --chart-1: hsl(153 28% 35%);
+  --chart-2: hsl(95 30% 40%);
+  --chart-3: hsl(38 55% 45%);
+  --chart-4: hsl(200 35% 42%);
+  --chart-5: hsl(20 45% 42%);
+
+  /* Escala de capas (z-index). Los panes de Leaflet ocupan 200–700 y sus
+     controles 800–1000; todo lo de Radix se monta en un portal en <body> y debe
+     quedar por encima del mapa y de los drawers. Usar `z-(--z-nombre)`. */
+  --z-map-ui: 600;        /* botones y paneles pegados al mapa */
+  --z-map-overlay: 650;   /* avisos y controles flotantes sobre el mapa */
+  --z-map-action: 655;    /* acción contextual sobre el mapa (ej. analizar) */
+  --z-map-popover: 700;   /* paneles desplegables del mapa, ficha */
+  --z-map-status: 800;    /* lectura de coordenadas */
+  --z-dock-tab: 850;      /* pestaña del dock de capas */
+  --z-drawer-backdrop: 1100;
+  --z-drawer: 1101;       /* drawers y sheets móviles */
+  --z-popover: 1300;      /* popovers, tooltips, menús (portal de Radix) */
+  --z-toast: 1400;        /* avisos de actualización y errores */
+  --z-loader: 2000;       /* pantalla de carga */
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  /* Tokens de shadcn/ui (src/components/ui). Se derivan de background/foreground. */
-  --color-card: var(--background);
-  --color-card-foreground: var(--foreground);
-  --color-primary: var(--foreground);
-  --color-primary-foreground: var(--background);
-  --color-secondary: color-mix(in srgb, var(--foreground) 8%, var(--background));
-  --color-secondary-foreground: var(--foreground);
-  --color-accent: color-mix(in srgb, var(--foreground) 8%, var(--background));
-  --color-accent-foreground: var(--foreground);
-  --color-muted-foreground: color-mix(in srgb, var(--foreground) 60%, var(--background));
-  --color-destructive: #b91c1c;
-  --color-border: color-mix(in srgb, var(--foreground) 12%, transparent);
-  --color-ring: color-mix(in srgb, var(--foreground) 50%, transparent);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
+    --card: #0a0a0a;
+    --card-foreground: #ededed;
+    --popover: #141414;
+    --popover-foreground: #ededed;
+    --primary: hsl(153 35% 60%);
+    --primary-foreground: #0a0a0a;
+    --secondary: #1f1f1f;
+    --secondary-foreground: #ededed;
+    --muted: #1a1a1a;
+    --muted-foreground: #a3a3a3;
+    --accent: #262626;
+    --accent-foreground: #ededed;
+    --destructive: #f87171;
+    --warning: #422006;
+    --warning-foreground: #fde68a;
+    --border: rgb(255 255 255 / 0.14);
+    --input: rgb(255 255 255 / 0.26);
+    --ring: hsl(153 35% 60% / 0.6);
+    --chart-1: hsl(153 35% 60%);
+    --chart-2: hsl(95 35% 62%);
+    --chart-3: hsl(38 65% 62%);
+    --chart-4: hsl(200 45% 65%);
+    --chart-5: hsl(20 55% 65%);
   }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
 }
+
+/* Cifras (monto, UF, ha, m², %): usar `font-mono tabular-nums`. */
 
 /* Mapa base: filtro del lienzo.
    El atributo data-basemap del contenedor NO nombra el proveedor sino el
@@ -327,9 +414,9 @@ body {
   visibility: hidden;
 }
 .sig-medir-analizar:not(:disabled) {
-  border-color: hsl(153 28% 35%);
-  background: hsl(153 28% 35%);
-  color: #fff;
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-foreground);
   font-weight: 600;
 }
 .sig-medir-modo:focus-visible,
@@ -400,7 +487,7 @@ body {
 .sig-coordenadas {
   position: absolute;
   bottom: 0;
-  z-index: 800;
+  z-index: var(--z-map-status);
   display: flex;
   gap: 14px;
   align-items: baseline;

@@ -5,7 +5,7 @@ import { parsearVerticesUtm, type ZonaUtmChile } from '@/lib/vertices-utm';
 import type { Punto } from '@/lib/medicion';
 
 const inputClass =
-  'rounded-md border border-black/15 bg-transparent px-2 py-1.5 text-xs focus:border-[hsl(153_28%_35%)] focus:outline-none dark:border-white/20';
+  'rounded-md border border-border bg-transparent px-2 py-1.5 text-xs focus:border-primary focus:outline-none ';
 
 /**
  * «Predio por coordenadas»: el perito pega la tabla de vértices UTM del plano
@@ -34,7 +34,7 @@ export function VerticesUtmForm({ onAnalizar }: { onAnalizar: (vertices: Punto[]
   };
 
   return (
-    <div className="border-t border-black/10 pt-3 dark:border-white/10">
+    <div className="border-t border-border pt-3 ">
       <button
         type="button"
         onClick={() => setAbierto((v) => !v)}
@@ -75,7 +75,7 @@ export function VerticesUtmForm({ onAnalizar }: { onAnalizar: (vertices: Punto[]
               type="button"
               onClick={analizar}
               disabled={!texto.trim()}
-              className="ml-auto rounded-md border border-[hsl(153_28%_35%)] bg-[hsl(153_28%_35%)] px-2 py-1.5 text-xs font-medium text-white disabled:cursor-not-allowed disabled:opacity-40"
+              className="ml-auto rounded-md border border-primary bg-primary px-2 py-1.5 text-xs font-medium text-primary-foreground disabled:cursor-not-allowed disabled:opacity-40"
             >
               Analizar predio
             </button>

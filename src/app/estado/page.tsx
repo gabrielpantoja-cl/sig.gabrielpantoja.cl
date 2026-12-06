@@ -110,7 +110,7 @@ export default async function EstadoPage() {
 
   return (
     <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 md:px-6 md:py-10">
-      <header className="flex items-center justify-between gap-4 border-b border-black/10 pb-4 dark:border-white/10">
+      <header className="flex items-center justify-between gap-4 border-b border-border pb-4 ">
         <div>
           <p className="text-[0.65rem] uppercase tracking-[0.18em] opacity-60 md:text-xs">
             SIG de suelo
@@ -119,14 +119,14 @@ export default async function EstadoPage() {
         </div>
         <Link
           href="/"
-          className="rounded-full border border-black/15 px-3 py-1.5 text-xs transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(153_28%_35%)] dark:border-white/20 dark:hover:bg-white/10"
+          className="rounded-full border border-border px-3 py-1.5 text-xs transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary  "
         >
           ← Volver al mapa
         </Link>
       </header>
 
       <section
-        className="mt-6 rounded-lg border border-black/10 p-4 dark:border-white/10"
+        className="mt-6 rounded-lg border border-border p-4 "
         aria-live="polite"
       >
         <div className="flex items-center gap-3">
@@ -211,7 +211,7 @@ export default async function EstadoPage() {
         </h2>
         <EstadoMapa>
           {fuente !== 'desconocida' && (
-            <dl className="mt-4 space-y-2 rounded-lg border border-black/10 p-3 text-xs dark:border-white/10 md:text-sm">
+            <dl className="mt-4 space-y-2 rounded-lg border border-border p-3 text-xs  md:text-sm">
               <div>
                 <dt className="text-[0.7rem] uppercase tracking-wide opacity-55">
                   Transacciones del mapa
@@ -273,7 +273,7 @@ export default async function EstadoPage() {
         </section>
       )}
 
-      <section className="mt-10 border-t border-black/10 pt-6 text-sm dark:border-white/10">
+      <section className="mt-10 border-t border-border pt-6 text-sm ">
         <h2 className="text-base font-medium">Cómo cuidamos los datos</h2>
         <ul className="mt-3 list-disc space-y-2 pl-5 opacity-80">
           <li>
@@ -310,7 +310,7 @@ export default async function EstadoPage() {
 
 function Cifra({ etiqueta, valor }: { etiqueta: string; valor: string }) {
   return (
-    <div className="rounded-lg border border-black/10 p-3 dark:border-white/10">
+    <div className="rounded-lg border border-border p-3 ">
       <p className="text-[0.7rem] uppercase tracking-wide opacity-55">{etiqueta}</p>
       <p className="mt-1 text-lg font-semibold tabular-nums">{valor}</p>
     </div>
@@ -351,7 +351,7 @@ function Historial({ dias }: { dias: DiaHistorial[] }) {
           <li
             key={d.fecha}
             title={`${d.fecha}: ${TEXTO_DIA[d.estado]}`}
-            className="h-8 flex-1 rounded-sm border border-black/10 dark:border-white/15"
+            className="h-8 flex-1 rounded-sm border border-border "
             style={{ background: fondoDia(d.estado) }}
           >
             <span className="sr-only">
@@ -370,7 +370,7 @@ function Historial({ dias }: { dias: DiaHistorial[] }) {
           (l) => (
             <li key={l.estado} className="mr-3 flex items-center gap-1.5">
               <span
-                className="inline-block h-3 w-3 rounded-sm border border-black/10 dark:border-white/15"
+                className="inline-block h-3 w-3 rounded-sm border border-border "
                 style={{ background: fondoDia(l.estado) }}
                 aria-hidden="true"
               />
@@ -425,7 +425,7 @@ function BarrasHorizontales({ barras }: { barras: Barra[] }) {
       {barras.map((b) => (
         <li key={b.etiqueta} className="grid grid-cols-[8.5rem_1fr_3.5rem] items-center gap-2 text-xs">
           <span className="truncate opacity-75">{b.etiqueta}</span>
-          <span className="h-3 rounded-sm bg-black/5 dark:bg-white/10">
+          <span className="h-3 rounded-sm bg-muted ">
             <span
               className="block h-full rounded-sm"
               style={{ width: `${(b.valor / max) * 100}%`, background: ACENTO }}

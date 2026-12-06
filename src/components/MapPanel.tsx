@@ -44,15 +44,15 @@ export function MapPanel({
         aria-expanded={open}
         className={`flex w-full items-center justify-between gap-3 rounded-lg border px-3 py-2 text-sm font-medium text-[var(--foreground)] shadow-lg backdrop-blur transition-colors ${
           open
-            ? 'border-[hsl(153_28%_35%)]/70 bg-[var(--background)]'
-            : 'border-black/15 bg-[var(--background)]/95 hover:bg-[var(--background)] dark:border-white/20'
+            ? 'border-primary/70 bg-[var(--background)]'
+            : 'border-border bg-[var(--background)]/95 hover:bg-[var(--background)] '
         }`}
       >
         <span className="inline-flex items-center gap-2 whitespace-nowrap">
           {icon}
           {label}
           {badge != null && badge > 0 && (
-            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[hsl(153_28%_35%)] px-1 text-xs font-semibold text-white">
+            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold text-primary-foreground">
               {badge}
             </span>
           )}
@@ -64,7 +64,7 @@ export function MapPanel({
 
       {open && (
         <div
-          className={`absolute top-[calc(100%+0.5rem)] z-[700] max-h-[min(70vh,34rem)] overflow-y-auto rounded-lg border border-black/15 bg-[var(--background)]/95 px-3 py-2.5 text-sm text-[var(--foreground)] shadow-xl backdrop-blur animate-[panel-in_140ms_ease-out] dark:border-white/20 ${widthClassName} ${
+          className={`absolute top-[calc(100%+0.5rem)] z-(--z-map-popover) max-h-[min(70vh,34rem)] overflow-y-auto rounded-lg border border-border bg-[var(--background)]/95 px-3 py-2.5 text-sm text-[var(--foreground)] shadow-xl backdrop-blur animate-[panel-in_140ms_ease-out]  ${widthClassName} ${
             align === 'right' ? 'right-0' : 'left-0'
           }`}
         >

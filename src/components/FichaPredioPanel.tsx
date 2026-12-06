@@ -182,7 +182,7 @@ export function FichaPredioPanel({
   return (
     <section
       aria-labelledby={idTitulo}
-      className="rounded-lg border border-black/15 bg-[var(--background)]/95 p-3 text-xs shadow-lg backdrop-blur dark:border-white/20"
+      className="rounded-lg border border-border bg-[var(--background)]/95 p-3 text-xs shadow-lg backdrop-blur "
     >
       <header className="mb-2 flex items-start justify-between gap-2">
         <div>
@@ -378,7 +378,7 @@ export function FichaPredioPanel({
                 value={radioM}
                 disabled={generando}
                 onChange={(e) => setRadioM(Number(e.target.value))}
-                className="rounded border border-black/15 bg-transparent px-1 py-0.5 dark:border-white/20"
+                className="rounded border border-border bg-transparent px-1 py-0.5 "
               >
                 {RADIOS_M.map((r) => (
                   <option key={r} value={r}>{r / 1000} km</option>
@@ -392,7 +392,7 @@ export function FichaPredioPanel({
                   checked={similar}
                   disabled={generando}
                   onChange={(e) => setSimilar(e.target.checked)}
-                  className="accent-[hsl(153_28%_35%)]"
+                  className="accent-primary"
                 />
                 <span>
                   Solo superficie similar{' '}
@@ -447,13 +447,13 @@ export function FichaPredioPanel({
               No se pudo generar el anexo PDF. Vuelve a intentar.
             </p>
           )}
-          <div className="flex gap-2 border-t border-black/10 py-2 dark:border-white/10">
+          <div className="flex gap-2 border-t border-border py-2 ">
             <button
               type="button"
               onClick={() => generarAnexo(ficha)}
               disabled={generando}
               aria-busy={generando}
-              className="flex-1 rounded-md border border-[hsl(153_28%_35%)] bg-[hsl(153_28%_35%)] px-2 py-1 font-medium text-white disabled:opacity-50"
+              className="flex-1 rounded-md border border-primary bg-primary px-2 py-1 font-medium text-primary-foreground disabled:opacity-50"
               title="Documento A4 con mapa, tablas, fuentes y avisos para el informe de tasación"
             >
               {generando ? 'Generando…' : 'Anexo PDF'}
@@ -468,7 +468,7 @@ export function FichaPredioPanel({
                 );
                 track('export_data', { format: 'ficha_geojson' });
               }}
-              className="flex-1 rounded-md border border-black/15 px-2 py-1 hover:bg-black/5 dark:border-white/20 dark:hover:bg-white/10"
+              className="flex-1 rounded-md border border-border px-2 py-1 hover:bg-accent  "
               title="Polígono con el resumen de la ficha y los comparables como puntos (QGIS, ArcGIS)"
             >
               GeoJSON
@@ -480,14 +480,14 @@ export function FichaPredioPanel({
                 track('export_data', { format: 'ficha_csv' });
               }}
               disabled={ficha.comparables.estado !== 'ok' || ficha.comparables.datos.puntos.length === 0}
-              className="flex-1 rounded-md border border-black/15 px-2 py-1 hover:bg-black/5 disabled:opacity-40 dark:border-white/20 dark:hover:bg-white/10"
+              className="flex-1 rounded-md border border-border px-2 py-1 hover:bg-accent disabled:opacity-40  "
               title="Los comparables más cercanos, para Excel"
             >
               CSV comparables
             </button>
           </div>
 
-          <footer className="border-t border-black/10 pt-2 opacity-60 dark:border-white/10">
+          <footer className="border-t border-border pt-2 opacity-60 ">
             <p>
               Análisis referencial sobre geometría oficial sin simplificar (WGS84, cálculo
               geodésico). La superficie legal es la del plano o el título; los comparables son

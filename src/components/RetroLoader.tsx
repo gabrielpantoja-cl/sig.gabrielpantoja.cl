@@ -124,7 +124,7 @@ export function RetroLoader({
   // invita a escribir o tocar antes de tiempo.
   return (
     <div
-      className="sig-loader fixed inset-0 z-[2000] flex flex-col items-center justify-center gap-3"
+      className="sig-loader fixed inset-0 z-(--z-loader) flex flex-col items-center justify-center gap-3"
       role="status"
       aria-live="polite"
       aria-label={`Cargando transacciones: ${percent} %`}
@@ -187,7 +187,7 @@ export function RetroLoader({
         <button
           type="button"
           onClick={onSkip}
-          className="relative rounded px-2 py-1 text-xs underline decoration-dotted underline-offset-4 opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(153_28%_35%)]"
+          className="relative rounded px-2 py-1 text-xs underline decoration-dotted underline-offset-4 opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           style={{ fontFamily: 'var(--font-geist-mono, monospace)', color: 'hsl(153 28% 38%)' }}
         >
           Saltar y explorar el mapa mientras carga →
