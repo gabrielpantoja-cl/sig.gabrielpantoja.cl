@@ -26,7 +26,7 @@ import { destinoLabel } from '@/lib/hexbins';
  */
 
 const inputClass =
-  'h-9 rounded-md border border-black/15 bg-[var(--background)] px-2 text-[var(--foreground)] dark:border-white/20';
+  'h-9 rounded-md border border-border bg-[var(--background)] px-2 text-[var(--foreground)] ';
 
 export type RuralRolSearchState =
   | { kind: 'idle' }
@@ -96,12 +96,12 @@ export function SearchFields({
             onClick={onLocateRuralRol}
             disabled={!normalizedRol || busy}
             aria-busy={busy}
-            className="flex-1 rounded-md border border-[hsl(153_28%_35%)] px-2 py-1.5 text-xs font-medium text-[hsl(153_28%_28%)] hover:bg-[hsl(153_28%_35%)]/10 disabled:cursor-not-allowed disabled:opacity-40 dark:text-[hsl(153_35%_70%)]"
+            className="flex-1 rounded-md border border-primary px-2 py-1.5 text-xs font-medium text-primary hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {ruralRolSearch.kind === 'loading' ? 'Buscando en CIREN…' : 'Ubicar predio CIREN'}
           </button>
           {ruralRolSearch.kind !== 'idle' && (
-            <button type="button" onClick={onClearRuralSearch} className="rounded-md border border-black/15 px-2 py-1.5 text-xs hover:bg-black/5 dark:border-white/20 dark:hover:bg-white/10">
+            <button type="button" onClick={onClearRuralSearch} className="rounded-md border border-border px-2 py-1.5 text-xs hover:bg-accent  ">
               Limpiar
             </button>
           )}
@@ -110,7 +110,7 @@ export function SearchFields({
           <button
             type="button"
             onClick={onAnalizarRural}
-            className="w-full rounded-md border border-[hsl(153_28%_35%)] bg-[hsl(153_28%_35%)] px-2 py-1.5 text-xs font-medium text-white"
+            className="w-full rounded-md border border-primary bg-primary px-2 py-1.5 text-xs font-medium text-primary-foreground"
           >
             Analizar este predio
           </button>
@@ -135,7 +135,7 @@ export function SearchFields({
                       type="button"
                       onClick={() => onSelectRuralMatch(match)}
                       disabled={busy}
-                      className="w-full rounded border border-black/10 px-2 py-1.5 text-left text-[0.68rem] hover:bg-black/5 disabled:opacity-50 dark:border-white/15 dark:hover:bg-white/10"
+                      className="w-full rounded border border-border px-2 py-1.5 text-left text-[0.68rem] hover:bg-accent disabled:opacity-50  "
                     >
                       <span className="font-semibold">ROL {match.rol}</span>
                       <span className="block opacity-65">{match.comuna ?? 'Comuna no informada'} · {match.sourceRegion} · CIREN {match.vintage}</span>
@@ -217,7 +217,7 @@ export function FilterFields({
           <button
             type="button"
             onClick={onClear}
-            className="rounded-md border border-black/15 px-2 py-1 hover:bg-black/5 dark:border-white/20 dark:hover:bg-white/10"
+            className="rounded-md border border-border px-2 py-1 hover:bg-accent  "
           >
             Limpiar filtros
           </button>
@@ -285,7 +285,7 @@ export function FilterFields({
               setMontoMin('');
               setMontoMax('');
             }}
-            className="h-7 rounded-md border border-black/15 bg-[var(--background)] px-1 text-xs dark:border-white/20"
+            className="h-7 rounded-md border border-border bg-[var(--background)] px-1 text-xs "
           >
             <option value="uf">UF</option>
             <option value="clp">Pesos</option>
@@ -347,19 +347,19 @@ export function FilterFields({
         onChange={setDestinos}
       />
 
-      <div className="flex items-center gap-2 border-t border-black/10 pt-3 dark:border-white/10">
+      <div className="flex items-center gap-2 border-t border-border pt-3 ">
         <span className="text-xs opacity-60">Exportar:</span>
         <a
           href={exportHref('csv')}
           onClick={() => track('export_data', { format: 'csv' })}
-          className="rounded-md border border-black/15 px-3 py-1.5 text-sm hover:bg-black/5 dark:border-white/20 dark:hover:bg-white/10"
+          className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-accent  "
         >
           CSV
         </a>
         <a
           href={exportHref('geojson')}
           onClick={() => track('export_data', { format: 'geojson' })}
-          className="rounded-md border border-black/15 px-3 py-1.5 text-sm hover:bg-black/5 dark:border-white/20 dark:hover:bg-white/10"
+          className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-accent  "
         >
           GeoJSON
         </a>
@@ -420,7 +420,7 @@ function DestinoField({
       ) : (
         <div className="flex max-h-36 flex-col gap-0.5 overflow-y-auto pr-1">
           {lista.map(({ code, n }) => (
-            <label key={code} className="flex cursor-pointer items-center gap-2 rounded px-1 py-0.5 hover:bg-black/5 dark:hover:bg-white/10">
+            <label key={code} className="flex cursor-pointer items-center gap-2 rounded px-1 py-0.5 hover:bg-accent ">
               <input
                 type="checkbox"
                 checked={seleccion.includes(code)}
@@ -493,13 +493,13 @@ function YearRangeField({
                 aria-pressed={activo && dentro}
                 aria-label={`${a.anio}: ${fmtN(a.n)} transacciones`}
                 title={`${a.anio}: ${fmtN(a.n)} transacciones`}
-                className="group/bar flex h-full min-w-0 flex-1 items-end rounded-sm hover:bg-black/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[hsl(153_28%_35%)] dark:hover:bg-white/10"
+                className="group/bar flex h-full min-w-0 flex-1 items-end rounded-sm hover:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary "
               >
                 <span
                   className={`block w-full rounded-t-sm ${
                     activo && !dentro
                       ? 'bg-black/15 dark:bg-white/15'
-                      : 'bg-[hsl(153_28%_35%)] dark:bg-[hsl(153_35%_60%)]'
+                      : 'bg-primary'
                   }`}
                   style={{ height: `${Math.max(6, (Math.sqrt(a.n) / maxRaiz) * 100)}%` }}
                 />
@@ -611,7 +611,7 @@ export function StatsFields({
 
   return (
     <div className="flex flex-col gap-3">
-      <div role="group" aria-label="Unidad de los montos" className="flex self-start rounded-md border border-black/15 p-0.5 text-xs dark:border-white/20">
+      <div role="group" aria-label="Unidad de los montos" className="flex self-start rounded-md border border-border p-0.5 text-xs ">
         {(['uf', 'clp'] as const).map((u) => (
           <button
             key={u}
@@ -638,7 +638,7 @@ export function StatsFields({
       </div>
 
       {/* 2. Promedio y extremos: mismo denominador que la mediana. */}
-      <dl className="flex flex-col gap-1.5 border-t border-black/10 pt-3 dark:border-white/10">
+      <dl className="flex flex-col gap-1.5 border-t border-border pt-3 ">
         <Row
           label="Promedio"
           value={money(avg)}
@@ -654,7 +654,7 @@ export function StatsFields({
       </dl>
 
       {/* 3. Valor por m²: denominador propio, y dos lecturas distintas del mismo dato. */}
-      <div className="border-t border-black/10 pt-3 dark:border-white/10">
+      <div className="border-t border-border pt-3 ">
         {/* <dl> solo admite dt/dd/div, así que la nota va fuera de la lista. */}
         <dl className="flex flex-col gap-1.5">
           <Row

@@ -148,7 +148,7 @@ function LayerGroupHeader({ id }: { id: LayerGroupId }) {
   const group = LAYER_CATALOG.find((entry) => entry.id === id);
   if (!group) return null;
   return (
-    <h3 className="mt-3 border-b border-black/10 pb-1 pt-1 text-[0.65rem] font-semibold uppercase tracking-wide opacity-50 first:mt-0 dark:border-white/10">
+    <h3 className="mt-3 border-b border-border pb-1 pt-1 text-[0.65rem] font-semibold uppercase tracking-wide opacity-50 first:mt-0 ">
       {group.title}
     </h3>
   );
@@ -172,7 +172,7 @@ function OpacityControl({ value, onChange, fillOnly = false }: {
       <input type="range" min="0" max="1" step="0.01" value={value}
         aria-valuetext={`${Math.round(value * 100)} %`}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="h-8 w-full cursor-pointer accent-[hsl(153_28%_35%)] focus-visible:outline-2" />
+        className="h-8 w-full cursor-pointer accent-primary focus-visible:outline-2" />
     </label>
   );
 }
@@ -220,7 +220,7 @@ function LayerRow({
   if (activeLegend) {
     if (!checked || !children) return null;
     return (
-      <section className="border-b border-black/10 pb-3 dark:border-white/15" aria-label={label}>
+      <section className="border-b border-border pb-3 " aria-label={label}>
         <h3 className="mb-2 flex items-center gap-2 text-xs font-semibold">{swatch}{label}</h3>
         {controls}
         {children}
@@ -253,7 +253,7 @@ function LayerRow({
             height={40}
             loading="lazy"
             decoding="async"
-            className={`h-10 w-14 shrink-0 rounded object-cover ring-1 transition ${checked ? 'opacity-100 ring-2 ring-[hsl(153_28%_35%)]' : 'opacity-80 ring-black/10 group-hover:opacity-100 dark:ring-white/15'}`}
+            className={`h-10 w-14 shrink-0 rounded object-cover ring-1 transition ${checked ? 'opacity-100 ring-2 ring-primary' : 'opacity-80 ring-black/10 group-hover:opacity-100 dark:ring-white/15'}`}
           />
           <span className="min-w-0 flex-1">
             <span className="block text-[0.8rem] font-medium leading-tight">{catalogueLabel(label)}</span>
@@ -266,7 +266,7 @@ function LayerRow({
             checked={checked}
             readOnly={readOnly}
             onChange={readOnly ? undefined : (e) => onChange?.(e.target.checked)}
-            className="shrink-0 accent-[hsl(153_28%_35%)]"
+            className="shrink-0 accent-primary"
           />
         </label>
 
@@ -276,7 +276,7 @@ function LayerRow({
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
             aria-label={`${open ? 'Ocultar' : 'Mostrar'} detalles de ${label}`}
-            className="mr-1 flex h-6 w-6 shrink-0 items-center justify-center rounded opacity-40 hover:bg-black/5 hover:opacity-100 focus-visible:opacity-100 dark:hover:bg-white/10"
+            className="mr-1 flex h-6 w-6 shrink-0 items-center justify-center rounded opacity-40 hover:bg-accent hover:opacity-100 focus-visible:opacity-100 "
           >
             <svg
               width="10"
@@ -299,7 +299,7 @@ function LayerRow({
       </div>
 
       {open && children && (
-        <div className="mb-1 ml-[4.25rem] mr-2 mt-1 border-l border-black/10 pb-1 pl-2.5 dark:border-white/10">
+        <div className="mb-1 ml-[4.25rem] mr-2 mt-1 border-l border-border pb-1 pl-2.5 ">
           {checked ? <p className="text-xs opacity-70">Escala y controles en «Capas activas».</p> : children}
         </div>
       )}
@@ -312,7 +312,7 @@ function LayerRow({
 function RelieveLegend({ modo }: { modo: RelieveModo }) {
   const swatch = (color: string, alpha = 1) => (
     <span
-      className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm border border-black/20 dark:border-white/25"
+      className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm border border-input "
       style={{ background: color, opacity: alpha }}
     />
   );
@@ -569,7 +569,7 @@ function InlineEditableKmlName({
           }
         }}
         maxLength={120}
-        className="min-w-0 flex-1 rounded border border-black/30 bg-white px-1 text-xs outline-none focus:border-[hsl(153_28%_35%)] dark:border-white/40 dark:bg-black/40"
+        className="min-w-0 flex-1 rounded border border-input bg-white px-1 text-xs outline-none focus:border-primary  dark:bg-black/40"
         aria-label="Renombrar capa"
       />
     );
@@ -586,7 +586,7 @@ function InlineEditableKmlName({
           startEdit();
         }
       }}
-      className="min-w-0 flex-1 cursor-text truncate rounded px-1 -mx-1 outline-none hover:bg-black/5 focus:bg-black/5 dark:hover:bg-white/10 dark:focus:bg-white/10"
+      className="min-w-0 flex-1 cursor-text truncate rounded px-1 -mx-1 outline-none hover:bg-accent focus:bg-accent  "
       title="Clic para renombrar"
     >
       {value}
@@ -894,7 +894,7 @@ export function LayersControl({
         <span className="font-medium">Variable climática</span>
         <select value={bioclimaVariable}
           onChange={(event) => onBioclimaVariable(event.target.value as BioclimaVariable)}
-          className="mt-1 w-full rounded border border-black/15 bg-[var(--background)] px-1.5 py-1 text-xs text-[var(--foreground)] dark:border-white/20">
+          className="mt-1 w-full rounded border border-border bg-[var(--background)] px-1.5 py-1 text-xs text-[var(--foreground)] ">
           <option value="precipitation">Precipitación anual (mm)</option>
           <option value="temperature">Temperatura media anual (°C)</option>
         </select>
@@ -908,7 +908,7 @@ export function LayersControl({
         <span className="font-medium">Mostrar</span>
         <select value={relieveModo}
           onChange={(event) => onRelieveModo(event.target.value as RelieveModo)}
-          className="mt-1 w-full rounded border border-black/15 bg-[var(--background)] px-1.5 py-1 text-xs text-[var(--foreground)] dark:border-white/20">
+          className="mt-1 w-full rounded border border-border bg-[var(--background)] px-1.5 py-1 text-xs text-[var(--foreground)] ">
           <option value="sombreado">Sombreado del relieve</option>
           <option value="pendiente">Pendiente (clases SAG A–I)</option>
           <option value="exposicion">Exposición de laderas</option>
@@ -1021,7 +1021,7 @@ export function LayersControl({
               <select
                 value={hexbinDestino}
                 onChange={(e) => onHexbinDestino(e.target.value)}
-                className="mt-0.5 w-full rounded border border-black/15 bg-[var(--background)] px-1.5 py-1 text-xs text-[var(--foreground)] dark:border-white/20"
+                className="mt-0.5 w-full rounded border border-border bg-[var(--background)] px-1.5 py-1 text-xs text-[var(--foreground)] "
               >
                 {/* El popup nativo del <select> lo pinta el sistema operativo y
                     NO hereda el fondo del panel: con `bg-transparent` el UA
@@ -1049,7 +1049,7 @@ export function LayersControl({
                   type="button"
                   aria-pressed={hexbinUnidad === u}
                   onClick={() => onHexbinUnidad(u)}
-                  className={`rounded border px-1.5 py-0.5 text-[0.65rem] ${hexbinUnidad === u ? 'border-[#b12a90] font-semibold' : 'border-black/15 opacity-60 hover:opacity-100 dark:border-white/20'}`}
+                  className={`rounded border px-1.5 py-0.5 text-[0.65rem] ${hexbinUnidad === u ? 'border-[#b12a90] font-semibold' : 'border-border opacity-60 hover:opacity-100 '}`}
                 >
                   {unidadM2Label(u)}
                 </button>
@@ -1343,7 +1343,7 @@ export function LayersControl({
             <ul className="space-y-1 text-xs">
               <li className="flex items-center gap-1.5 leading-tight">
                 <span
-                  className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm border border-black/20 dark:border-white/25"
+                  className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm border border-input "
                   style={{ background: HUMEDALES_URBANOS_COLOR }}
                 />
                 <span className="opacity-80">
@@ -1354,7 +1354,7 @@ export function LayersControl({
               {HUMEDALES_CLASSES.map((c) => (
                 <li key={c.label} className="flex items-center gap-1.5 leading-tight">
                   <span
-                    className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm border border-black/20 dark:border-white/25"
+                    className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm border border-input "
                     style={{ background: c.color }}
                   />
                   <span className="opacity-80">
@@ -1435,7 +1435,7 @@ export function LayersControl({
               {SUELOS_CLASSES.map((c) => (
                 <li key={c.label} className="flex items-center gap-1.5 leading-tight">
                   <span
-                    className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm border border-black/20 dark:border-white/25"
+                    className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm border border-input "
                     style={{ background: c.color }}
                   />
                   <span className="opacity-80">
@@ -1597,7 +1597,7 @@ export function LayersControl({
             {bioclimaRamp[bioclimaVariable].stops.map((stop) => (
               <li key={stop.label} className="flex items-center gap-1.5 leading-tight">
                 <span
-                  className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm border border-black/20 dark:border-white/25"
+                  className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm border border-input "
                   style={{ background: stop.color }}
                 />
                 <span className="opacity-80">
@@ -1665,7 +1665,7 @@ export function LayersControl({
           )}
         </div>
         {!hasActiveLegend ? (
-          <div className="rounded-md border border-dashed border-black/15 px-3 py-6 text-center text-xs leading-relaxed opacity-55 dark:border-white/20">
+          <div className="rounded-md border border-dashed border-border px-3 py-6 text-center text-xs leading-relaxed opacity-55 ">
             Activa una capa temática para ver aquí su escala, opacidad y fuente.
           </div>
         ) : (
@@ -1681,7 +1681,7 @@ export function LayersControl({
           happens to be open. The list itself is still filtered by the search
           (`visibleKmlLayers`) and counted in `matchCount`. */}
 
-      <div className="mt-3 border-t border-black/10 pt-2.5 dark:border-white/10">
+      <div className="mt-3 border-t border-border pt-2.5 ">
         <p className="text-xs font-semibold uppercase tracking-wide opacity-50">Mis capas</p>
 
         {kmlLayers.length > 0 && (
@@ -1699,7 +1699,7 @@ export function LayersControl({
                       type="checkbox"
                       checked={layer.visible}
                       onChange={() => onToggleKml(layer.id)}
-                      className="accent-[hsl(153_28%_35%)]"
+                      className="accent-primary"
                       aria-label={`Mostrar capa ${label}`}
                     />
                     {/* La muestra ES el selector: un <input type="color">
@@ -1767,7 +1767,7 @@ export function LayersControl({
                         onClick={() => onAnalizarKml(layer.id)}
                         aria-label={`Analizar el predio de la capa ${label}`}
                         title="Ficha del predio: comuna, límite urbano, áreas protegidas y comparables CBR"
-                        className="shrink-0 rounded border border-[hsl(153_28%_35%)] px-1 leading-tight text-[hsl(153_28%_28%)] hover:bg-[hsl(153_28%_35%)]/10 dark:text-[hsl(153_35%_70%)]"
+                        className="shrink-0 rounded border border-primary px-1 leading-tight text-primary hover:bg-primary/10"
                       >
                         Analizar
                       </button>
@@ -1815,7 +1815,7 @@ export function LayersControl({
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="mt-2 w-full rounded-md border border-dashed border-black/25 py-1.5 text-xs font-medium opacity-70 hover:opacity-100 dark:border-white/30"
+          className="mt-2 w-full rounded-md border border-dashed border-input py-1.5 text-xs font-medium opacity-70 hover:opacity-100 "
         >
           + Subir archivo KML / KMZ
         </button>
@@ -1834,7 +1834,7 @@ export function LayersControl({
 
       {/* Export a PNG: rasteriza la vista actual con flecha norte, escala y
           atribución. Pensado como anexo de informe de tasación. */}
-      <div className="mt-3 border-t border-black/10 pt-2.5 dark:border-white/10">
+      <div className="mt-3 border-t border-border pt-2.5 ">
         <p className="text-xs font-semibold uppercase tracking-wide opacity-50">Exportar</p>
 
         <button
@@ -1842,7 +1842,7 @@ export function LayersControl({
           onClick={onExport}
           disabled={exporting}
           aria-busy={exporting}
-          className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-md border border-black/20 py-1.5 text-xs font-medium opacity-90 hover:opacity-100 disabled:opacity-50 dark:border-white/25"
+          className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-md border border-input py-1.5 text-xs font-medium opacity-90 hover:opacity-100 disabled:opacity-50 "
         >
           <svg
             width="13"

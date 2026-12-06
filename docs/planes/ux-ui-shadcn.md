@@ -64,39 +64,14 @@ Hallazgos, de mayor a menor impacto:
 Cada fase se entrega sola, con su versión (PARCHE si es solo estilo; MENOR si
 cambia una capacidad visible) y su línea en `CHANGELOG.md`.
 
-### Fase 0 — Cimientos (PARCHE)
+### Fase 0 — Cimientos (PARCHE) — HECHA en v0.7.3
 
-Sin esto, cada componente nuevo agrega deuda. No cambia nada visible salvo la
-tipografía.
-
-1. **Tokens reales en `globals.css`**, según la guía de theming de shadcn para
-   Tailwind v4 (consultada vía Context7): variables en `:root` y en el bloque
-   oscuro (`--background`, `--foreground`, `--card`, `--popover`, `--primary`
-   = verde suelo, `--muted`, `--accent`, `--destructive`, `--border`,
-   `--input`, `--ring`, `--radius`) expuestas con `@theme inline`. Reemplaza
-   los `color-mix` provisorios del commit `6fdaf08`. Agregar `--warning` para
-   los avisos referenciales y `--chart-1..5` alineados con las rampas
-   existentes **sin duplicarlas** (las rampas siguen en sus JSON).
-2. **Tipografía**: quitar `font-family: Arial` y aplicar `font-sans` en
-   `<body>`; `font-mono tabular-nums` para cifras (monto, UF, ha, m², %).
-3. **Escala de z-index** como tokens (`--z-map-controls`, `--z-panel`,
-   `--z-drawer`, `--z-popover`, `--z-toast`, `--z-modal`) por encima de los
-   panes de Leaflet (400–700) y documentada en `design-notes`. Migrar los 11
-   valores sueltos.
-4. **Reemplazo mecánico** de `hsl(153_28%_35%)` → `primary` y de
-   `black/x`/`white/x` → `border`, `muted`, `accent` (con `dark:` donde haga
-   falta). Un commit por carpeta; captura antes y después.
-5. **Modo oscuro**: decidir y documentar (H9). Recomendado: mantener
-   `prefers-color-scheme` (no hay selector de tema en la UI) y corregir
-   `AGENTS.md`. Si más adelante se agrega un selector, entonces
-   `@custom-variant dark (&:where(.dark, .dark *))`.
-6. **Resolver el error de hidratación (H8)** antes de la Fase 1.
-7. `src/components/ui/*` con punto y coma y comillas del repo (el CLI genera
-   sin punto y coma: correr el formato o corregir a mano; **regla dura**).
-
-**Hecho cuando:** `grep` de `hsl(153_28%_35%)` en `src` devuelve 0, la
-tipografía es Geist, las capturas claro/oscuro no muestran regresiones y
-lint/typecheck/test/build pasan.
+Resumen en [design-notes](../design-notes.md) § Design system. Resuelve H1, H2,
+H3 y H9. H8 (hidratación) **no se reprodujo** el 2026-12-06 (1440 y 390 px,
+claro y oscuro, con y sin permalink); si reaparece, revisar el estado que se
+lee de `localStorage` antes del primer render. Pendiente menor: algunos colores
+literales en JS (`RetroLoader`, `map-popups`, `COLOR_PREDIO`, `ACENTO` en
+`/estado`) siguen en `hsl(153 …)` porque se pintan fuera de Tailwind.
 
 ### Fase 1 — Panel de capas (MENOR)
 

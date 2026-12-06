@@ -73,7 +73,7 @@ export function BasemapSwitcher({
         <div
           role="radiogroup"
           aria-label="Mapa base"
-          className="absolute bottom-[calc(100%+0.5rem)] left-0 z-[10] w-64 rounded-lg border border-black/15 bg-[var(--background)]/95 p-2.5 shadow-xl backdrop-blur animate-[panel-in_140ms_ease-out] dark:border-white/20"
+          className="absolute bottom-[calc(100%+0.5rem)] left-0 z-10 w-64 rounded-lg border border-border bg-[var(--background)]/95 p-2.5 shadow-xl backdrop-blur animate-[panel-in_140ms_ease-out] "
         >
           <p className="mb-2 text-[0.65rem] font-semibold uppercase tracking-wide opacity-50">
             Mapa base
@@ -92,7 +92,7 @@ export function BasemapSwitcher({
               />
             ))}
           </div>
-          <p className="mt-2 border-t border-black/10 pt-2 text-[0.7rem] leading-snug opacity-70 dark:border-white/10">
+          <p className="mt-2 border-t border-border pt-2 text-[0.7rem] leading-snug opacity-70 ">
             {active.hint}
           </p>
         </div>
@@ -106,8 +106,8 @@ export function BasemapSwitcher({
         title={`Mapa base: ${active.label}`}
         className={`group relative block h-16 w-16 overflow-hidden rounded-lg border bg-[var(--background)] shadow-lg transition-colors ${
           open
-            ? 'border-[hsl(153_28%_35%)]'
-            : 'border-black/25 hover:border-[hsl(153_28%_35%)] dark:border-white/25'
+            ? 'border-primary'
+            : 'border-input hover:border-primary '
         }`}
       >
         <BasemapThumb def={active} isDark={isDark} />
@@ -141,15 +141,15 @@ function BasemapOption({
       <span
         className={`relative block h-12 w-full overflow-hidden rounded-md border-2 transition-colors ${
           selected
-            ? 'border-[hsl(153_28%_35%)]'
-            : 'border-transparent group-hover:border-black/25 dark:group-hover:border-white/30'
+            ? 'border-primary'
+            : 'border-transparent group-hover:border-input '
         }`}
       >
         <BasemapThumb def={def} isDark={isDark} />
       </span>
       <span
         className={`truncate text-[0.65rem] leading-tight ${
-          selected ? 'font-semibold text-[hsl(153_28%_32%)] dark:text-[hsl(153_38%_62%)]' : 'opacity-70'
+          selected ? 'font-semibold text-primary' : 'opacity-70'
         }`}
       >
         {def.label}

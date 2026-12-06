@@ -21,6 +21,17 @@ versionado.
 
 ## No publicado
 
+## [0.7.3] — 2026-12-06
+
+### Cambiado
+
+- Cimientos del rediseño de la interfaz (Fase 0 de `docs/planes/ux-ui-shadcn.md`):
+  tokens de diseño en `globals.css` (verde suelo como `primary`, neutros, radio,
+  `warning`, `chart-*`), tipografía Geist en todo el sitio (antes caía a Arial),
+  escala de z-index con nombre (`--z-*`) y clases `border-border`/`bg-muted`/
+  `bg-primary` en lugar de colores y opacidades sueltas. Sin cambios de
+  comportamiento; en modo oscuro el verde de acento se aclara.
+
 ## [0.7.2] — 2026-12-04
 
 ### Corregido

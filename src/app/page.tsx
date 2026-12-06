@@ -337,7 +337,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
   // Desktop: floating panels over the map, only one open at a time.
   const [activePanel, setActivePanel] = useState<PanelId | null>(null);
   // Toggling any panel closes the mobile drawer first: both live at
-  // z-[1100]/z-[1101] and would otherwise stack two open layers on screen.
+  // z-(--z-drawer-backdrop)/z-(--z-drawer) and would otherwise stack two open layers on screen.
   const togglePanel = (id: PanelId) => {
     setDrawerOpen(false);
     setActivePanel((p) => (p === id ? null : id));
@@ -768,7 +768,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
           Mobile keeps `min-h` behaviour: the drawer is `fixed` and the page
           may scroll. */}
       {/* Header — una sola fila delgada para que el mapa domine la pantalla */}
-      <header className="flex items-center justify-between border-b border-black/10 px-4 py-2.5 md:px-6 md:py-3 dark:border-white/10">
+      <header className="flex items-center justify-between border-b border-border px-4 py-2.5 md:px-6 md:py-3 ">
         <h1 className="text-[0.65rem] uppercase tracking-[0.18em] opacity-60 md:text-xs">
           SIG de suelo · Datos abiertos
         </h1>
@@ -780,7 +780,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
             type="button"
             onClick={handleShare}
             title="Copia un enlace a esta vista: encuadre, capas, mapa base y filtros. Las capas KML propias no se incluyen."
-            className="inline-flex h-8 min-w-8 items-center justify-center gap-1.5 rounded-full border border-black/15 px-2.5 text-xs transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(153_28%_35%)] dark:border-white/20 dark:hover:bg-white/10"
+            className="inline-flex h-8 min-w-8 items-center justify-center gap-1.5 rounded-full border border-border px-2.5 text-xs transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary  "
           >
             {ShareIcon}
             <span className="hidden sm:inline">Compartir vista</span>
@@ -789,7 +789,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
           {shareMessage && (
             <div
               role="status"
-              className="absolute right-0 top-10 z-[1300] w-max max-w-[min(20rem,calc(100vw-2rem))] rounded-md border border-black/10 bg-[var(--background)] px-3 py-2 text-xs shadow-lg dark:border-white/15"
+              className="absolute right-0 top-10 z-(--z-popover) w-max max-w-[min(20rem,calc(100vw-2rem))] rounded-md border border-border bg-[var(--background)] px-3 py-2 text-xs shadow-lg "
             >
               {shareMessage}
             </div>
@@ -800,7 +800,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
             rel="noopener noreferrer"
             aria-label="Código abierto: ver el código fuente en GitHub"
             title="Código abierto · ver en GitHub"
-            className="group inline-flex h-8 w-8 items-center justify-center rounded-full border border-black/15 transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(153_28%_35%)] dark:border-white/20 dark:hover:bg-white/10"
+            className="group inline-flex h-8 w-8 items-center justify-center rounded-full border border-border transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary  "
           >
             <svg
               aria-hidden="true"
@@ -818,7 +818,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
       {/* Backdrop behind the mobile drawer */}
       {drawerOpen && (
         <div
-          className="fixed inset-0 z-[1100] bg-black/40 md:hidden"
+          className="fixed inset-0 z-(--z-drawer-backdrop) bg-black/40 md:hidden"
           onClick={() => setDrawerOpen(false)}
           aria-hidden="true"
         />
@@ -826,7 +826,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
 
       {/* Drawer mobile consolidado: búsqueda + filtros + estadísticas */}
       <section
-        className={`fixed inset-x-0 bottom-0 z-[1101] max-h-[82vh] overflow-y-auto rounded-t-2xl border border-black/10 bg-[var(--background)] px-4 py-4 pb-6 shadow-2xl transition-transform duration-300 md:hidden dark:border-white/10 ${
+        className={`fixed inset-x-0 bottom-0 z-(--z-drawer) max-h-[82vh] overflow-y-auto rounded-t-2xl border border-border bg-[var(--background)] px-4 py-4 pb-6 shadow-2xl transition-transform duration-300 md:hidden  ${
           drawerOpen ? 'translate-y-0' : 'translate-y-full'
         }`}
       >
@@ -845,12 +845,12 @@ function SigApp({ initial }: { initial: PermalinkState }) {
         <h2 className="mt-4 text-xs font-semibold uppercase tracking-wide opacity-50">Buscar</h2>
         <div className="mt-2">{searchFields}</div>
 
-        <h2 className="mt-5 border-t border-black/10 pt-4 text-xs font-semibold uppercase tracking-wide opacity-50 dark:border-white/10">
+        <h2 className="mt-5 border-t border-border pt-4 text-xs font-semibold uppercase tracking-wide opacity-50 ">
           Filtros
         </h2>
         <div className="mt-2">{filterFields}</div>
 
-        <h2 className="mt-5 border-t border-black/10 pt-4 text-xs font-semibold uppercase tracking-wide opacity-50 dark:border-white/10">
+        <h2 className="mt-5 border-t border-border pt-4 text-xs font-semibold uppercase tracking-wide opacity-50 ">
           Estadísticas
         </h2>
         <div className="mt-2">{statsFields}</div>
@@ -858,7 +858,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
         <button
           type="button"
           onClick={() => setDrawerOpen(false)}
-          className="mt-5 w-full rounded-md bg-[hsl(153_28%_30%)] py-2.5 text-sm font-medium text-white"
+          className="mt-5 w-full rounded-md bg-primary py-2.5 text-sm font-medium text-primary-foreground"
         >
           Ver {loading ? '' : fmtInt(stats?.count ?? 0)} resultados en el mapa
         </button>
@@ -959,7 +959,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
           {error && (
             <div
               role="alert"
-              className="absolute left-1/2 top-28 z-[650] w-[min(30rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-lg border border-red-500/35 bg-[var(--background)]/95 px-3 py-2 text-center md:top-16 text-xs leading-snug text-red-800 shadow-lg backdrop-blur dark:text-red-200"
+              className="absolute left-1/2 top-28 z-(--z-map-overlay) w-[min(30rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-lg border border-red-500/35 bg-[var(--background)]/95 px-3 py-2 text-center md:top-16 text-xs leading-snug text-red-800 shadow-lg backdrop-blur dark:text-red-200"
             >
               <strong>No se pudieron cargar las transacciones CBR.</strong>{' '}
               Las demás capas del mapa siguen disponibles.
@@ -1026,11 +1026,11 @@ function SigApp({ initial }: { initial: PermalinkState }) {
             <div
               role="status"
               aria-live="polite"
-              className="pointer-events-none absolute left-1/2 top-28 z-[640] -translate-x-1/2 whitespace-nowrap rounded-full border border-black/15 bg-[var(--background)]/95 px-3 py-1.5 text-xs shadow-lg backdrop-blur md:top-16 dark:border-white/20"
+              className="pointer-events-none absolute left-1/2 top-28 z-(--z-map-overlay) -translate-x-1/2 whitespace-nowrap rounded-full border border-border bg-[var(--background)]/95 px-3 py-1.5 text-xs shadow-lg backdrop-blur md:top-16 "
             >
               {bootDone ? (
                 <>
-                  <span aria-hidden="true" className="mr-1 text-[hsl(153_40%_40%)]">✓</span>
+                  <span aria-hidden="true" className="mr-1 text-primary">✓</span>
                   {fmtInt(points.length)} transacciones cargadas
                 </>
               ) : (
@@ -1045,7 +1045,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
           {showSuelos && suelosStatus.kind === 'error' && (
             <div
               role="alert"
-              className="absolute bottom-8 left-1/2 z-[650] w-[min(34rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-lg border border-red-500/35 bg-[var(--background)]/95 px-3 py-2 text-xs leading-snug text-red-800 shadow-lg backdrop-blur dark:text-red-200"
+              className="absolute bottom-8 left-1/2 z-(--z-map-overlay) w-[min(34rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-lg border border-red-500/35 bg-[var(--background)]/95 px-3 py-2 text-xs leading-snug text-red-800 shadow-lg backdrop-blur dark:text-red-200"
             >
               <strong>Capa de suelos temporalmente no disponible.</strong>{' '}
               No responde {suelosStatus.service || SUELOS_SERVICE_NAME} (operación{' '}
@@ -1055,7 +1055,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
           {showHumedales && humedalesStatus.kind === 'error' && (
             <div
               role="alert"
-              className="absolute bottom-32 left-1/2 z-[650] w-[min(34rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-lg border border-red-500/35 bg-[var(--background)]/95 px-3 py-2 text-xs leading-snug text-red-800 shadow-lg backdrop-blur dark:text-red-200"
+              className="absolute bottom-32 left-1/2 z-(--z-map-overlay) w-[min(34rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-lg border border-red-500/35 bg-[var(--background)]/95 px-3 py-2 text-xs leading-snug text-red-800 shadow-lg backdrop-blur dark:text-red-200"
             >
               <strong>Capa de humedales temporalmente no disponible.</strong>{' '}
               No responde {humedalesStatus.service || HUMEDALES_SERVICE_NAME} (operación{' '}
@@ -1065,7 +1065,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
           {exportError && (
             <div
               role="alert"
-              className="absolute bottom-32 left-1/2 z-[650] w-[min(34rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-lg border border-red-500/35 bg-[var(--background)]/95 px-3 py-2 text-xs leading-snug text-red-800 shadow-lg backdrop-blur dark:text-red-200"
+              className="absolute bottom-32 left-1/2 z-(--z-map-overlay) w-[min(34rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-lg border border-red-500/35 bg-[var(--background)]/95 px-3 py-2 text-xs leading-snug text-red-800 shadow-lg backdrop-blur dark:text-red-200"
             >
               <div className="flex items-start justify-between gap-2">
                 <p>
@@ -1086,13 +1086,13 @@ function SigApp({ initial }: { initial: PermalinkState }) {
             </div>
           )}
           {showPropiedadesRurales && propiedadesRuralesStatus.kind === 'error' && (
-            <div role="alert" className="absolute bottom-20 left-1/2 z-[650] w-[min(34rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-lg border border-red-500/35 bg-[var(--background)]/95 px-3 py-2 text-xs text-red-800 shadow-lg dark:text-red-200">
+            <div role="alert" className="absolute bottom-20 left-1/2 z-(--z-map-overlay) w-[min(34rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-lg border border-red-500/35 bg-[var(--background)]/95 px-3 py-2 text-xs text-red-800 shadow-lg dark:text-red-200">
               <strong>Capa de propiedades rurales temporalmente no disponible.</strong>{' '}
               No responde {propiedadesRuralesStatus.service || PROPIEDADES_RURALES_SERVICE_NAME}.
             </div>
           )}
           {showSiiPredios && siiPrediosStatus.kind === 'error' && (
-            <div role="alert" className="absolute bottom-28 left-1/2 z-[650] w-[min(34rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-lg border border-red-500/35 bg-[var(--background)]/95 px-3 py-2 text-xs leading-snug text-red-800 shadow-lg backdrop-blur dark:text-red-200">
+            <div role="alert" className="absolute bottom-28 left-1/2 z-(--z-map-overlay) w-[min(34rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-lg border border-red-500/35 bg-[var(--background)]/95 px-3 py-2 text-xs leading-snug text-red-800 shadow-lg backdrop-blur dark:text-red-200">
               <strong>Capa de deslindes prediales (SII) temporalmente no disponible.</strong>{' '}
               No responde {siiPrediosStatus.service || SII_PREDIOS_SERVICE_NAME} (operación{' '}
               {siiPrediosStatus.operation}). El resto del SIG continúa funcionando normalmente.
@@ -1101,7 +1101,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
           {showNdviVisual && ndviVisualStatus.kind === 'error' && (
             <div
               role="alert"
-              className="absolute bottom-44 left-1/2 z-[650] w-[min(34rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-lg border border-red-500/35 bg-[var(--background)]/95 px-3 py-2 text-xs leading-snug text-red-800 shadow-lg backdrop-blur dark:text-red-200"
+              className="absolute bottom-44 left-1/2 z-(--z-map-overlay) w-[min(34rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-lg border border-red-500/35 bg-[var(--background)]/95 px-3 py-2 text-xs leading-snug text-red-800 shadow-lg backdrop-blur dark:text-red-200"
             >
               <strong>Capa NDVI Visual temporalmente no disponible.</strong>{' '}
               No responde {NDVI_VISUAL_SERVICE_NAME}. El resto del SIG continúa
@@ -1110,7 +1110,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
           )}
 
           {/* Geocoder mobile: barra flotante sobre el mapa, a la derecha del zoom */}
-          <div className="absolute left-14 right-3 top-3 z-[600] md:hidden">
+          <div className="absolute left-14 right-3 top-3 z-(--z-map-ui) md:hidden">
             <GeocoderSearch onSelect={handleGeocode} />
           </div>
 
@@ -1118,7 +1118,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
               `right-3` bounds the row so `flex-wrap` can drop the chips to a
               second line when the 320 px layer dock squeezes the map area at
               the md breakpoint, instead of overflowing off-screen. */}
-          <div className="absolute left-14 right-3 top-3 z-[600] hidden items-start gap-2 flex-wrap md:flex">
+          <div className="absolute left-14 right-3 top-3 z-(--z-map-ui) hidden items-start gap-2 flex-wrap md:flex">
             <GeocoderSearch onSelect={handleGeocode} className="w-72" />
 
             <MapPanel
@@ -1161,11 +1161,11 @@ function SigApp({ initial }: { initial: PermalinkState }) {
 
           </div>
 
-          {/* Ficha del predio: panel flotante arriba a la derecha. z-[700] = igual
+          {/* Ficha del predio: panel flotante arriba a la derecha. z-(--z-map-popover) = igual
               que los dropdowns; la pestaña de capas (850) y el drawer móvil
               (1100) siguen por sobre él y siguen siendo clicables. */}
           {predioGeometry && (
-            <div className="absolute right-3 top-24 z-[700] max-h-[calc(100vh-7rem)] w-[min(26rem,calc(100%-1.5rem))] overflow-y-auto md:top-14">
+            <div className="absolute right-3 top-24 z-(--z-map-popover) max-h-[calc(100vh-7rem)] w-[min(26rem,calc(100%-1.5rem))] overflow-y-auto md:top-14">
               <FichaPredioPanel
                 geometry={predioGeometry}
                 origen={predioAnalizado?.origen ?? ''}
@@ -1185,7 +1185,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
             <div
               role="status"
               aria-live="polite"
-              className="absolute bottom-20 left-1/2 z-[655] flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-[hsl(153_28%_35%)]/60 bg-[var(--background)]/97 py-1.5 pl-3.5 pr-1.5 text-xs shadow-lg backdrop-blur md:bottom-9"
+              className="absolute bottom-20 left-1/2 z-(--z-map-action) flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-primary/60 bg-[var(--background)]/97 py-1.5 pl-3.5 pr-1.5 text-xs shadow-lg backdrop-blur md:bottom-9"
             >
               <span>
                 Hay datos nuevos
@@ -1200,7 +1200,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
                   track('data_refresh');
                   recargarDatos();
                 }}
-                className="rounded-full bg-[hsl(153_28%_30%)] px-3 py-1 text-xs font-medium text-white transition-opacity hover:opacity-90"
+                className="rounded-full bg-primary px-3 py-1 text-xs font-medium text-primary-foreground transition-opacity hover:opacity-90"
               >
                 Actualizar
               </button>
@@ -1210,7 +1210,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
           {/* Selector de mapa base: esquina inferior izquierda, sobre la barra
               de escala de Leaflet — el lugar donde Google Maps y los visores SIG
               ponen este control. En mobile sube para no chocar con el FAB. */}
-          <div className="absolute bottom-20 left-3 z-[600] md:bottom-9">
+          <div className="absolute bottom-20 left-3 z-(--z-map-ui) md:bottom-9">
             <BasemapSwitcher value={basemap} onChange={handleBasemap} />
           </div>
 
@@ -1222,12 +1222,12 @@ function SigApp({ initial }: { initial: PermalinkState }) {
               setActivePanel(null);
               setDrawerOpen(true);
             }}
-            className="fixed bottom-4 left-1/2 z-[600] inline-flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-black/15 bg-[var(--background)]/95 px-4 py-2.5 text-sm font-medium shadow-lg backdrop-blur md:hidden dark:border-white/20"
+            className="fixed bottom-4 left-1/2 z-(--z-map-ui) inline-flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-[var(--background)]/95 px-4 py-2.5 text-sm font-medium shadow-lg backdrop-blur md:hidden "
           >
             {FilterIcon}
             Buscar y filtrar
             {activeFilters + activeSearch > 0 && (
-              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[hsl(153_28%_35%)] px-1 text-xs font-semibold text-white">
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold text-primary-foreground">
                 {activeFilters + activeSearch}
               </span>
             )}

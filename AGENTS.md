@@ -106,7 +106,7 @@ Exposed per point: `lat, lng, monto, montoUf, anio, comuna, predio, superficie, 
 
 ## Versioning
 
-SemVer, currently **0.7.1** (`package.json` and `src/lib/version.ts` must
+SemVer, currently **0.7.3** (`package.json` and `src/lib/version.ts` must
 agree). `0.x` because the `/api/*` contract is not frozen; `1.0.0` freezes it.
 MENOR = a user-visible capability ships; PARCHE = fixes, styling, data
 regeneration. Tag each release (`v0.2.0`) and record it in `CHANGELOG.md`.
@@ -114,7 +114,7 @@ The update monitor triggers on `BUILD_ID`, so un-bumped deploys still notify.
 
 ## Conventions
 
-- **Tailwind CSS v4** via `@tailwindcss/postcss` (no v3 config file); `dark:` class-based dark mode
+- **Tailwind CSS v4** via `@tailwindcss/postcss` (no v3 config file); design tokens (colour, radius, z-index scale) in `src/app/globals.css`, never literal values; dark mode follows the system (`prefers-color-scheme`, so Tailwind's default `dark:`), there is no theme switcher — see `docs/design-notes.md` § Design system
 - **Path alias** `@/` → `src/`; TypeScript strict, `bundler` resolution; ESLint flat config
 - **Semicolons** in source files
 - Commit straight to `main` for routine work; use `feat/**`, `fix/**`, `chore/**`, `docs/**` branches for large or experimental changes

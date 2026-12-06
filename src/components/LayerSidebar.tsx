@@ -111,14 +111,14 @@ export function LayerSidebar({
           onClick={onToggle}
           aria-expanded={false}
           aria-label={`Abrir panel de capas${badge > 0 ? `, ${badge} activas` : ''}`}
-          className="absolute left-0 top-1/2 z-[850] hidden -translate-y-1/2 flex-col items-center gap-2 rounded-r-lg border border-l-0 border-black/15 bg-[var(--background)]/95 px-1.5 py-3 text-[var(--foreground)] shadow-lg backdrop-blur hover:bg-[var(--background)] focus-visible:outline-2 md:flex dark:border-white/20"
+          className="absolute left-0 top-1/2 z-(--z-dock-tab) hidden -translate-y-1/2 flex-col items-center gap-2 rounded-r-lg border border-l-0 border-border bg-[var(--background)]/95 px-1.5 py-3 text-[var(--foreground)] shadow-lg backdrop-blur hover:bg-[var(--background)] focus-visible:outline-2 md:flex "
         >
           {LAYERS_ICON}
           <span className="rotate-180 text-[0.65rem] font-semibold uppercase tracking-wider [writing-mode:vertical-rl]">
             Capas
           </span>
           {badge > 0 && (
-            <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[hsl(153_28%_35%)] px-1 text-[0.6rem] font-semibold text-white">
+            <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[0.6rem] font-semibold text-primary-foreground">
               {badge}
             </span>
           )}
@@ -130,12 +130,12 @@ export function LayerSidebar({
           onClick={onToggle}
           aria-expanded={false}
           aria-label={`Abrir panel de capas${badge > 0 ? `, ${badge} activas` : ''}`}
-          className="absolute right-3 top-[3.75rem] z-[600] flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-black/15 bg-[var(--background)]/95 px-2.5 py-1.5 text-xs font-medium text-[var(--foreground)] shadow-lg backdrop-blur hover:bg-[var(--background)] focus-visible:outline-2 md:hidden dark:border-white/20"
+          className="absolute right-3 top-[3.75rem] z-(--z-map-ui) flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-[var(--background)]/95 px-2.5 py-1.5 text-xs font-medium text-[var(--foreground)] shadow-lg backdrop-blur hover:bg-[var(--background)] focus-visible:outline-2 md:hidden "
         >
           {LAYERS_ICON}
           Capas
           {badge > 0 && (
-            <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[hsl(153_28%_35%)] px-1 text-[0.6rem] font-semibold text-white">
+            <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[0.6rem] font-semibold text-primary-foreground">
               {badge}
             </span>
           )}
@@ -148,7 +148,7 @@ export function LayerSidebar({
     <>
       {/* Mobile backdrop; inert on desktop so the map stays interactive. */}
       <div
-        className="fixed inset-0 z-[1100] bg-black/40 md:hidden"
+        className="fixed inset-0 z-(--z-drawer-backdrop) bg-black/40 md:hidden"
         onClick={onToggle}
         aria-hidden="true"
       />
@@ -157,14 +157,14 @@ export function LayerSidebar({
         id="layer-sidebar-panel"
         aria-label="Capas del mapa"
         onKeyDown={handleKeyDown}
-        className="fixed inset-x-0 bottom-0 z-[1101] flex max-h-[70vh] w-full flex-col rounded-t-2xl border-t border-black/10 bg-[var(--background)] text-[var(--foreground)] shadow-2xl md:relative md:inset-auto md:z-[1050] md:min-h-0 md:max-h-none md:w-80 md:shrink-0 md:rounded-none md:border-t-0 md:border-r md:shadow-none dark:border-white/10"
+        className="fixed inset-x-0 bottom-0 z-(--z-drawer) flex max-h-[70vh] w-full flex-col rounded-t-2xl border-t border-border bg-[var(--background)] text-[var(--foreground)] shadow-2xl md:relative md:inset-auto md:z-(--z-drawer-backdrop) md:min-h-0 md:max-h-none md:w-80 md:shrink-0 md:rounded-none md:border-t-0 md:border-r md:shadow-none "
       >
-        <div className="flex items-center justify-between gap-2 border-b border-black/10 px-3 py-2 dark:border-white/10">
+        <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2 ">
           <span className="inline-flex items-center gap-2 text-sm font-semibold">
             {LAYERS_ICON}
             Capas
             {badge > 0 && (
-              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[hsl(153_28%_35%)] px-1 text-xs font-semibold text-white">
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold text-primary-foreground">
                 {badge}
               </span>
             )}
@@ -181,7 +181,7 @@ export function LayerSidebar({
           </button>
         </div>
 
-        <div className="border-b border-black/10 px-3 py-2 dark:border-white/10">
+        <div className="border-b border-border px-3 py-2 ">
           <input
             ref={inputRef}
             id="layer-search"
@@ -190,7 +190,7 @@ export function LayerSidebar({
             onChange={(event) => onQuery(event.target.value)}
             placeholder="Buscar capa…"
             aria-label="Buscar capas"
-            className="w-full rounded-md border border-black/15 bg-[var(--background)] px-2.5 py-1.5 text-xs text-[var(--foreground)] outline-none placeholder:opacity-50 focus:border-[hsl(153_28%_35%)] dark:border-white/20"
+            className="w-full rounded-md border border-border bg-[var(--background)] px-2.5 py-1.5 text-xs text-[var(--foreground)] outline-none placeholder:opacity-50 focus:border-primary "
           />
 
           {/* Single status region for count AND empty state: two regions would
@@ -206,7 +206,7 @@ export function LayerSidebar({
           <div
             role="tablist"
             aria-label="Inspector de capas"
-            className="mt-2 grid grid-cols-2 rounded-md bg-black/5 p-1 text-xs dark:bg-white/10"
+            className="mt-2 grid grid-cols-2 rounded-md bg-muted p-1 text-xs "
           >
             <button
               id="layer-tab-catalogue"

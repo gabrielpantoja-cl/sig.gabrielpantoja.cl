@@ -81,8 +81,8 @@ export function InfoPanel() {
         aria-expanded={open}
         aria-label="Acerca de este sitio"
         title="Acerca de este sitio"
-        className={`inline-flex h-8 w-8 items-center justify-center rounded-full border border-black/15 transition-colors hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[hsl(153_28%_35%)] dark:border-white/20 dark:hover:bg-white/10 ${
-          open ? 'bg-black/5 dark:bg-white/10' : ''
+        className={`inline-flex h-8 w-8 items-center justify-center rounded-full border border-border transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary   ${
+          open ? 'bg-muted ' : ''
         }`}
       >
         <svg
@@ -102,7 +102,7 @@ export function InfoPanel() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-full z-[1300] mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-lg border border-black/15 bg-[var(--background)]/95 p-3 text-sm shadow-lg backdrop-blur dark:border-white/20">
+        <div className="absolute right-0 top-full z-(--z-popover) mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-lg border border-border bg-[var(--background)]/95 p-3 text-sm shadow-lg backdrop-blur ">
           {/* Ficha breve, al estilo «Acerca de» de una app: nombre, versión y
               enlaces. El detalle (qué datos se publican, analítica, finalidades)
               vive en /privacidad, la única fuente; no repetirlo aquí. */}
@@ -115,7 +115,7 @@ export function InfoPanel() {
           </p>
           <Link
             href="/estado"
-            className="mt-3 flex items-center gap-2 rounded-md border border-black/10 px-2 py-1.5 text-xs transition-colors hover:bg-black/5 dark:border-white/10 dark:hover:bg-white/10"
+            className="mt-3 flex items-center gap-2 rounded-md border border-border px-2 py-1.5 text-xs transition-colors hover:bg-accent  "
           >
             <span
               aria-hidden="true"
@@ -126,7 +126,7 @@ export function InfoPanel() {
             <span className="flex-1">{nivel ? resumen(servicio, nivel).texto : 'Estado…'}</span>
             <span className="opacity-60">Estado →</span>
           </Link>
-          <p className="mt-3 border-t border-black/10 pt-2 text-xs opacity-60 dark:border-white/10">
+          <p className="mt-3 border-t border-border pt-2 text-xs opacity-60 ">
             © {new Date().getFullYear()} Gabriel Pantoja Rivera
             {' · '}
             <a

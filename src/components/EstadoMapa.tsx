@@ -110,7 +110,7 @@ export default function EstadoMapa({ children }: { children?: ReactNode }) {
     <div className="mt-3 grid gap-3 md:grid-cols-[20rem_1fr] md:gap-6">
       <div
         ref={contenedor}
-        className="h-[28rem] w-full overflow-hidden rounded-lg border border-black/10 dark:border-white/10 md:h-[34rem]"
+        className="h-[28rem] w-full overflow-hidden rounded-lg border border-border  md:h-[34rem]"
         role="img"
         aria-label="Mapa de la copia restaurada del respaldo, agrupada en celdas de unos 10 km"
       />
