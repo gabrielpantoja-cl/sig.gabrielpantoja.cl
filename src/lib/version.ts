@@ -1,21 +1,21 @@
 /**
  * Identidad de la versión desplegada.
  *
- * ## Esquema: SemVer `MAYOR.MENOR.PARCHE`, en `0.x` a propósito
+ * ## Esquema: SemVer `MAYOR.MENOR.PARCHE`, estable desde la `1.0.0`
  *
- * El `0` mayor no es falsa modestia: significa una cosa concreta y
- * verificable — **el contrato público todavía no está congelado**. Este SIG
- * expone rutas HTTP (`/api/points`, `/api/stats`, `/api/facets`,
- * `/api/export`, `/api/hexbins`) que un tercero puede consumir, y hasta que
- * la forma de esas respuestas esté documentada y estabilizada no se puede
- * prometer lo que promete un `1.0.0`. Publicar `1.0.0` antes de eso sería el
- * error opuesto al de subestimarse.
+ * El `1` mayor significa una cosa concreta y verificable: **el contrato
+ * público está congelado** (`docs/api-contrato.md`, `docs/openapi.yaml`,
+ * publicado en `/openapi.yaml`). Las rutas de datos (`/api/points`,
+ * `/api/stats`, `/api/facets`, `/api/export`, `/api/hexbins`,
+ * `/api/conservadores`, `/api/dataset`) no se rompen sin una versión MAYOR y
+ * 90 días de aviso con `Deprecation`/`Sunset`. Durante la serie `0.x` (hasta
+ * la `0.9.0`) ese compromiso no existía.
  *
  * Qué mueve cada número:
  *
  * | Número | Cuándo sube |
  * |---|---|
- * | **MAYOR** | Pasa a `1.0.0` cuando el contrato de `/api/*` esté documentado y se asuma el compromiso de no romperlo sin aviso. Después, cualquier cambio incompatible de esas respuestas. |
+ * | **MAYOR** | Un cambio incompatible del contrato de `/api/*`, de la licencia o de la atribución de los datos (política en `docs/api-contrato.md` § 5). Fue a `1.0.0` al congelar el contrato. |
  * | **MENOR** | Una capacidad nueva visible para el usuario: una capa temática, el mapa de calor, el export PNG, el selector de mapa base. |
  * | **PARCHE** | Correcciones, ajustes de estilo, y regeneración de datos de una capa existente vía `npm run data:build:*`. |
  *
@@ -44,7 +44,7 @@
  * queda fijo en `dev` y el aviso nunca aparece.
  */
 
-export const APP_VERSION = '0.9.0';
+export const APP_VERSION = '1.0.0';
 
 /** SHA del commit desplegado (Vercel) o `dev` fuera de él. Se congela en el
  *  bundle al construir, que es justo lo que necesita el comparador. */

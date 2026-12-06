@@ -158,7 +158,13 @@ export default function TerminosPage() {
       </Seccion>
 
       <Seccion titulo="8. Uso de la API y de las descargas">
-        <p>Puedes consultar la API y reutilizar las descargas con estas condiciones:</p>
+        <p>
+          La API está descrita en su{' '}
+          <a href="/openapi.yaml" className={link}>
+            especificación OpenAPI
+          </a>
+          . Puedes consultarla y reutilizar las descargas con estas condiciones:
+        </p>
         <ul className="list-disc space-y-1 pl-5">
           <li>
             <strong>Atribución obligatoria.</strong> Cita la fuente así: «{FUENTE_TRANSACCIONES}»,

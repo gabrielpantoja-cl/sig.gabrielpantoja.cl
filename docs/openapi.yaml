@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
-  title: SIG de suelo — API de datos CBR
-  version: 0.9.0
+  title: SIG de suelo — API de compraventas de suelo
+  version: 1.0.0
   summary: Compraventas de suelo en Chile. Elaboración propia a partir de registros públicos del Servicio de Impuestos Internos (SII) y de los Conservadores de Bienes Raíces (CBR).
   description: |
     Contrato público de `sig.gabrielpantoja.cl/api/*` (niveles A y B de
@@ -21,10 +21,20 @@ info:
     clave de caché de la CDN (nunca filtra); sin él una respuesta puede ir hasta
     1 h (más `stale-while-revalidate`) por detrás de la base.
 
-    **Estabilidad.** Mientras la versión sea `0.x` el contrato puede cambiar y
-    cada cambio incompatible se anota en `CHANGELOG.md`.
+    **Estabilidad.** Desde la 1.0.0 un cambio incompatible solo sale en una
+    versión MAYOR, anunciado en `CHANGELOG.md` y con las cabeceras
+    `Deprecation` y `Sunset` durante al menos 90 días (política completa en
+    `docs/api-contrato.md` § 5). Agregar rutas, parámetros opcionales o campos
+    es compatible: los clientes deben ignorar los campos que no conozcan.
+
+    **Licencia y atribución.** Los datos se publican bajo CC BY-NC 4.0, con
+    atribución obligatoria: «Elaboración propia a partir de registros públicos
+    del Servicio de Impuestos Internos (SII) y de los Conservadores de Bienes
+    Raíces (CBR)». Condiciones de uso: https://sig.gabrielpantoja.cl/terminos.
   license:
-    name: MIT (código); cada capa conserva su licencia (ver README)
+    name: CC BY-NC 4.0 (datos); el código del sitio es MIT
+    url: https://creativecommons.org/licenses/by-nc/4.0/
+  termsOfService: https://sig.gabrielpantoja.cl/terminos
 security: []
 servers:
   - url: https://sig.gabrielpantoja.cl
@@ -265,7 +275,7 @@ paths:
                 type: object
                 required: [version, build]
                 properties:
-                  version: { type: string, example: 0.9.0 }
+                  version: { type: string, example: 1.0.0 }
                   build: { type: string, description: 'SHA corto del commit, o `dev`.' }
   /api/health:
     get:

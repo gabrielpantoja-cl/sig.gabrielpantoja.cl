@@ -107,10 +107,13 @@ Exposed per point: `lat, lng, monto, montoUf, anio, comuna, predio, superficie, 
 
 ## Versioning
 
-SemVer, currently **0.9.0** (`package.json` and `src/lib/version.ts` must
-agree). `0.x` because the `/api/*` contract is not frozen; `1.0.0` freezes it.
-MENOR = a user-visible capability ships; PARCHE = fixes, styling, data
-regeneration. Tag each release (`v0.2.0`) and record it in `CHANGELOG.md`.
+SemVer, currently **1.0.0** (`package.json`, `src/lib/version.ts` and
+`docs/openapi.yaml` `info.version` must agree; a test checks the last two).
+Since 1.0.0 the `/api/*` contract is frozen: MAYOR = an incompatible change to
+it (or to the data licence/attribution), shipped only after 90 days of
+`Deprecation`/`Sunset` headers (`docs/api-contrato.md` § 5). MENOR = a
+user-visible capability ships or a compatible API addition; PARCHE = fixes,
+styling, data regeneration. Tag each release (`v0.2.0`) and record it in `CHANGELOG.md`.
 The update monitor triggers on `BUILD_ID`, so un-bumped deploys still notify.
 
 ## Conventions

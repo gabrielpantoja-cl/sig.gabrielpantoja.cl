@@ -5,12 +5,14 @@ Todas las novedades destacables de este proyecto se anotan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el versionado es [SemVer](https://semver.org/lang/es/) `MAYOR.MENOR.PARCHE`.
 
-## Sobre el `0.` mayor
+## Sobre el `1.` mayor
 
-El proyecto está en `0.x` a propósito y por una razón concreta: **el contrato
-público de `/api/*` todavía no está documentado ni congelado**. `1.0.0` llega
-el día que lo esté y se asuma el compromiso de no romperlo sin aviso. Ver
-`src/lib/version.ts` para la política completa de qué mueve cada número.
+Desde la `1.0.0` **el contrato público de `/api/*` está congelado**
+([`docs/api-contrato.md`](./docs/api-contrato.md), especificación en
+[`docs/openapi.yaml`](./docs/openapi.yaml)): un cambio incompatible solo sale
+en una versión MAYOR, con al menos 90 días de aviso. La serie `0.x` (hasta la
+`0.9.0`) no tenía ese compromiso. Ver `src/lib/version.ts` para la política
+completa de qué mueve cada número.
 
 `v0.1.0` es el **primer release etiquetado**. Todo lo construido antes es
 prehistoria sin versionar (ver más abajo): el número no resume cuánto hay
@@ -20,6 +22,31 @@ versionado.
 ---
 
 ## No publicado
+
+## [1.0.0] — 2026-12-06
+
+El contrato público de `/api/*` queda congelado.
+
+### Añadido
+
+- **`/openapi.yaml`**: la especificación OpenAPI vigente, publicada en el
+  sitio (generada en el build desde `docs/openapi.yaml`) y enlazada desde
+  `/terminos` y el README. Declara la licencia de los datos y las condiciones
+  de uso (`license`, `termsOfService`).
+
+### Cambiado
+
+- **Contrato estable** (`docs/api-contrato.md`): las rutas de datos
+  (`points`, `stats`, `facets`, `export`, `hexbins`, `conservadores`,
+  `dataset`) no se rompen sin una versión MAYOR. Antes de retirar una ruta,
+  parámetro o campo, la ruta responde con `Deprecation` y `Sunset` durante al
+  menos 90 días.
+- `stats`, `facets` y los filtros de `points` siguen en el contrato aunque la
+  interfaz llegue a filtrar en el navegador (hallazgo 6). CORS sigue limitado
+  a los dominios del sitio: la API es para scripts y herramientas (hallazgo 1).
+- La licencia CC BY-NC 4.0 de los datos, la fórmula de atribución, el campo
+  `fuente` y las cabeceras `Link` y `X-Attribution` de `/api/export` son parte
+  del compromiso estable.
 
 ## [0.9.0] — 2026-12-06
 

@@ -1,6 +1,6 @@
 {
   "name": "sig-suelo",
-  "version": "0.9.0",
+  "version": "1.0.0",
   "description": "Single-page Next.js 16 SIG: mapa interactivo de compraventas de suelo en Chile (registros públicos del SII y de los CBR) sobre capas temáticas oficiales (áreas protegidas, límite urbano, DPA, red caminera MOP, catastro frutícola CIREN, suelos agrológicos). Stack: React 19, Leaflet + MarkerCluster, Neon Postgres read-only, Tailwind v4. Deploy: Vercel.",
   "private": true,
   "engines": {

@@ -50,10 +50,13 @@ Exports (`/api/export?format=csv|geojson`) are Excel-friendly CSV or GeoJSON
 for QGIS. Filters are parameterised SQL (`src/lib/filters.ts`); full design
 notes live in [`docs/`](./docs/).
 
-**Public API.** The CBR data routes (`points`, `stats`, `facets`, `export`,
+**Public API.** The transaction data routes (`points`, `stats`, `facets`, `export`,
 `hexbins`, `conservadores`, `dataset`) and `version`/`health` are described in
-[`docs/openapi.yaml`](./docs/openapi.yaml) (OpenAPI 3.1); scope, stability
-tiers and change policy in [`docs/api-contrato.md`](./docs/api-contrato.md).
+[`docs/openapi.yaml`](./docs/openapi.yaml) (OpenAPI 3.1), also served at
+<https://sig.gabrielpantoja.cl/openapi.yaml>; scope, stability tiers and change
+policy in [`docs/api-contrato.md`](./docs/api-contrato.md). Since **v1.0.0** the
+contract is stable: an incompatible change only ships in a major version, with
+`Deprecation`/`Sunset` headers for at least 90 days.
 A contract test (`src/app/api/contrato.test.ts`) fails CI if a response drifts
 from the specification. Scripts and tools (curl, Python, R, QGIS) only: browser
 calls from other origins are refused in production.
