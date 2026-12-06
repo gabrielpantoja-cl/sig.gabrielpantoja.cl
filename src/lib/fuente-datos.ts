@@ -13,3 +13,16 @@ export const FUENTE_TRANSACCIONES =
 /** Complemento de la fórmula, para /privacidad y /terminos. */
 export const METODO_TRANSACCIONES =
   'Los datos se cruzan, depuran y georreferencian con una metodología propia.';
+
+/**
+ * La fórmula sin tildes, para cabeceras HTTP (`X-Attribution`): un valor de
+ * cabecera solo admite bytes, y fuera de ASCII cada cliente lo decodifica a su
+ * manera. Se deriva de la fórmula, nunca se escribe aparte.
+ */
+export const FUENTE_TRANSACCIONES_ASCII = FUENTE_TRANSACCIONES.normalize('NFD').replace(
+  /[\u0300-\u036f]/g,
+  '',
+);
+
+/** Cabecera `Link` hacia las condiciones de uso (RFC 8288, relación `terms-of-service`). */
+export const LINK_TERMINOS = '</terminos>; rel="terms-of-service"';

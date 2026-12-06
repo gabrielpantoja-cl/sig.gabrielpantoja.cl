@@ -154,7 +154,7 @@ export default function PrivacidadPage() {
             planificación sistemática de la conservación.
           </li>
           <li>
-            Ofrecer datos abiertos de mercado de suelo como apoyo a la investigación y al trabajo de
+            Ofrecer datos de consulta pública del mercado de suelo como apoyo a la investigación y al trabajo de
             peritos tasadores.
           </li>
           <li>Con la analítica: mantener, medir y mejorar el sitio.</li>
@@ -197,9 +197,16 @@ export default function PrivacidadPage() {
           </li>
           <li>
             <strong>Proveedores que procesan datos por cuenta del sitio:</strong> Vercel
-            (alojamiento y entrega del sitio), Neon (base de datos), OpenStreetMap Foundation
+            (alojamiento y entrega del sitio), Neon (base de datos), Cloudflare (archivos de
+            datos, ver abajo), OpenStreetMap Foundation
             (búsqueda de direcciones) y los servicios cartográficos oficiales que responden las
             consultas de capas (reciben la zona del mapa o el ROL consultado, no tu identidad).
+          </li>
+          <li>
+            <strong>Cloudflare (R2):</strong> sirve los archivos de datos que se descargan (el
+            conjunto que carga el mapa y las descargas completas). Para entregarlos y mitigar
+            abusos, procesa en su red metadatos técnicos de la conexión: dirección IP,{' '}
+            <code>User-Agent</code> y cabeceras HTTP.
           </li>
           <li>
             <strong>Transferencia internacional:</strong> estos proveedores pueden almacenar o

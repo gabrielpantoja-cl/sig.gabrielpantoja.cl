@@ -127,14 +127,37 @@ export default function TerminosPage() {
           te concierne.
         </p>
         <p>
-          Respondemos dentro de 30 días corridos. Una vez aplicado el cambio, el registro corregido
+          Respondemos dentro de los plazos establecidos por la legislación chilena vigente (y,
+          para observaciones meramente referenciales o catastrales no sujetas a plazo legal, en un
+          máximo de 30 días corridos). Una vez aplicado el cambio, el registro corregido
           o retirado se actualiza en el mapa, la API y las descargas en un plazo de hasta dos días,
           por los archivos diarios y las copias en caché. Las copias que terceros hayan descargado
           antes quedan fuera de nuestro alcance.
         </p>
       </Seccion>
 
-      <Seccion titulo="7. Uso de la API y de las descargas">
+      <Seccion titulo="7. Licencia de los datos">
+        <p>
+          El conjunto de transacciones (el mapa, la API y los archivos de descarga) es una
+          compilación de Gabriel Pantoja Rivera publicada como datos de consulta pública bajo la
+          licencia{' '}
+          <a
+            href="https://creativecommons.org/licenses/by-nc/4.0/deed.es"
+            target="_blank"
+            rel="noopener noreferrer"
+            className={link}
+          >
+            Creative Commons Atribución-NoComercial 4.0 Internacional (CC BY-NC 4.0)
+          </a>
+          , con las condiciones de la sección 8.
+        </p>
+        <p>
+          El código fuente del sitio es abierto bajo licencia MIT. Esa licencia cubre el código, no
+          los datos; las capas oficiales mantienen la licencia de su fuente.
+        </p>
+      </Seccion>
+
+      <Seccion titulo="8. Uso de la API y de las descargas">
         <p>Puedes consultar la API y reutilizar las descargas con estas condiciones:</p>
         <ul className="list-disc space-y-1 pl-5">
           <li>
@@ -151,15 +174,19 @@ export default function TerminosPage() {
             por dirección IP) y no intentes eludirlo. Para el conjunto completo usa las descargas,
             no consultas repetidas.
           </li>
-          {/* Pendiente: condición sobre uso comercial masivo. Ver la nota al final del archivo. */}
+          <li>
+            <strong>Sin uso comercial.</strong> Se prohíbe el uso comercial de los datos, su
+            reventa, su redistribución masiva y su integración en productos o servicios
+            comerciales, salvo autorización escrita expresa del autor (solicitudes a{' '}
+            <a href={`mailto:${CORREO}`} className={link}>
+              {CORREO}
+            </a>
+            ).
+          </li>
         </ul>
-        <p>
-          El código fuente del sitio es abierto bajo licencia MIT. Esa licencia cubre el código, no
-          los datos; las capas oficiales mantienen la licencia de su fuente.
-        </p>
       </Seccion>
 
-      <Seccion titulo="8. Cambios a estos términos">
+      <Seccion titulo="9. Cambios a estos términos">
         <p>
           Si cambian estas condiciones, actualizaremos esta página y su fecha de vigencia. La
           versión vigente es la del {FECHA}.
@@ -178,8 +205,4 @@ function Seccion({ titulo, children }: { titulo: string; children: React.ReactNo
   );
 }
 
-// Pendiente de decisión del autor: «prohibido el uso comercial masivo sin
-// autorización» choca con que las transacciones se presentan como datos
-// abiertos (README, metadatos del sitio, CITATION.cff). No se incluye hasta
-// resolverlo.
 // Texto pendiente de revision legal

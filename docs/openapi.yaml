@@ -166,6 +166,12 @@ paths:
           headers:
             X-Truncated: { $ref: '#/components/headers/X-Truncated' }
             Content-Disposition: { schema: { type: string } }
+            Link:
+              description: 'Condiciones de uso: `</terminos>; rel="terms-of-service"`.'
+              schema: { type: string }
+            X-Attribution:
+              description: Atribución obligatoria, sin tildes (ASCII). Licencia de los datos CC BY-NC 4.0.
+              schema: { type: string }
           content:
             text/csv:
               schema: { type: string }

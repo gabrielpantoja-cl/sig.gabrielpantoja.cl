@@ -3,14 +3,16 @@ message: "If you use this software, please cite it using the metadata below."
 type: software
 title: "sig.gabrielpantoja.cl — Land GIS"
 abstract: >-
-  Interactive open-data web GIS of land transactions across Chile, compiled by
+  Interactive web GIS of land transactions across Chile, a publicly accessible
+  dataset compiled by
   the project from public records of the Internal Revenue Service (Servicio de
   Impuestos Internos, SII) and the Real Estate Registries (Conservadores de
   Bienes Raíces, CBR), combined with official thematic layers (protected areas, urban and
   communal boundaries, road and drainage networks, transmission lines,
   agricultural soils, vegetation, wetlands, bioclimate, NDVI) and a value heat map of
   median price per square metre. Built for ecoinformatics research and as a
-  reference tool for rural appraisal.
+  reference tool for rural appraisal. The software is MIT-licensed; the
+  transaction dataset is licensed CC BY-NC 4.0 (see LICENSE-DATA.md).
 authors:
   - given-names: Gabriel
     family-names: Pantoja
@@ -26,6 +28,6 @@ keywords:
   - land market
   - rural appraisal
   - ecoinformatics
-  - open data
+  - publicly accessible dataset
   - Leaflet
   - PostGIS

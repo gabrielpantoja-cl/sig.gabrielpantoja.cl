@@ -1,7 +1,7 @@
 import { enforce, corsHeaders, apiError } from '@/lib/security';
 import { buildFilters } from '@/lib/filters';
 import { getSql } from '@/lib/neon';
-import { FUENTE_TRANSACCIONES } from '@/lib/fuente-datos';
+import { FUENTE_TRANSACCIONES, FUENTE_TRANSACCIONES_ASCII, LINK_TERMINOS } from '@/lib/fuente-datos';
 
 /**
  * GET /api/export?format=csv|geojson — downloads the filtered set.
@@ -75,7 +75,10 @@ export async function GET(req: Request) {
     const downloadHeaders = {
       ...headers,
       'X-Truncated': String(truncated),
-      'Access-Control-Expose-Headers': 'X-Truncated, Content-Disposition',
+      // Condiciones de uso y atribución obligatoria; el CSV no lleva filas extra.
+      Link: LINK_TERMINOS,
+      'X-Attribution': FUENTE_TRANSACCIONES_ASCII,
+      'Access-Control-Expose-Headers': 'X-Truncated, Content-Disposition, Link, X-Attribution',
     };
 
     if (format === 'geojson') {

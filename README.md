@@ -1,6 +1,7 @@
 # sig.gabrielpantoja.cl — Land GIS
 
-An interactive **open-data** map of land transactions across most of Chile,
+An interactive map of land transactions across most of Chile, published as a
+**publicly accessible dataset** and
 compiled by the project from public records of Chile's Internal Revenue Service
 (*Servicio de Impuestos Internos*, SII) and Real Estate Registries
 (*Conservadores de Bienes Raíces*, CBR). It combines transaction records with official thematic
@@ -74,7 +75,7 @@ Each point exposes `lat`, `lng`, `monto`, `anio`, `comuna`, `predio`,
 
 | Layer | Source | Licence / terms | Build or runtime path |
 |---|---|---|---|
-| CBR transactions | Compiled by the project from public records of the Internal Revenue Service (SII) and the Real Estate Registries (CBR). Required attribution (Spanish): *«Elaboración propia a partir de registros públicos del Servicio de Impuestos Internos (SII) y de los Conservadores de Bienes Raíces (CBR)»* | Open data, anonymised in accordance with Chilean Law No. 19,628 | Neon Postgres through a read-only role |
+| CBR transactions | Compiled by the project from public records of the Internal Revenue Service (SII) and the Real Estate Registries (CBR). Required attribution (Spanish): *«Elaboración propia a partir de registros públicos del Servicio de Impuestos Internos (SII) y de los Conservadores de Bienes Raíces (CBR)»* | **CC BY-NC 4.0** (see [`LICENSE-DATA.md`](./LICENSE-DATA.md)); no commercial use without written permission; no names or RUT, in accordance with Chilean Law No. 19,628 | Neon Postgres through a read-only role |
 | Value heat map ($/m²) | Derived from the CBR transactions: PostGIS hexagonal medians, interpolated client-side | Same as CBR transactions; market signal, **not an appraisal** | Derived layer, no ETL: `/api/hexbins` + `src/lib/heat-surface.ts` |
 | Protected areas (RNAP) | [Ministry of the Environment — National Registry of Protected Areas](https://lineasdebasepublicas.mma.gob.cl/datos_abiertos/dataset/areas-protegidas), *Public Baselines* portal | **CC0 1.0** (public domain) | `npm run data:build:protected` (mapshaper ETL) |
 | Urban boundaries (PRC) | MINVU — municipal regulatory plans | Confirm terms with MINVU; referential use | `npm run data:build:urban` |
@@ -128,8 +129,13 @@ Planned layers and UX work are prioritised in
 
 ## Licence
 
-- **Source code:** [MIT](./LICENSE) © 2026 Gabriel Pantoja
-- **Data layers:** each keeps its own licence (table above). WorldClim 2.1 is
+- **Source code:** [MIT](./LICENSE) © 2026 Gabriel Pantoja. MIT covers the
+  code only, not the data.
+- **Transaction dataset (the compilation served by the map, the API and the
+  downloads):** [CC BY-NC 4.0](./LICENSE-DATA.md) © 2026 Gabriel Pantoja.
+  Attribution is mandatory with the formula in the table below; commercial use
+  needs written permission. Full conditions: <https://sig.gabrielpantoja.cl/terminos>.
+- **Official data layers:** each keeps its own licence (table below). WorldClim 2.1 is
   CC BY 4.0 and must be cited as Fick & Hijmans (2017), *Int. J. Climatol.*
   37(12): 4302–4315.
 - **Basemaps:** © OpenStreetMap contributors, Esri World Imagery or

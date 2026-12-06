@@ -15,7 +15,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'SIG de suelo — Transacciones CBR',
     short_name: 'SIG de suelo',
     description:
-      'Mapa de compraventas de suelo, a partir de registros públicos del SII y de los CBR, y capas oficiales de Chile, con datos abiertos.',
+      'Mapa de compraventas de suelo, a partir de registros públicos del SII y de los CBR, y capas oficiales de Chile; datos de consulta pública.',
     id: '/',
     start_url: '/',
     scope: '/',

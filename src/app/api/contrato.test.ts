@@ -105,6 +105,12 @@ describe('contrato de /api/* contra docs/openapi.yaml', () => {
     expect(csv.headers.get('Content-Type')).toContain('text/csv');
     const cabecera = (await csv.text()).replace('﻿', '').split('\r\n')[0].split(';');
     expect([...cabecera].sort()).toEqual(Object.keys(spec.components.schemas.MapPoint.properties).sort());
+    // Atribución y condiciones de uso en cabeceras (ASCII), sin filas extra en el CSV.
+    for (const res of [gj, csv]) {
+      expect(res.headers.get('Link')).toBe('</terminos>; rel="terms-of-service"');
+      expect(res.headers.get('X-Attribution')).toMatch(/^Elaboracion propia a partir de registros publicos [\x20-\x7E]+$/);
+    }
+    expect(fc.fuente).toMatch(/^Elaboración propia/);
   });
 
   it('/api/hexbins → Hexbins', async () => {

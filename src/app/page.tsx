@@ -784,7 +784,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
       {/* Header — una sola fila delgada para que el mapa domine la pantalla */}
       <header className="flex items-center justify-between border-b border-border px-4 py-2.5 md:px-6 md:py-3 ">
         <h1 className="text-[0.65rem] uppercase tracking-[0.18em] opacity-60 md:text-xs">
-          SIG de suelo · Datos abiertos
+          SIG de suelo · Datos de consulta pública
         </h1>
         {/* Tres acciones de la misma altura (h-8): una con texto y dos íconos
             circulares de ancho fijo. Ningún hover cambia el ancho de un botón,
