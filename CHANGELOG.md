@@ -32,6 +32,31 @@ versionado.
 - `db/exportar-csv.sql` y `db/exportar-geojson.sql`, publicados por
   `scripts/publicar-puntos.sh`; un test exige que calcen con `/api/export` y
   que no nombren columnas con datos personales.
+- **Fuente de los datos unificada.** Una sola fórmula, «Elaboración propia a
+  partir de registros públicos del Servicio de Impuestos Internos (SII) y de
+  los Conservadores de Bienes Raíces (CBR)» (`src/lib/fuente-datos.ts`), en la
+  interfaz, las leyendas, el PNG, la ficha en PDF, el GeoJSON (miembro
+  `fuente`), `/api/dataset` (campo `fuente`), el OpenAPI, el README y
+  `CITATION.cff`. El PNG ahora también atribuye la capa de puntos.
+- **`/terminos`** (aviso legal y términos de uso), enlazado desde el panel de
+  información y desde `/privacidad`: finalidad, datos referenciales, sin
+  garantía, corrección o retiro de un registro, licencia y condiciones de uso
+  de la API y las descargas.
+- `/api/export` envía `Link: </terminos>; rel="terms-of-service"` y la
+  atribución en `X-Attribution` (sin tildes); el CSV no lleva filas extra.
+- `/privacidad` incluye a Cloudflare R2, que sirve los archivos de datos.
+
+### Cambiado
+
+- **Licencia de los datos: CC BY-NC 4.0** (`LICENSE-DATA.md`). El conjunto de
+  transacciones se publica como datos de consulta pública, con atribución
+  obligatoria y sin uso comercial sin autorización escrita; el código sigue
+  bajo MIT. Se retira «datos abiertos» de los textos del sitio, el README y
+  `CITATION.cff`.
+- La capa «Transacciones CBR» pasa a llamarse **«Compraventas»**, y el título
+  del sitio y de la app instalable, «Compraventas de suelo».
+- `docs/codigos-destino-sii.md` reemplaza a la documentación catastral
+  anterior y conserva solo la tabla de códigos de destino.
 
 ## [0.8.0] — 2026-12-06
 
