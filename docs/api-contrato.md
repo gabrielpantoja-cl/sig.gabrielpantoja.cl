@@ -63,6 +63,7 @@ corregirlos es gratis.
 | 6 | El roadmap #2 puede mover el contrato | **Abierto — decide Gabriel.** Si los filtros y estadísticas pasan al navegador, `stats`, `facets` y los filtros de `points` podrían salir del contrato. Mientras no se decida, siguen en el nivel A |
 | 7 | Límite 60/min por IP, en memoria y por instancia | Se documenta como «mejor esfuerzo»; separar cupos es el roadmap #4 y es compatible |
 | 8 | Semántica de `ds` y de la caché | Documentar en el OpenAPI: `ds` solo cambia la clave de caché; con `s-maxage` una respuesta puede ir hasta 1 h (más SWR) por detrás de `dataset` |
+| 9 | **El conjunto completo no se puede bajar con un solo llamado.** `/api/dataset` cuenta 215.402 filas (2026-12-06) y el tope es 120.000: `points` y `export` sin filtros responden siempre `X-Truncated: true`. `points` admite `part`/`parts` (hasta 16 porciones); `export` no tiene salida equivalente, y el botón de exportar de la interfaz sin filtros entrega un archivo incompleto sin avisar | **Abierto — decide Gabriel.** Opciones: `part`/`parts` también en `export`; subir `MAX_ROWS` (compatible, pero CSV de ~40 MB por función); o publicar el CSV/GeoJSON completo como archivo estático diario, como ya se hace con los puntos |
 
 ## 4. Nivel C: qué sí hay que tocar
 
@@ -95,7 +96,7 @@ de contrato en CI, política de cambios (sección 5) y enlace desde el README.
 
 Falta:
 
-1. **Decidir los hallazgos 1 y 6** (CORS para terceros; si `stats`, `facets` y
+1. **Decidir los hallazgos 1, 6 y 9** (CORS para terceros; descarga completa del conjunto; si `stats`, `facets` y
    los filtros de `points` siguen como API pública tras el roadmap #2).
 2. **Confirmar la política de § 5** (90 días de aviso, qué es incompatible).
 3. **Publicar la especificación para terceros** (hoy vive en el repositorio;
