@@ -11,10 +11,13 @@ import type { MapPoint } from '@/lib/types';
  *
  * Lo publica `scripts/publicar-puntos.sh` una vez al día, después de restaurar
  * la copia del respaldo, con `db/exportar-puntos.sql`: mismas columnas que
- * /api/points, ni una más. Dos objetos:
+ * /api/points, ni una más. Objetos:
  *   - `points-<token>.json.gz`: inmutable; el nombre lleva la huella del
  *     conjunto (`datasetToken`), así nunca se mezclan versiones.
- *   - `manifest.json`: caché corta; dice cuál es el vigente.
+ *   - `referenciales-<token>.{csv,geojson}.gz`: la descarga completa, igual a
+ *     /api/export pero sin su tope de 120.000 filas (opcionales: el manifiesto
+ *     solo los nombra si se publicaron).
+ *   - `manifest.json`: caché corta; dice cuáles son los vigentes.
  *
  * `NEXT_PUBLIC_PUNTOS_URL` es la URL pública de esa carpeta (no es una
  * credencial). Sin ella el mapa usa /api/points, como antes.
@@ -31,9 +34,18 @@ export interface PointsManifest {
   /** Tamaño sin comprimir, para la barra de avance. */
   bytes: number;
   generatedAt: string;
+  /** Descarga completa en CSV (`referenciales-<token>.csv.gz`), si se publicó. */
+  csv?: string;
+  /** Descarga completa en GeoJSON (`referenciales-<token>.geojson.gz`), si se publicó. */
+  geojson?: string;
 }
 
 const ARCHIVO = /^points-(\d+\.\d+)\.json\.gz$/;
+
+/** Nombre de una descarga completa: mismo token que el manifiesto, nada más. */
+function descarga(raw: unknown, token: string, ext: 'csv' | 'geojson'): string | undefined {
+  return typeof raw === 'string' && raw === `referenciales-${token}.${ext}.gz` ? raw : undefined;
+}
 
 /** Valida la forma; `null` si algo no calza (el llamador cae a la API). */
 export function parseManifest(raw: unknown): PointsManifest | null {
@@ -46,7 +58,7 @@ export function parseManifest(raw: unknown): PointsManifest | null {
   if (!match || match[1] !== m.token) return null;
   if (typeof m.count !== 'number' || !Number.isInteger(m.count) || m.count <= 0) return null;
   const bytes = typeof m.bytes === 'number' && m.bytes > 0 ? m.bytes : 0;
-  return {
+  const manifest: PointsManifest = {
     version: 1,
     token: m.token,
     count: m.count,
@@ -54,6 +66,43 @@ export function parseManifest(raw: unknown): PointsManifest | null {
     bytes,
     generatedAt: typeof m.generatedAt === 'string' ? m.generatedAt : '',
   };
+  // Un nombre de descarga que no calza se ignora, no invalida el mapa.
+  const csv = descarga(m.csv, m.token, 'csv');
+  const geojson = descarga(m.geojson, m.token, 'geojson');
+  if (csv) manifest.csv = csv;
+  if (geojson) manifest.geojson = geojson;
+  return manifest;
+}
+
+/** Descargas completas publicadas, como URL; `null` en el formato que falte. */
+export interface FullExport {
+  csv: string | null;
+  geojson: string | null;
+  /** Conteo y fecha del conjunto publicado, para el texto de la interfaz. */
+  count: number;
+  generatedAt: string;
+}
+
+/**
+ * Lee el manifiesto y devuelve las descargas completas, o `null` si no hay
+ * archivo publicado, el manifiesto falla o no nombra ninguna descarga: quien
+ * llama sigue con /api/export (que corta en 120.000 filas).
+ */
+export async function fetchFullExport(base: string, signal?: AbortSignal): Promise<FullExport | null> {
+  try {
+    const res = await fetch(`${base}/manifest.json`, { signal });
+    if (!res.ok) return null;
+    const manifest = parseManifest(await res.json());
+    if (!manifest || (!manifest.csv && !manifest.geojson)) return null;
+    return {
+      csv: manifest.csv ? `${base}/${manifest.csv}` : null,
+      geojson: manifest.geojson ? `${base}/${manifest.geojson}` : null,
+      count: manifest.count,
+      generatedAt: manifest.generatedAt,
+    };
+  } catch {
+    return null;
+  }
 }
 
 /**

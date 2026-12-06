@@ -13,12 +13,20 @@
 #                 manifiesto vigente) — una copia rota no reemplaza a la buena
 #
 # Publica, en este orden:
-#   1. points-<token>.json.gz  inmutable (Cache-Control 1 año, immutable)
-#   2. manifest.json           cuál es el vigente (Cache-Control 5 min)
+#   1. points-<token>.json.gz             el mapa (mismo contrato que /api/points)
+#   2. referenciales-<token>.csv.gz       descarga completa (= /api/export csv)
+#   3. referenciales-<token>.geojson.gz   descarga completa (= /api/export geojson)
+#   4. manifest.json                      cuáles son los vigentes (Cache-Control 5 min)
+# 1–3 son inmutables (Cache-Control 1 año) y van con Content-Encoding gzip: el
+# navegador los descomprime solo. 2 y 3 existen porque /api/export corta en
+# 120.000 filas y el conjunto completo las supera (api-contrato.md, hallazgo 9);
+# si alguno falla, el manifiesto se publica sin él y el mapa no se entera.
 # El nombre lleva el token del conjunto: un archivo nunca cambia de contenido,
 # así que una versión nunca se mezcla con otra y un deploy no vacía nada.
 #
 # Requiere: bash, gzip, rclone y el psql de PUNTOS_PSQL. Sin jq ni Node.
+# El host corre una COPIA REVISADA de este script y de los cuatro SQL
+# (token, puntos, csv, geojson), no este checkout: un cambio aquí se lleva allá.
 set -euo pipefail
 
 : "${PUNTOS_PSQL:?falta PUNTOS_PSQL}"
@@ -48,8 +56,26 @@ if (( filas < PUNTOS_MIN )); then
   exit 2
 fi
 
+# ya_publicado <nombre>: el objeto existe en el bucket (el conjunto no cambió).
+ya_publicado() { rclone lsf "$PUNTOS_DEST/$1" 2>/dev/null | grep -q .; }
+
+# subir <archivo local sin comprimir> <nombre remoto .gz> <Content-Type> [Content-Disposition]
+# Los `|| return 1` son explícitos: llamada desde un `if`, bash no aplica `set -e` adentro.
+subir() {
+  local origen="$1" nombre="$2" tipo="$3" disp="${4:-}"
+  gzip -9 -n -c "$origen" > "$TMP/$nombre" || return 1
+  local cabeceras=(
+    --header-upload "Content-Type: $tipo"
+    --header-upload "Content-Encoding: gzip"
+    --header-upload "Cache-Control: public, max-age=31536000, immutable"
+  )
+  [[ -n "$disp" ]] && cabeceras+=(--header-upload "Content-Disposition: $disp")
+  rclone copyto "$TMP/$nombre" "$PUNTOS_DEST/$nombre" "${cabeceras[@]}" || return 1
+  echo "publicado: $nombre ($(wc -c < "$origen" | tr -d '[:space:]') bytes sin comprimir, $(wc -c < "$TMP/$nombre" | tr -d '[:space:]') gzip)"
+}
+
 archivo="points-$token.json.gz"
-if rclone lsf "$PUNTOS_DEST/$archivo" 2>/dev/null | grep -q .; then
+if ya_publicado "$archivo"; then
   echo "ya publicado: $archivo (sin cambios en el conjunto)"
 else
   psql_file "$DIR/db/exportar-puntos.sql" > "$TMP/points.json"
@@ -60,12 +86,7 @@ else
     echo "exportación inesperada ($bytes bytes para $filas filas)" >&2
     exit 1
   fi
-  gzip -9 -n -c "$TMP/points.json" > "$TMP/$archivo"
-  rclone copyto "$TMP/$archivo" "$PUNTOS_DEST/$archivo" \
-    --header-upload "Content-Type: application/json" \
-    --header-upload "Content-Encoding: gzip" \
-    --header-upload "Cache-Control: public, max-age=31536000, immutable"
-  echo "publicado: $archivo ($bytes bytes sin comprimir, $(wc -c < "$TMP/$archivo") gzip)"
+  subir "$TMP/points.json" "$archivo" "application/json" || exit 1
 fi
 
 if [[ -z "${bytes:-}" ]]; then
@@ -73,16 +94,54 @@ if [[ -z "${bytes:-}" ]]; then
   bytes="${bytes:-0}"
 fi
 
+# Descargas completas. Un fallo aquí no detiene el mapa: el manifiesto sale sin
+# la descarga que falló y la interfaz vuelve a /api/export.
+csv="referenciales-$token.csv.gz"
+if ! ya_publicado "$csv"; then
+  {
+    printf '\xEF\xBB\xBF'   # BOM: Excel en español lo abre como UTF-8, igual que /api/export
+    psql_file "$DIR/db/exportar-csv.sql"
+  } > "$TMP/referenciales.csv" || true
+  lineas="$(wc -l < "$TMP/referenciales.csv" | tr -d '[:space:]')"
+  encabezado="$(head -n 1 "$TMP/referenciales.csv")"
+  # Encabezado + al menos una línea por fila (un texto con saltos suma más, nunca menos).
+  if [[ "$encabezado" == *"lat;lng;monto;montoUf;"*";conservador" ]] && (( lineas >= filas + 1 )); then
+    subir "$TMP/referenciales.csv" "$csv" "text/csv; charset=utf-8" \
+      'attachment; filename="referenciales.csv"' || { echo "no se pudo subir $csv" >&2; csv=""; }
+  else
+    echo "CSV inesperado ($lineas líneas para $filas filas): no se publica" >&2
+    csv=""
+  fi
+fi
+
+geojson="referenciales-$token.geojson.gz"
+if ! ya_publicado "$geojson"; then
+  psql_file "$DIR/db/exportar-geojson.sql" > "$TMP/referenciales.geojson" || true
+  gbytes="$(wc -c < "$TMP/referenciales.geojson" | tr -d '[:space:]')"
+  if [[ "$(head -c 29 "$TMP/referenciales.geojson")" == '{"type" : "FeatureCollection"' ]] && (( gbytes >= filas * 100 )); then
+    subir "$TMP/referenciales.geojson" "$geojson" "application/geo+json; charset=utf-8" \
+      'attachment; filename="referenciales.geojson"' || { echo "no se pudo subir $geojson" >&2; geojson=""; }
+  else
+    echo "GeoJSON inesperado ($gbytes bytes para $filas filas): no se publica" >&2
+    geojson=""
+  fi
+fi
+
 # El manifiesto va al final: si algo falló antes, sigue apuntando al anterior.
-printf '{"version":1,"token":"%s","count":%s,"file":"%s","bytes":%s,"generatedAt":"%s"}\n' \
-  "$token" "$filas" "$archivo" "$bytes" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$TMP/manifest.json"
+# `csv` y `geojson` solo aparecen si el archivo está publicado.
+extra=""
+[[ -n "$csv" ]] && extra+=",\"csv\":\"$csv\""
+[[ -n "$geojson" ]] && extra+=",\"geojson\":\"$geojson\""
+printf '{"version":1,"token":"%s","count":%s,"file":"%s","bytes":%s,"generatedAt":"%s"%s}\n' \
+  "$token" "$filas" "$archivo" "$bytes" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$extra" > "$TMP/manifest.json"
 rclone copyto "$TMP/manifest.json" "$PUNTOS_DEST/manifest.json" \
   --header-upload "Content-Type: application/json" \
   --header-upload "Cache-Control: public, max-age=300"
-echo "manifest.json → $archivo"
+echo "manifest.json → $archivo${csv:+, $csv}${geojson:+, $geojson}"
 
-# Limpieza: versiones de más de 14 días, nunca la vigente. Con --filter el orden
+# Limpieza: versiones de más de 14 días, nunca las vigentes. Con --filter el orden
 # es explícito (el primero que calza gana); mezclar --include y --exclude lo deja
 # indeterminado y rclone lo advierte (visto en la primera corrida, 2026-11-13).
 rclone delete "$PUNTOS_DEST" --filter "- $archivo" --filter "- manifest.json" \
-  --filter "+ points-*.json.gz" --filter "- **" --min-age 14d
+  --filter "- referenciales-$token.*" \
+  --filter "+ points-*.json.gz" --filter "+ referenciales-*.gz" --filter "- **" --min-age 14d

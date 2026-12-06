@@ -21,6 +21,18 @@ versionado.
 
 ## No publicado
 
+### Añadido
+
+- **Descarga del conjunto completo.** Sin filtros, «Exportar» CSV o GeoJSON
+  entrega el conjunto entero desde un archivo estático diario
+  (`referenciales-<token>.{csv,geojson}.gz`, nombrado en `manifest.json`), en el
+  mismo formato que `/api/export`. Antes la descarga se cortaba sin aviso en
+  120.000 filas de 215.402 (`docs/api-contrato.md`, hallazgo 9). Si el archivo
+  no está publicado, la interfaz avisa que trae las 120.000 más recientes.
+- `db/exportar-csv.sql` y `db/exportar-geojson.sql`, publicados por
+  `scripts/publicar-puntos.sh`; un test exige que calcen con `/api/export` y
+  que no nombren columnas con datos personales.
+
 ## [0.8.0] — 2026-12-06
 
 Primer paso del contrato público de `/api/*` rumbo a `1.0.0`

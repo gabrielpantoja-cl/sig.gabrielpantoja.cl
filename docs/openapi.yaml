@@ -134,6 +134,14 @@ paths:
         separador `;` (abre en Excel en español); montos como números sin
         formato. GeoJSON: `FeatureCollection` de `Point`, con `lat`/`lng` como
         coordenadas y los otros 13 campos como propiedades. Máximo 120.000 filas.
+
+        **Conjunto completo:** sin filtros el conjunto supera ese tope. Se
+        publica una vez al día como archivo estático en
+        `https://datos.gabrielpantoja.cl/sig/`: `manifest.json` nombra
+        `referenciales-<token>.csv.gz` y `referenciales-<token>.geojson.gz`
+        (campos `csv` y `geojson`), mismo formato que esta ruta, servidos con
+        `Content-Encoding: gzip` (`curl --compressed`). Pueden ir hasta un día
+        detrás de la base.
       parameters:
         - name: format
           in: query

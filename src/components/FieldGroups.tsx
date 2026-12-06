@@ -177,6 +177,7 @@ export function FilterFields({
   destinos,
   setDestinos,
   exportHref,
+  exportNote,
   activeCount,
   onClear,
 }: {
@@ -202,6 +203,8 @@ export function FilterFields({
   destinos: string[];
   setDestinos: (v: string[]) => void;
   exportHref: (format: 'csv' | 'geojson') => string;
+  /** Qué trae la descarga sin filtros (conjunto completo o tope de filas). */
+  exportNote?: string | null;
   /** Filtros activos (mismo conteo que el distintivo del botón «Filtros»). */
   activeCount: number;
   /** Vuelve todos los filtros a su valor por defecto; no toca predio ni ROL. */
@@ -364,6 +367,7 @@ export function FilterFields({
           GeoJSON
         </a>
       </div>
+      {exportNote && <p className="-mt-1 text-xs opacity-60">{exportNote}</p>}
     </div>
   );
 }

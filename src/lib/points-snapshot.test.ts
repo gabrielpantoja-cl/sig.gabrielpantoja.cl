@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchSnapshotPoints, parseManifest } from '@/lib/points-snapshot';
+import { fetchFullExport, fetchSnapshotPoints, parseManifest } from '@/lib/points-snapshot';
 
 const manifest = {
   version: 1,
@@ -28,6 +28,45 @@ describe('parseManifest', () => {
     expect(parseManifest({ ...manifest, count: 0 })).toBeNull();
     expect(parseManifest(null)).toBeNull();
     expect(parseManifest('x')).toBeNull();
+  });
+
+  it('acepta las descargas completas solo si llevan el mismo token', () => {
+    const csv = 'referenciales-2.1794227445678.csv.gz';
+    const geojson = 'referenciales-2.1794227445678.geojson.gz';
+    expect(parseManifest({ ...manifest, csv, geojson })).toEqual({ ...manifest, csv, geojson });
+    // Un nombre ajeno se descarta sin invalidar el manifiesto (el mapa sigue).
+    const raro = parseManifest({
+      ...manifest,
+      csv: 'referenciales-9.9.csv.gz',
+      geojson: '../referenciales-2.1794227445678.geojson.gz',
+    });
+    expect(raro).toEqual(manifest);
+  });
+});
+
+describe('fetchFullExport', () => {
+  const base = 'https://datos.ejemplo/sig';
+
+  it('devuelve las URL de las descargas publicadas', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({
+      ...manifest,
+      csv: 'referenciales-2.1794227445678.csv.gz',
+    }))));
+    expect(await fetchFullExport(base)).toEqual({
+      csv: `${base}/referenciales-2.1794227445678.csv.gz`,
+      geojson: null,
+      count: 2,
+      generatedAt: manifest.generatedAt,
+    });
+  });
+
+  it('null si el manifiesto no nombra descargas o falla', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(manifest))));
+    expect(await fetchFullExport(base)).toBeNull();
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('no', { status: 404 })));
+    expect(await fetchFullExport(base)).toBeNull();
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('red'); }));
+    expect(await fetchFullExport(base)).toBeNull();
   });
 });
 
@@ -111,6 +150,40 @@ describe('contrato del archivo de puntos', () => {
     const codigo = ruta.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
     for (const pii of ['comprador', 'vendedor', 'rut', 'userId', 'user_id', 'observaciones']) {
       expect(codigo).not.toMatch(new RegExp(String.raw`\b${pii}\b`, 'i'));
+    }
+  });
+
+  // Las descargas completas (hallazgo 9) salen de dos SQL aparte: deben dar los
+  // mismos campos, nombres y orden que /api/export, y ninguna PII.
+  it('los SQL de descarga completa calzan con /api/export', async () => {
+    const { readFileSync } = await import('node:fs');
+    const leer = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
+
+    const ruta = leer('src/app/api/export/route.ts');
+    const arr = ruta.slice(ruta.indexOf('const COLUMNS = ['), ruta.indexOf('] as const'));
+    const columnas = [...arr.matchAll(/'(\w+)'/g)].map((m) => m[1]);
+
+    const csv = leer('db/exportar-csv.sql');
+    const deCsv = [...csv.matchAll(/\bAS "(\w+)"/g)].map((m) => m[1]);
+    expect(deCsv).toEqual(columnas);
+    expect(csv).toMatch(/FORMAT csv, HEADER true, DELIMITER ';'/);
+
+    const geojson = leer('db/exportar-geojson.sql');
+    const inicioProps = "'properties', json_build_object(";
+    const props = geojson.slice(geojson.indexOf(inicioProps) + inicioProps.length);
+    const deGeojson = [...props.matchAll(/^\s*'(\w+)',/gm)].map((m) => m[1]);
+    // lat y lng van en la geometría; el resto, en el mismo orden, en properties.
+    expect(deGeojson).toEqual(columnas.filter((c) => c !== 'lat' && c !== 'lng'));
+    const inicioMapeo = 'properties: {';
+    const mapeo = ruta.slice(ruta.indexOf(inicioMapeo) + inicioMapeo.length, ruta.indexOf('},\n      }));'));
+    const deRuta = [...mapeo.matchAll(/^\s*(\w+):/gm)].map((m) => m[1]);
+    expect(deGeojson).toEqual(deRuta);
+
+    for (const sql of [csv, geojson]) {
+      const codigo = sql.replace(/--.*$/gm, '');
+      for (const pii of ['comprador', 'vendedor', 'rut', 'userId', 'user_id', 'observaciones']) {
+        expect(codigo).not.toMatch(new RegExp(String.raw`\b${pii}\b`, 'i'));
+      }
     }
   });
 });
