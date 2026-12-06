@@ -1,13 +1,15 @@
 import { enforce, corsHeaders, apiError } from '@/lib/security';
 import { buildFilters } from '@/lib/filters';
 import { getSql } from '@/lib/neon';
+import { FUENTE_TRANSACCIONES } from '@/lib/fuente-datos';
 
 /**
  * GET /api/export?format=csv|geojson — downloads the filtered set.
  *
  * CSV: UTF-8 with BOM + ';' separator so Excel (Spanish locale) opens it cleanly;
  * montos are raw numbers (no thousands formatting) so spreadsheets can compute.
- * GeoJSON: a FeatureCollection of Point features, consumable directly in QGIS.
+ * GeoJSON: a FeatureCollection of Point features, consumable directly in QGIS,
+ * with the source attribution in a top-level `fuente` member.
  *
  * Same 15 fields, same filters as /api/points — no PII ever. `X-Truncated: true`
  * when the set exceeded MAX_ROWS and was cut (narrow the filters).
@@ -99,7 +101,8 @@ export async function GET(req: Request) {
           conservador: r.conservador ?? null,
         },
       }));
-      const fc = { type: 'FeatureCollection' as const, features };
+      // `fuente` es un miembro externo de GeoJSON (RFC 7946 § 6.1): los lectores lo ignoran.
+      const fc = { type: 'FeatureCollection' as const, fuente: FUENTE_TRANSACCIONES, features };
       return new Response(JSON.stringify(fc), {
         headers: {
           ...downloadHeaders,

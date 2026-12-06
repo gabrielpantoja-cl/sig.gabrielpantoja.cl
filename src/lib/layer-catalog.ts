@@ -60,7 +60,7 @@ export const LAYER_CATALOG = [
         id: 'points',
         label: 'Transacciones CBR',
         summary: 'Compraventas inscritas',
-        description: 'Compraventas a partir de registros del SII y de los Conservadores de Bienes Raíces: predio, rol, monto, destino SII, comuna',
+        description: 'Compraventas, elaboración propia a partir de registros públicos del SII y de los CBR: predio, rol, monto, destino SII, comuna',
       },
       {
         id: 'conservadores',

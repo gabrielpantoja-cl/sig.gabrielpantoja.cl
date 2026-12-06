@@ -1,8 +1,9 @@
 # sig.gabrielpantoja.cl — Land GIS
 
-An interactive **open-data** map of rural land transactions recorded by Chilean
-Real Estate Registries (*Conservadores de Bienes Raíces*, CBR) across
-most of Chile. It combines transaction records with official thematic
+An interactive **open-data** map of land transactions across most of Chile,
+compiled by the project from public records of Chile's Internal Revenue Service
+(*Servicio de Impuestos Internos*, SII) and Real Estate Registries
+(*Conservadores de Bienes Raíces*, CBR). It combines transaction records with official thematic
 layers such as protected areas, urban boundaries, administrative boundaries,
 the national road network, fruit-growing cadastres, and agricultural soils.
 
@@ -73,7 +74,7 @@ Each point exposes `lat`, `lng`, `monto`, `anio`, `comuna`, `predio`,
 
 | Layer | Source | Licence / terms | Build or runtime path |
 |---|---|---|---|
-| CBR transactions | Project-maintained compilation built from public records of the Internal Revenue Service (SII) and the Real Estate Registries (CBR) | Open data, anonymised in accordance with Chilean Law No. 19,628 | Neon Postgres through a read-only role |
+| CBR transactions | Compiled by the project from public records of the Internal Revenue Service (SII) and the Real Estate Registries (CBR). Required attribution (Spanish): *«Elaboración propia a partir de registros públicos del Servicio de Impuestos Internos (SII) y de los Conservadores de Bienes Raíces (CBR)»* | Open data, anonymised in accordance with Chilean Law No. 19,628 | Neon Postgres through a read-only role |
 | Value heat map ($/m²) | Derived from the CBR transactions: PostGIS hexagonal medians, interpolated client-side | Same as CBR transactions; market signal, **not an appraisal** | Derived layer, no ETL: `/api/hexbins` + `src/lib/heat-surface.ts` |
 | Protected areas (RNAP) | [Ministry of the Environment — National Registry of Protected Areas](https://lineasdebasepublicas.mma.gob.cl/datos_abiertos/dataset/areas-protegidas), *Public Baselines* portal | **CC0 1.0** (public domain) | `npm run data:build:protected` (mapshaper ETL) |
 | Urban boundaries (PRC) | MINVU — municipal regulatory plans | Confirm terms with MINVU; referential use | `npm run data:build:urban` |

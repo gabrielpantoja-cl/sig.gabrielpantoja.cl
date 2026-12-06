@@ -88,7 +88,7 @@ El MOP publica el mismo dato vial por varios canales; en orden de utilidad:
 | Organismo | Qué sirve | Relevancia para este proyecto |
 |---|---|---|
 | **IDE Chile / geoportal.cl** | Catálogo Nacional de Información Geoespacial: agrega los datos de todos los ministerios | Primera parada para descubrir si existe un dato oficial. Descargas erráticas (sin reanudación) pero completas |
-| **SII** — Servicio de Impuestos Internos | Cartografía digital de predios (roles), avalúos fiscales, áreas homogéneas | Sin API pública de descarga masiva; la cartografía se consulta en mapas.sii.cl |
+| **SII** — Servicio de Impuestos Internos | Cartografía digital de predios (roles), avalúos fiscales, áreas homogéneas | Fuente de las transacciones junto con los CBR (ver `src/lib/fuente-datos.ts`). Cartografía predial sin capa abierta utilizable (ver [investigación](./investigacion/sii-cartografia.md)) |
 | **CIREN** (otros productos) | Catastro frutícola, propiedades rurales, erosión actual/potencial | Complementos de tasación rural en el mismo esri.ciren.cl; shapefiles descargables en ide.minagri.gob.cl/geoweb |
 | **IGM** — Instituto Geográfico Militar (servido por MOP-IDEMOP) | Carta regular 1:50.000: curvas de nivel, puntos acotados, fisiografía, toponimia oficial, hidrografía | Relieve y **nombres de sector rural**, que es como las escrituras del CBR describen el predio. Obra protegida (Ley 17.336, se vende): solo visualización vía el MapServer oficial, nunca ETL |
 | **CONAF** | Catastro de uso de suelo y vegetación, bosque nativo, plantaciones | Complementa destino/uso de predios rurales. IDE en sit.conaf.cl |

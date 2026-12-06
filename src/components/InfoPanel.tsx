@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { FUENTE_TRANSACCIONES } from '@/lib/fuente-datos';
 import { useEffect, useRef, useState } from 'react';
 import { APP_VERSION } from '@/lib/version';
 import type { FuenteServicio, NivelEstado } from '@/lib/estado';
@@ -113,6 +114,7 @@ export function InfoPanel() {
             investigar cómo el mercado de suelo puede contribuir a la conservación
             de la naturaleza.
           </p>
+          <p className="mt-2 text-xs opacity-60">Transacciones: {FUENTE_TRANSACCIONES}.</p>
           <Link
             href="/estado"
             className="mt-3 flex items-center gap-2 rounded-md border border-border px-2 py-1.5 text-xs transition-colors hover:bg-accent  "
@@ -140,6 +142,10 @@ export function InfoPanel() {
             {' · '}
             <Link href="/privacidad" className="underline underline-offset-2 hover:opacity-100">
               Privacidad
+            </Link>
+            {' · '}
+            <Link href="/terminos" className="underline underline-offset-2 hover:opacity-100">
+              Términos
             </Link>
           </p>
         </div>

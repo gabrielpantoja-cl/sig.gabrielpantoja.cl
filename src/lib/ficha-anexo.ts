@@ -21,13 +21,13 @@ import {
   RELIEVE_DESCARGO,
   RELIEVE_DESCARGO_LICENCIA,
 } from '@/lib/relieve';
+import { FUENTE_TRANSACCIONES } from '@/lib/fuente-datos';
 
 export const SIN_CAPA = 'Capa aún no cargada en la base de análisis.';
 export const CON_ERROR = 'No se pudo consultar esta capa al generar la ficha.';
 export const AVISO_DATUM =
   'Polígono ingresado por vértices UTM, leídos como WGS84 / SIRGAS-Chile. Un plano antiguo en PSAD56 o SAD69 queda desplazado unos 200-400 m.';
-export const FUENTE_CBR =
-  'Transacciones: elaboración propia sobre registros públicos del Servicio de Impuestos Internos (SII) y de los Conservadores de Bienes Raíces, georreferenciados.';
+export const FUENTE_CBR = `Transacciones: ${FUENTE_TRANSACCIONES}.`;
 
 export interface TablaAnexo {
   titulo: string;

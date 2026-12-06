@@ -1,7 +1,8 @@
 # Registro de transacciones de suelo — copia de respaldo
 
-Copia estatica y verificable del registro de transacciones de suelo obtenidas de
-los Conservadores de Bienes Raices de Chile.
+Copia estatica y verificable del registro de transacciones de suelo, elaborado a
+partir de registros publicos del Servicio de Impuestos Internos (SII) y de los
+Conservadores de Bienes Raices (CBR).
 
 Abre `index.html`. No necesita servidor, base de datos ni conexion a ninguna API:
 todo se calcula en el navegador desde los archivos de esta misma carpeta. Por eso

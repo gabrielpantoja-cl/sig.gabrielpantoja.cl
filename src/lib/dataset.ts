@@ -40,6 +40,8 @@ export type DatasetVersion = {
   count: number;
   /** Última escritura conocida sobre `referenciales`, ISO-8601, o null. */
   updated: string | null;
+  /** Origen de los datos (`FUENTE_TRANSACCIONES`); atribución obligatoria. */
+  fuente?: string;
 };
 
 /** Nombre del parámetro de versión del dataset en las URLs de `/api/*`. */

@@ -11,7 +11,7 @@
  * (navegador), para que la API y la URL acepten exactamente lo mismo.
  */
 
-/** Un código de destino es una letra mayúscula (`docs/estructura-catastral.md` § 3.2). */
+/** Un código de destino es una letra mayúscula (`docs/codigos-destino-sii.md`). */
 const CODE_RE = /^[A-Z]$/;
 
 /** La tabla oficial tiene 20 códigos: más que eso en una lista es basura. */

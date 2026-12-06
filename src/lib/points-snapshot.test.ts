@@ -179,6 +179,11 @@ describe('contrato del archivo de puntos', () => {
     const deRuta = [...mapeo.matchAll(/^\s*(\w+):/gm)].map((m) => m[1]);
     expect(deGeojson).toEqual(deRuta);
 
+    // El GeoJSON publicado lleva la misma fórmula de fuente que /api/export.
+    const { FUENTE_TRANSACCIONES } = await import('@/lib/fuente-datos');
+    expect(geojson).toContain(`'fuente', '${FUENTE_TRANSACCIONES}'`);
+    expect(ruta).toMatch(/fuente: FUENTE_TRANSACCIONES/);
+
     for (const sql of [csv, geojson]) {
       const codigo = sql.replace(/--.*$/gm, '');
       for (const pii of ['comprador', 'vendedor', 'rut', 'userId', 'user_id', 'observaciones']) {

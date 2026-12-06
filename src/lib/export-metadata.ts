@@ -8,6 +8,7 @@ import { IPT_ATTRIBUTION, IPT_COLOR, IPT_DISCLAIMER, IPT_LABEL } from '@/lib/ipt
 import { RELIEVE_MODO_LABEL, type RelieveModo } from '@/lib/relieve';
 import { HEXBINS_COLOR, destinoLabel, hexEdgeLabel, unidadM2Label, type HexbinStatus } from '@/lib/hexbins';
 import { bioclimaRamp, type BioclimaVariable } from '@/lib/bioclima';
+import { FUENTE_TRANSACCIONES } from '@/lib/fuente-datos';
 
 /**
  * Cajetín de trazabilidad legal del PNG exportado: qué filtros y qué capas
@@ -138,7 +139,7 @@ export function buildExportMetadata(input: BuildMetadataInput): LayerMetadataEnt
     const details = [
       `${fmtIntPlain(count)} inscripciones en la selección`,
       ...filtrosLineas,
-      'Fuente: elaboración propia sobre registros públicos del SII y de los Conservadores de Bienes Raíces',
+      `Fuente: ${FUENTE_TRANSACCIONES}`,
     ].join('\n');
     entries.push({
       title: 'Transacciones CBR',
@@ -295,7 +296,7 @@ export function buildExportMetadata(input: BuildMetadataInput): LayerMetadataEnt
         `${detalle}\n` +
         'Superficie interpolada desde la mediana por m² de cada celda; color por cuantiles recalculados\n' +
         'sobre la vista. Señal de mercado, no tasación.\n' +
-        'Fuente: elaboración propia sobre registros públicos del SII y de los Conservadores de Bienes Raíces',
+        `Fuente: ${FUENTE_TRANSACCIONES}`,
       color: HEXBINS_COLOR,
       shape: 'square',
     });
