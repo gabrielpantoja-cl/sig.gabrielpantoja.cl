@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { FUENTE_TRANSACCIONES, METODO_TRANSACCIONES } from '@/lib/fuente-datos';
 
 /**
  * /privacidad — política de tratamiento de datos personales del SIG.
@@ -52,7 +53,8 @@ export default function PrivacidadPage() {
       <section className="mt-6 rounded-lg border border-l-[3px] border-border border-l-primary p-4 text-sm  ">
         <p className="opacity-85">
           Este sitio publica compraventas de inmuebles, elaboradas a partir de registros públicos
-          del SII y de los Conservadores de Bienes Raíces, para estudiar el valor y el contexto del suelo en Chile, sobre todo cómo esos datos
+          del SII y de los Conservadores de Bienes Raíces (CBR), para estudiar el valor y el
+          contexto del suelo en Chile, sobre todo cómo esos datos
           pueden contribuir a la conservación de la naturaleza y a su planificación sistemática.
           Nunca muestra nombres ni
           RUT de compradores o vendedores. Aun así, una compraventa con su ubicación, ROL y precio
@@ -85,7 +87,7 @@ export default function PrivacidadPage() {
       </Seccion>
 
       <Seccion titulo="2. Qué datos tratamos">
-        <h3 className="font-medium">a) Transacciones inscritas en los Conservadores</h3>
+        <h3 className="font-medium">a) Compraventas de inmuebles</h3>
         <p>
           Por cada compraventa se publican: ubicación (latitud y longitud), comuna y Conservador,
           nombre o dirección del predio tal como figura en la inscripción, ROL de avalúo, superficie,
@@ -94,7 +96,7 @@ export default function PrivacidadPage() {
         </p>
         <p>
           <strong>Universo de personas:</strong> quienes compraron o vendieron un inmueble cuya
-          inscripción forma parte de la recopilación. <strong>No se publican</strong> nombres,
+          compraventa forma parte del conjunto publicado. <strong>No se publican</strong> nombres,
           RUT ni observaciones de las partes; esos campos ni siquiera se consultan desde el sitio.
         </p>
 
@@ -137,11 +139,9 @@ export default function PrivacidadPage() {
 
       <Seccion titulo="3. De dónde vienen los datos">
         <p>
-          Las transacciones son una elaboración propia a partir de registros públicos del Servicio
-          de Impuestos Internos (SII) y de los Conservadores de Bienes Raíces (fuentes de acceso
-          público según el art. 2 letra i de la Ley 19.628). Los datos se cruzan, depuran y
-          georreferencian con una metodología propia. Las demás capas del mapa provienen de servicios
-          oficiales y abiertos; cada una indica su fuente y licencia en la leyenda.
+          Transacciones: {FUENTE_TRANSACCIONES} (fuentes de acceso público según el art. 2 letra i
+          de la Ley 19.628). {METODO_TRANSACCIONES} Las demás capas del mapa provienen de
+          servicios oficiales y abiertos; cada una indica su fuente y licencia en la leyenda.
         </p>
       </Seccion>
 
@@ -293,6 +293,13 @@ export default function PrivacidadPage() {
         <p>
           Si cambia lo que el sitio trata o publica, actualizaremos esta página y su fecha
           de vigencia. La versión vigente es la del {FECHA}.
+        </p>
+        <p>
+          Las condiciones de uso del sitio, la API y las descargas están en el{' '}
+          <Link href="/terminos" className={link}>
+            aviso legal y términos de uso
+          </Link>
+          .
         </p>
       </Seccion>
     </main>

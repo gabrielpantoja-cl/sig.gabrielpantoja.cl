@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { FUENTE_TRANSACCIONES } from '@/lib/fuente-datos';
 
 const query = vi.fn();
 vi.mock('@/lib/neon', () => ({ getSql: () => ({ query }) }));
@@ -32,6 +33,7 @@ describe('GET /api/dataset', () => {
       token: `130512.${updated.getTime()}`,
       count: 130512,
       updated: updated.toISOString(),
+      fuente: FUENTE_TRANSACCIONES,
     });
   });
 

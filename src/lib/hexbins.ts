@@ -37,6 +37,8 @@
  * campo en azul plano.
  */
 
+import { FUENTE_TRANSACCIONES } from '@/lib/fuente-datos';
+
 /** Ruta same-origin del endpoint de agregación (pasa por security.ts). */
 export const HEXBINS_URL = '/api/hexbins';
 
@@ -193,7 +195,7 @@ export function quantileBreaks(values: number[]): number[] {
 /**
  * Diccionario OFICIAL de códigos de destino del SII, transcrito de la «Tabla
  * Destinos» del documento *Estructura del Detalle Catastral*
- * (`docs/estructura-catastral.md` § 3.2).
+ * (`docs/codigos-destino-sii.md`).
  *
  * Hasta el 2026-08-27 este módulo mostraba el código crudo (`Destino W`) con la
  * mediana de superficie como desambiguador, porque no había diccionario: la
@@ -318,8 +320,7 @@ export type HexbinStatus =
     }
   | { kind: 'error' };
 
-export const HEXBINS_ATTRIBUTION =
-  'Elaboración propia sobre registros públicos del SII y de los Conservadores de Bienes Raíces de Chile';
+export const HEXBINS_ATTRIBUTION = FUENTE_TRANSACCIONES;
 
 /**
  * Advertencia obligatoria en la leyenda. Dos motivos, no uno: la mediana de un

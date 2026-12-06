@@ -131,7 +131,7 @@ The update monitor triggers on `BUILD_ID`, so un-bumped deploys still notify.
 - `docs/planes/` — plans in progress (heat map, IPT zoning, report sheets, KML labels); once done, summarise in `design-notes.md` and delete
 - `docs/investigacion/` — per-source research (IGM chart, DGA water rights, SERNAGEOMIN, SII cadastre)
 - `docs/preservacion-datos.md` — data preservation and verifiable public cut
-- `docs/estructura-catastral.md` — SII catastral structure and coding tables
+- `docs/codigos-destino-sii.md` — SII destino codes (the heat map's single-destino filter)
 - `docs/historico/auditoria-ux-2026-08.md` — closed UX audit from a power GIS user's perspective
 
 ## HARD RULES

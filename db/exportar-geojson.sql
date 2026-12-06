@@ -4,7 +4,8 @@
 -- igual que exportar-puntos.sql. Existe porque /api/export corta en 120.000
 -- filas y el conjunto completo las supera (api-contrato.md, hallazgo 9).
 --
--- CONTRATO: la misma FeatureCollection que /api/export?format=geojson: Point
+-- CONTRATO: la misma FeatureCollection que /api/export?format=geojson (con su
+-- miembro `fuente`): Point
 -- [lng, lat] y en `properties` los otros 13 campos de `MapPoint`, con los mismos
 -- nombres y tipos. NUNCA comprador, vendedor, rut, user_id ni observaciones
 -- (Ley 19.628): cada columna se nombra explícitamente.
@@ -27,6 +28,8 @@ WITH r AS (
 )
 SELECT json_build_object(
   'type', 'FeatureCollection',
+  -- Igual que FUENTE_TRANSACCIONES (src/lib/fuente-datos.ts); un test lo exige.
+  'fuente', 'Elaboración propia a partir de registros públicos del Servicio de Impuestos Internos (SII) y de los Conservadores de Bienes Raíces (CBR)',
   'features', COALESCE(
     json_agg(
       json_build_object(

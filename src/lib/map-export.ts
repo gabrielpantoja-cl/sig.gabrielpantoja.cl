@@ -47,6 +47,7 @@
 import L from 'leaflet';
 import 'leaflet.markercluster';
 import { NDVI_VISUAL_ATTRIBUTION } from '@/lib/ndvi-visual';
+import { FUENTE_TRANSACCIONES } from '@/lib/fuente-datos';
 import {
   CBR_CLUSTER_FILL_OPACITY,
   CBR_CLUSTER_STROKE_WIDTH,
@@ -88,8 +89,8 @@ const ATTRIBUTION_CATASTRO = 'CIREN-ODEPA · Catastro Frutícola';
 const ATTRIBUTION_VEGETACIONAL = 'CONAF · Catastro de Recursos Vegetacionales';
 const ATTRIBUTION_PROPIEDADES_RURALES = 'CIREN · Propiedades rurales';
 const ATTRIBUTION_HUMEDALES = 'MMA · Inventario Nacional de Humedales y Humedales Urbanos (Ley 21.202) · CC0';
-const ATTRIBUTION_HEXBINS =
-  'Mapa de calor: elaboración propia sobre registros públicos del SII y de los Conservadores de Bienes Raíces';
+const ATTRIBUTION_HEXBINS = `Mapa de calor: ${FUENTE_TRANSACCIONES}`;
+const ATTRIBUTION_TRANSACCIONES = `Transacciones: ${FUENTE_TRANSACCIONES}`;
 
 /* ---------- Captura base (tiles + vectores), propia ---------- */
 
@@ -933,7 +934,9 @@ function drawFrame(
   if (opts.showHumedales) atts.push(ATTRIBUTION_HUMEDALES);
   if (opts.showZonificacionPrc || opts.showZonificacionPri) atts.push('MINVU · Instrumentos de Planificación Territorial (no reemplaza el CIP)');
   if (opts.showPropiedadesRurales) atts.push(ATTRIBUTION_PROPIEDADES_RURALES);
+  // Puntos y mapa de calor comparten fuente: se cita una vez.
   if (opts.showHexbins) atts.push(ATTRIBUTION_HEXBINS);
+  else if (opts.showPoints) atts.push(ATTRIBUTION_TRANSACCIONES);
   if (opts.showNdviVisual) atts.push(NDVI_VISUAL_ATTRIBUTION);
   if (opts.showRelieve) atts.push('Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014, © Airbus DS 2014-2018 · COPERNICUS, EU/ESA');
   drawAttributionStrip(ctx, atts);

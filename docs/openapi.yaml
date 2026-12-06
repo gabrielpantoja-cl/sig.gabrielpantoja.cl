@@ -2,7 +2,7 @@ openapi: 3.1.0
 info:
   title: SIG de suelo — API de datos CBR
   version: 0.8.0
-  summary: Compraventas de suelo inscritas en los Conservadores de Bienes Raíces de Chile.
+  summary: Compraventas de suelo en Chile. Elaboración propia a partir de registros públicos del Servicio de Impuestos Internos (SII) y de los Conservadores de Bienes Raíces (CBR).
   description: |
     Contrato público de `sig.gabrielpantoja.cl/api/*` (niveles A y B de
     `docs/api-contrato.md`). Las rutas de capas (`/api/humedales`, `/api/suelos`,
@@ -391,6 +391,9 @@ components:
       required: [type, features]
       properties:
         type: { const: FeatureCollection }
+        fuente:
+          type: string
+          description: Origen de los datos; atribución obligatoria al reutilizarlos.
         features:
           type: array
           items:
@@ -500,3 +503,6 @@ components:
         token: { type: string, description: Valor para el parámetro `ds`. }
         count: { type: integer }
         updated: { type: [string, 'null'], format: date-time }
+        fuente:
+          type: string
+          description: Origen de los datos; atribución obligatoria al reutilizarlos.

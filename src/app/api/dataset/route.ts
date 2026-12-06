@@ -1,3 +1,4 @@
+import { FUENTE_TRANSACCIONES } from '@/lib/fuente-datos';
 import { enforce, corsHeaders, apiError } from '@/lib/security';
 import { getSql } from '@/lib/neon';
 import {
@@ -67,6 +68,7 @@ export async function GET(req: Request) {
       token: datasetToken(count, updated),
       count,
       updated,
+      fuente: FUENTE_TRANSACCIONES,
     };
 
     return Response.json(body, {
