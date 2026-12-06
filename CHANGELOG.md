@@ -21,6 +21,35 @@ versionado.
 
 ## No publicado
 
+## [0.8.0] — 2026-12-06
+
+Primer paso del contrato público de `/api/*` rumbo a `1.0.0`
+(inventario y hallazgos en [`docs/api-contrato.md`](./docs/api-contrato.md)).
+
+### Cambiado (incompatible, aún en `0.x`)
+
+- **Errores unificados.** Todo error de `points`, `stats`, `facets`, `export`,
+  `hexbins`, `conservadores` y `dataset` (y el 403 de origen no permitido) es
+  `{ error: { code, message, service, operation } }`, la misma forma que ya
+  tenía el 429. Antes eran `{ error: 'Failed to …' }`.
+- **`/api/export` iguala a `/api/points`.** CSV y GeoJSON traen los mismos 15
+  campos y nombres que `MapPoint`: se agregan `montoUf`, `fojas`, `numero` y
+  `conservador`, y `fechaescritura` pasa a `fechaEscritura`. En el CSV `lat` y
+  `lng` conservan su lugar.
+
+### Añadido
+
+- Cabecera `X-Truncated: true|false` en `/api/points` y `/api/export`: avisa
+  cuando el resultado superó las 120.000 filas y se cortó.
+- Test que exige que `/api/export` tenga las mismas columnas que `MapPoint` y
+  ninguna columna con datos personales.
+- `docs/openapi.yaml`: especificación OpenAPI 3.1 de los datos CBR (`points`,
+  `stats`, `facets`, `export`, `hexbins`, `conservadores`, `dataset`) y de
+  `version` y `health`.
+- Test de contrato (`src/app/api/contrato.test.ts`): ejecuta cada handler con
+  la base simulada y valida la respuesta contra el OpenAPI; falla en CI si una
+  respuesta se aparta de la especificación.
+
 ## [0.7.3] — 2026-12-06
 
 ### Cambiado

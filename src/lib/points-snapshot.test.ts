@@ -72,7 +72,7 @@ describe('contrato del archivo de puntos', () => {
     const delSql = [...sql.matchAll(/^\s*'(\w+)',/gm)].map((m) => m[1]);
 
     const ruta = leer('src/app/api/points/route.ts');
-    const mapeo = ruta.slice(ruta.indexOf('rows.map((r) => ({'), ruta.indexOf('}));'));
+    const mapeo = ruta.slice(ruta.indexOf('.map((r) => ({'), ruta.indexOf('}));'));
     const deRuta = [...mapeo.matchAll(/^\s*(\w+):/gm)].map((m) => m[1]);
 
     const tipos = leer('src/lib/types.ts');
@@ -86,6 +86,29 @@ describe('contrato del archivo de puntos', () => {
     // Sin comentarios: el encabezado del SQL nombra estas columnas para prohibirlas.
     const codigo = sql.replace(/--.*$/gm, '');
     expect(codigo).toMatch(/\bconservador\b/); // el patrón de palabra funciona
+    for (const pii of ['comprador', 'vendedor', 'rut', 'userId', 'user_id', 'observaciones']) {
+      expect(codigo).not.toMatch(new RegExp(String.raw`\b${pii}\b`, 'i'));
+    }
+  });
+
+  // /api/export entrega los mismos 15 campos y nombres que /api/points: antes
+  // omitía montoUf, fojas, numero y conservador, y escribía `fechaescritura`.
+  it('/api/export tiene las mismas columnas que MapPoint y ninguna PII', async () => {
+    const { readFileSync } = await import('node:fs');
+    const leer = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
+
+    const ruta = leer('src/app/api/export/route.ts');
+    const arr = ruta.slice(ruta.indexOf('const COLUMNS = ['), ruta.indexOf('] as const'));
+    const deExport = [...arr.matchAll(/'(\w+)'/g)].map((m) => m[1]);
+
+    const tipos = leer('src/lib/types.ts');
+    const iface = tipos.slice(tipos.indexOf('export interface MapPoint'));
+    const cuerpo = iface.slice(0, iface.indexOf('\n}'));
+    const deTipo = [...cuerpo.matchAll(/^\s{2}(\w+):/gm)].map((m) => m[1]);
+
+    expect(deExport.length).toBe(15);
+    expect(deExport).toEqual(deTipo);
+    const codigo = ruta.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
     for (const pii of ['comprador', 'vendedor', 'rut', 'userId', 'user_id', 'observaciones']) {
       expect(codigo).not.toMatch(new RegExp(String.raw`\b${pii}\b`, 'i'));
     }

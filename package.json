@@ -1,6 +1,6 @@
 {
   "name": "sig-suelo",
-  "version": "0.7.3",
+  "version": "0.8.0",
   "description": "Single-page Next.js 16 SIG: mapa interactivo de transacciones CBR de suelo rural (centro-sur de Chile) sobre capas temáticas oficiales (áreas protegidas, límite urbano, DPA, red caminera MOP, catastro frutícola CIREN, suelos agrológicos). Stack: React 19, Leaflet + MarkerCluster, Neon Postgres read-only, Tailwind v4. Deploy: Vercel.",
   "private": true,
   "engines": {
@@ -93,6 +93,7 @@
     "@types/pngjs": "^6.0.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "ajv": "^6.15.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "mapshaper": "^0.7.33",
@@ -100,6 +101,7 @@
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^4.1.11",
-    "wrangler": "^4.156.1"
+    "wrangler": "^4.156.1",
+    "yaml": "^2.9.1"
   }
 }

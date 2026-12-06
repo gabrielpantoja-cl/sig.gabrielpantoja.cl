@@ -1,4 +1,4 @@
-import { enforce, corsHeaders } from '@/lib/security';
+import { enforce, corsHeaders, apiError } from '@/lib/security';
 import { buildFilters } from '@/lib/filters';
 import { getSql } from '@/lib/neon';
 import {
@@ -88,7 +88,7 @@ export async function GET(req: Request) {
   const destino = parseDestino(searchParams.get('destino'));
   const unidad = parseUnidad(searchParams.get('unidad'));
   if (!bbox || !destino || !unidad) {
-    return Response.json({ error: 'Invalid bbox, destino or unidad' }, { status: 400, headers });
+    return apiError(400, 'BAD_REQUEST', 'Invalid bbox, destino or unidad', 'hexbins', headers);
   }
   // Columna fija según la unidad validada; nunca texto del usuario en el SQL.
   const montoCol = unidad === 'uf' ? '"montoUf"' : 'monto';
@@ -191,6 +191,6 @@ export async function GET(req: Request) {
     );
   } catch (error) {
     console.error('Error building hexbins:', error);
-    return Response.json({ error: 'Failed to build hexbins' }, { status: 500, headers });
+    return apiError(500, 'INTERNAL', 'Failed to build hexbins', 'hexbins', headers);
   }
 }

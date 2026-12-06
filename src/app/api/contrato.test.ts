@@ -1,0 +1,165 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import Ajv from 'ajv';
+import { parse } from 'yaml';
+
+/**
+ * Test de contrato de la API pública (niveles A y B de docs/api-contrato.md).
+ *
+ * Ejecuta los handlers reales con la base simulada y valida cada respuesta
+ * contra `docs/openapi.yaml`. Si alguien cambia una clave, un tipo o la forma
+ * de un error sin actualizar la especificación (o al revés), CI falla. No toca
+ * Neon ni la red.
+ */
+
+const query = vi.fn();
+vi.mock('@/lib/neon', () => ({ getSql: () => ({ query }) }));
+
+const spec = parse(readFileSync(new URL('../../../docs/openapi.yaml', import.meta.url), 'utf8'));
+const ajv = new Ajv({ allErrors: true, unknownFormats: 'ignore' });
+ajv.addSchema(spec, 'spec');
+
+function validar(schema: string, valor: unknown) {
+  const ok = ajv.validate({ $ref: `spec#/components/schemas/${schema}` }, valor);
+  expect(ajv.errorsText(ajv.errors), `contra ${schema}`).toBe('No errors');
+  expect(ok).toBe(true);
+}
+
+let n = 0;
+const request = (path: string) =>
+  new Request(`http://localhost${path}`, { headers: { 'x-forwarded-for': `10.9.${Math.floor(n / 250)}.${n++ % 250}` } });
+
+const pointRow = {
+  lat: '-39.8', lng: '-73.2', monto: '50000000', montoUf: '1500.5', anio: 2025, comuna: 'Valdivia',
+  predio: 'Fundo X', superficie: '5000', rol: '123-4', destino: 'H', fechaEscritura: '2025-03-01',
+  fechaInscripcion: '2025-03-10', fojas: '12', numero: '7', conservador: 'Valdivia',
+};
+
+const { GET: points } = await import('./points/route');
+const { GET: stats } = await import('./stats/route');
+const { GET: facets } = await import('./facets/route');
+const { GET: exporta } = await import('./export/route');
+const { GET: hexbins } = await import('./hexbins/route');
+const { GET: conservadores } = await import('./conservadores/route');
+const { GET: dataset } = await import('./dataset/route');
+const { GET: version } = await import('./version/route');
+
+describe('contrato de /api/* contra docs/openapi.yaml', () => {
+  // Con llaves: un `beforeEach` que devuelve el mock lo ejecuta como limpieza.
+  beforeEach(() => {
+    query.mockReset();
+  });
+
+  it('la especificación cubre exactamente los niveles A y B', () => {
+    expect(Object.keys(spec.paths).sort()).toEqual([
+      '/api/conservadores', '/api/dataset', '/api/export', '/api/facets', '/api/health',
+      '/api/hexbins', '/api/points', '/api/stats', '/api/version',
+    ]);
+  });
+
+  it('/api/points → MapPoint[] y X-Truncated', async () => {
+    query.mockResolvedValue([pointRow]);
+    const res = await points(request('/api/points'));
+    expect(res.status).toBe(200);
+    expect(res.headers.get('X-Truncated')).toBe('false');
+    const body = await res.json();
+    for (const p of body) validar('MapPoint', p);
+    expect(Object.keys(body[0]).sort()).toEqual(Object.keys(spec.components.schemas.MapPoint.properties).sort());
+  });
+
+  it('/api/points avisa cuando el LIMIT cortó el resultado', async () => {
+    query.mockResolvedValue(Array.from({ length: 120001 }, () => pointRow));
+    const res = await points(request('/api/points'));
+    expect(res.headers.get('X-Truncated')).toBe('true');
+    expect((await res.json()).length).toBe(120000);
+  });
+
+  it('/api/stats → Stats', async () => {
+    query.mockResolvedValue([{ count: 10, count_monto: 9, avg: 1.5, mediana: 1, precio_m2: 2 }]);
+    const res = await stats(request('/api/stats'));
+    validar('Stats', await res.json());
+  });
+
+  it('/api/facets → Facets', async () => {
+    query.mockResolvedValueOnce([{ comuna: 'Valdivia' }])
+      .mockResolvedValueOnce([{ min_anio: 2015, max_anio: 2026, min_monto: 1, max_monto: 9 }])
+      .mockResolvedValueOnce([{ comuna: 'Valdivia', anio: 2025, n: 3 }])
+      .mockResolvedValueOnce([{ comuna: 'Valdivia', destino: 'H', n: 3 }]);
+    const res = await facets(request('/api/facets'));
+    validar('Facets', await res.json());
+  });
+
+  it('/api/export (geojson y csv) lleva los 15 campos de MapPoint', async () => {
+    query.mockResolvedValue([pointRow]);
+    const gj = await exporta(request('/api/export?format=geojson'));
+    expect(gj.headers.get('X-Truncated')).toBe('false');
+    const fc = await gj.json();
+    validar('ExportGeoJSON', fc);
+    const props = Object.keys(fc.features[0].properties).sort();
+    const esperadas = Object.keys(spec.components.schemas.MapPoint.properties)
+      .filter((k) => k !== 'lat' && k !== 'lng').sort();
+    expect(props).toEqual(esperadas);
+
+    query.mockResolvedValue([pointRow]);
+    const csv = await exporta(request('/api/export'));
+    expect(csv.headers.get('Content-Type')).toContain('text/csv');
+    const cabecera = (await csv.text()).replace('﻿', '').split('\r\n')[0].split(';');
+    expect([...cabecera].sort()).toEqual(Object.keys(spec.components.schemas.MapPoint.properties).sort());
+  });
+
+  it('/api/hexbins → Hexbins', async () => {
+    query.mockResolvedValue([{ n: 5, mediana_ppm2: 10, p25: 8, p75: 12, mediana_monto: null, cx: -73.2, cy: -39.8 }]);
+    const res = await hexbins(request('/api/hexbins?bbox=-73.5,-40.2,-72.6,-39.4&unidad=uf'));
+    expect(res.status).toBe(200);
+    validar('Hexbins', await res.json());
+  });
+
+  it('/api/conservadores → Conservador[]', async () => {
+    query.mockResolvedValue([{
+      id: 'cbr-1', nombre: 'Valdivia', direccion: 'Calle 1', comuna: 'Valdivia', region: 'Los Ríos',
+      telefono: '', email: null, sitioWeb: null, jurisdiccion: ['Valdivia'], jurisdiccion_cut: ['14101'],
+      lat: -39.8, lng: -73.2,
+    }]);
+    const res = await conservadores(request('/api/conservadores'));
+    for (const c of await res.json()) validar('Conservador', c);
+  });
+
+  it('/api/dataset → DatasetVersion', async () => {
+    query.mockResolvedValue([{ n: 100, updated: new Date('2026-11-05T02:32:51Z'), created: null }]);
+    const res = await dataset(request('/api/dataset'));
+    validar('DatasetVersion', await res.json());
+  });
+
+  it('/api/version → versión y build', async () => {
+    const res = await version(request('/api/version'));
+    const body = await res.json();
+    expect(typeof body.version).toBe('string');
+    expect(typeof body.build).toBe('string');
+    expect(res.headers.get('Cache-Control')).toContain('no-store');
+  });
+
+  const rutasError: [string, () => (r: Request) => Promise<Response>][] = [
+    ['/api/points', () => points], ['/api/stats', () => stats], ['/api/facets', () => facets],
+    ['/api/export', () => exporta], ['/api/conservadores', () => conservadores], ['/api/dataset', () => dataset],
+    ['/api/hexbins?bbox=-73.5,-40.2,-72.6,-39.4', () => hexbins],
+  ];
+  it.each(rutasError)('error de %s usa { error: { code, message, service, operation } }', async (path, handler) => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    query.mockImplementation(async () => { throw new Error('boom con datos internos'); });
+    const res = await handler()(request(path));
+    spy.mockRestore();
+    expect(res.status).toBe(500);
+    const body = await res.json();
+    validar('Error', body);
+    expect(body.error.code).toBe('INTERNAL');
+    expect(JSON.stringify(body)).not.toContain('boom');
+  });
+
+  it('un parámetro inválido es 400 BAD_REQUEST con la misma forma', async () => {
+    const res = await hexbins(request('/api/hexbins?bbox=nada'));
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    validar('Error', body);
+    expect(body.error.code).toBe('BAD_REQUEST');
+  });
+});

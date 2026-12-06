@@ -1,4 +1,4 @@
-import { enforce, corsHeaders } from '@/lib/security';
+import { enforce, corsHeaders, apiError } from '@/lib/security';
 import { getSql } from '@/lib/neon';
 import {
   DATASET_MAX_AGE_S,
@@ -77,9 +77,6 @@ export async function GET(req: Request) {
     });
   } catch (error) {
     console.error('Error fetching dataset version:', error);
-    return Response.json(
-      { error: 'Failed to fetch dataset version' },
-      { status: 500, headers },
-    );
+    return apiError(500, 'INTERNAL', 'Failed to fetch dataset version', 'dataset', headers);
   }
 }

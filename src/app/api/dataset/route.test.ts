@@ -67,7 +67,9 @@ describe('GET /api/dataset', () => {
     const res = await GET(request());
     spy.mockRestore();
     expect(res.status).toBe(500);
-    expect(await res.json()).toEqual({ error: 'Failed to fetch dataset version' });
+    expect(await res.json()).toEqual({
+      error: { code: 'INTERNAL', message: 'Failed to fetch dataset version', service: 'sig.gabrielpantoja.cl', operation: 'dataset' },
+    });
   });
 
   it('answers the CORS preflight', async () => {
