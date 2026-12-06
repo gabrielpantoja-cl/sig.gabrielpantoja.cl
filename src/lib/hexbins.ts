@@ -319,7 +319,7 @@ export type HexbinStatus =
   | { kind: 'error' };
 
 export const HEXBINS_ATTRIBUTION =
-  'Elaboración propia sobre inscripciones de los Conservadores de Bienes Raíces de Chile';
+  'Elaboración propia sobre registros públicos del SII y de los Conservadores de Bienes Raíces de Chile';
 
 /**
  * Advertencia obligatoria en la leyenda. Dos motivos, no uno: la mediana de un

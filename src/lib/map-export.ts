@@ -89,7 +89,7 @@ const ATTRIBUTION_VEGETACIONAL = 'CONAF · Catastro de Recursos Vegetacionales';
 const ATTRIBUTION_PROPIEDADES_RURALES = 'CIREN · Propiedades rurales';
 const ATTRIBUTION_HUMEDALES = 'MMA · Inventario Nacional de Humedales y Humedales Urbanos (Ley 21.202) · CC0';
 const ATTRIBUTION_HEXBINS =
-  'Mapa de calor: elaboración propia sobre inscripciones de los Conservadores de Bienes Raíces';
+  'Mapa de calor: elaboración propia sobre registros públicos del SII y de los Conservadores de Bienes Raíces';
 
 /* ---------- Captura base (tiles + vectores), propia ---------- */
 
