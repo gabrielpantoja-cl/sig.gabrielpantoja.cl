@@ -138,7 +138,7 @@ export function buildExportMetadata(input: BuildMetadataInput): LayerMetadataEnt
     const details = [
       `${fmtIntPlain(count)} inscripciones en la selección`,
       ...filtrosLineas,
-      'Fuente: Conservadores de Bienes Raíces de Chile',
+      'Fuente: elaboración propia sobre registros públicos del SII y de los Conservadores de Bienes Raíces',
     ].join('\n');
     entries.push({
       title: 'Transacciones CBR',
@@ -295,7 +295,7 @@ export function buildExportMetadata(input: BuildMetadataInput): LayerMetadataEnt
         `${detalle}\n` +
         'Superficie interpolada desde la mediana por m² de cada celda; color por cuantiles recalculados\n' +
         'sobre la vista. Señal de mercado, no tasación.\n' +
-        'Fuente: elaboración propia sobre inscripciones de los Conservadores de Bienes Raíces',
+        'Fuente: elaboración propia sobre registros públicos del SII y de los Conservadores de Bienes Raíces',
       color: HEXBINS_COLOR,
       shape: 'square',
     });

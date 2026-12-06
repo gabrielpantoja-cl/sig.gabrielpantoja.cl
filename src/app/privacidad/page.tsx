@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     'Qué datos trata el SIG de suelo, con qué fin y base legal, a quién se comunican, cómo se protegen y cómo ejercer tus derechos (Ley 19.628 modificada por la Ley 21.719).',
 };
 
-const FECHA = '13 de noviembre de 2026';
+const FECHA = '6 de diciembre de 2026';
 const CORREO = 'peritajes@gabrielpantoja.cl';
 
 const link =
@@ -51,8 +51,8 @@ export default function PrivacidadPage() {
 
       <section className="mt-6 rounded-lg border border-l-[3px] border-border border-l-primary p-4 text-sm  ">
         <p className="opacity-85">
-          Este sitio publica compraventas de inmuebles inscritas en los Conservadores de Bienes
-          Raíces para estudiar el valor y el contexto del suelo en Chile, sobre todo cómo esos datos
+          Este sitio publica compraventas de inmuebles, elaboradas a partir de registros públicos
+          del SII y de los Conservadores de Bienes Raíces, para estudiar el valor y el contexto del suelo en Chile, sobre todo cómo esos datos
           pueden contribuir a la conservación de la naturaleza y a su planificación sistemática.
           Nunca muestra nombres ni
           RUT de compradores o vendedores. Aun así, una compraventa con su ubicación, ROL y precio
@@ -137,9 +137,10 @@ export default function PrivacidadPage() {
 
       <Seccion titulo="3. De dónde vienen los datos">
         <p>
-          Las transacciones son una recopilación propia de inscripciones de compraventa de los
-          Conservadores de Bienes Raíces, que son registros públicos (fuentes de acceso público
-          según el art. 2 letra i de la Ley 19.628). Las demás capas del mapa provienen de servicios
+          Las transacciones son una elaboración propia a partir de registros públicos del Servicio
+          de Impuestos Internos (SII) y de los Conservadores de Bienes Raíces (fuentes de acceso
+          público según el art. 2 letra i de la Ley 19.628). Los datos se cruzan, depuran y
+          georreferencian con una metodología propia. Las demás capas del mapa provienen de servicios
           oficiales y abiertos; cada una indica su fuente y licencia en la leyenda.
         </p>
       </Seccion>

@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "SIG de suelo — Transacciones CBR | gabrielpantoja.cl",
   description:
-    "Mapa interactivo y datos abiertos de compraventas de suelo rural inscritas en los Conservadores de Bienes Raíces de todo Chile. Consulta por comuna, año, monto, superficie y ROL; descarga CSV/GeoJSON.",
+    "Mapa interactivo y datos abiertos de compraventas de suelo en todo Chile, a partir de registros públicos del SII y de los Conservadores de Bienes Raíces. Consulta por comuna, año, monto, superficie y ROL; descarga CSV/GeoJSON.",
   metadataBase: new URL("https://sig.gabrielpantoja.cl"),
 };
 
