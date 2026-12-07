@@ -76,7 +76,9 @@ function containing<P>(layer: L.GeoJSON | null, latlng: L.LatLng): P[] {
     // Descarte barato por caja antes del ray casting (el catastro frutícola
     // tiene decenas de miles de polígonos).
     const bounds = (item as L.Polygon).getBounds?.();
-    if (bounds && !bounds.contains(latlng)) return;
+    // Un polígono sin vértices (colapsado al simplificar) da una caja vacía,
+    // y `contains` sobre ella lanza: tumbaba la consulta entera.
+    if (bounds && (!bounds.isValid() || !bounds.contains(latlng))) return;
     if (pointInGeometry(latlng.lng, latlng.lat, feature.geometry)) found.push(feature.properties);
   });
   return found;
