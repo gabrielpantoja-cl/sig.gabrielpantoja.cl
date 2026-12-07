@@ -157,7 +157,9 @@ describe('contrato del archivo de puntos', () => {
   // mismos campos, nombres y orden que /api/export, y ninguna PII.
   it('los SQL de descarga completa calzan con /api/export', async () => {
     const { readFileSync } = await import('node:fs');
-    const leer = (p: string) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
+    // Normaliza CRLF: con core.autocrlf (Windows) el corte de abajo no calzaba.
+    const leer = (p: string) =>
+      readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
     const ruta = leer('src/app/api/export/route.ts');
     const arr = ruta.slice(ruta.indexOf('const COLUMNS = ['), ruta.indexOf('] as const'));
