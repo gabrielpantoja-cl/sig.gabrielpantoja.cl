@@ -45,10 +45,11 @@ Columnas: `verificado_en`, `ok`, `respaldo_fecha`, `referenciales`,
 
 ### Por qué no se consulta Neon
 
-1. **Cuota de transferencia.** El plan gratuito de Neon tiene 5 GB/mes de
-   salida; la tabla de transacciones se lee completa unas 90 veces y se acaba.
+1. **Cuota de transferencia.** La base principal tiene una cuota mensual de
+   salida; leer la tabla de transacciones completa unas pocas decenas de veces
+   bastaría para gastarla.
 2. **Cómputo.** Un monitor que sondee cada 5 minutos mantendría despierta la
-   base todo el día y agotaría las horas de cómputo del plan.
+   base todo el día y gastaría su cuota de cómputo.
 3. **Independencia.** Si Neon se cae, la página igual puede decir que la base
    principal no responde y que hay una copia verificada.
 

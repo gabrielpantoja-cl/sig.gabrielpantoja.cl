@@ -21,9 +21,9 @@ Preferred channels (in order of preference):
 1. **GitHub private vulnerability report**: go to the repo's
    [Security tab](../../security/advisories/new) → "Report a vulnerability".
    This keeps the report confidential and routes it to the maintainer.
-2. **Direct email** to the maintainer: check the commit history
-   (`git log -1 --format='%an <%ae>'`) for the latest committer and use the
-   address published on <https://gabrielpantoja.cl>.
+2. **Direct contact** with the maintainer through the channel published on
+   <https://gabrielpantoja.cl>, only if the private report above is not an
+   option for you.
 
 Please include:
 

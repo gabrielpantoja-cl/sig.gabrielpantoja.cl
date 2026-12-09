@@ -48,6 +48,6 @@ configuración de seguridad, marcalo explícitamente abajo. -->
 - [ ] No agregué `NEXT_PUBLIC_` para credenciales ni otro secreto
 - [ ] Actualicé `docs/arquitectura-capas.md` y/o `docs/roadmap.md` si aplica
 - [ ] Si agregué una dependencia, justifiqué por qué y revisé que no tenga
-      CVEs已知
+      CVEs conocidos
 - [ ] El commit no incluye `.env.local`, screenshots de la raíz, ni
-      secretos de Bitwarden
+      secretos del gestor de contraseñas
