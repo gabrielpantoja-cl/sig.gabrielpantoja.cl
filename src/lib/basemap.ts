@@ -72,8 +72,12 @@ export type BasemapDef = {
 };
 
 /** Zoom máximo del mapa. Sobre `maxNativeZoom` de cada fondo, Leaflet
- *  reescala: mejor un tile borroso que un viewport vacío al cambiar de base. */
-export const MAP_MAX_ZOOM = 19;
+ *  reescala: mejor un tile borroso que un viewport vacío al cambiar de base.
+ *  22 y no 19: la ortoimagen de Esri se acaba en z19 en casi todo Chile, pero
+ *  para ajustar los vértices de un lote urbano hace falta acercarse más (Gaia
+ *  GPS llega a ~21,5 y Google Earth a ~21,7 sobre la misma imagen borrosa).
+ *  Los polígonos se dibujan en vectores y siguen nítidos a cualquier zoom. */
+export const MAP_MAX_ZOOM = 22;
 
 /**
  * Zoom mínimo: a 4 Chile continental entra completo en una pantalla vertical

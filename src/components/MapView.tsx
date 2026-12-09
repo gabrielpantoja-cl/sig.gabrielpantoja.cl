@@ -683,9 +683,10 @@ export default function MapView({
   // siempre vuelve al fondo del apilado — `reorderOverlays` no lo toca porque
   // vive en el tilePane, bajo todos los overlays.
   //
-  // `maxNativeZoom` por capa con un `maxZoom` común (MAP_MAX_ZOOM) es lo que
-  // evita el viewport en blanco al pasar de una base con z19 a OpenTopoMap,
-  // que se acaba en z17: Leaflet reescala el último nivel disponible.
+  // `maxNativeZoom` por capa con un `maxZoom` común (MAP_MAX_ZOOM, z22) es lo
+  // que evita el viewport en blanco al pasar de una base con z19 a
+  // OpenTopoMap, que se acaba en z17, y al acercarse más allá de z19: Leaflet
+  // reescala el último nivel disponible.
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;

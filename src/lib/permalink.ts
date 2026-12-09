@@ -24,7 +24,7 @@
  *   que un ROL o un monto puesto en un filtro no llega a la base.
  */
 
-import type { BasemapId } from '@/lib/basemap';
+import { MAP_MAX_ZOOM, type BasemapId } from '@/lib/basemap';
 import { parseDestinos, serializeDestinos } from '@/lib/destinos';
 import { esHexbinUnidad, type HexbinUnidad } from '@/lib/hexbins';
 import { esRelieveModo, type RelieveModo } from '@/lib/relieve';
@@ -131,7 +131,7 @@ export interface PermalinkDefaults {
  *  antártico sin aceptar basura. */
 const LAT_RANGE = [-90, 90] as const;
 const LNG_RANGE = [-180, 180] as const;
-const ZOOM_RANGE = [3, 19] as const;
+const ZOOM_RANGE = [3, MAP_MAX_ZOOM] as const;
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const AMOUNT_RE = /^\d{1,15}$/;

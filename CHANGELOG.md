@@ -25,6 +25,11 @@ versionado.
 
 ### Cambiado
 
+- **Más zoom: hasta el nivel 22** (antes 19), como Gaia GPS o Google Earth.
+  Un lote urbano de 15 m pasa de ocupar ~65 px a ~500 px en pantalla, lo
+  necesario para ajustar sus vértices. Sobre z19 la ortoimagen se amplía (no
+  hay más detalle en la fuente) y los polígonos siguen nítidos. El permalink
+  acepta el mismo rango.
 - **Volver al mapa es instantáneo.** Desde `/terminos`, `/privacidad` o
   `/estado`, el mapa reaparece sin pantalla de carga y en la misma vista
   (centro, zoom, capas y filtros): los datos ya descargados quedan en memoria

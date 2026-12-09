@@ -169,6 +169,11 @@ describe('parseView', () => {
     expect(parseView('-39.85,-73.24,14.6')).toEqual({ lat: -39.85, lng: -73.24, zoom: 15 });
   });
 
+  it('accepts the map maximum zoom, beyond the native z19 of the imagery', () => {
+    expect(parseView('-38.74047,-72.60396,22')).toEqual({ lat: -38.74047, lng: -72.60396, zoom: 22 });
+    expect(parseView('-38.74047,-72.60396,23')).toBeNull();
+  });
+
   it('rejects malformed or out-of-range views', () => {
     expect(parseView('-39.85,-73.24')).toBeNull();
     expect(parseView('-95,-73,10')).toBeNull();
