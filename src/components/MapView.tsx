@@ -295,6 +295,9 @@ export default function MapView({
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const clusterRef = useRef<L.MarkerClusterGroup | null>(null);
+  // Marcadores de un cluster construido con la capa apagada: se le entregan
+  // recién cuando entra al mapa (ver el efecto de build).
+  const pendingMarkersRef = useRef<{ group: L.MarkerClusterGroup; markers: L.Marker[] } | null>(null);
   const protectedRef = useRef<L.GeoJSON | null>(null);
   const urbanLimitRef = useRef<L.GeoJSON | null>(null);
   const comunasRef = useRef<L.GeoJSON | null>(null);
@@ -748,6 +751,11 @@ export default function MapView({
     if (!map || !cluster) return;
     if (showPoints && !map.hasLayer(cluster)) {
       map.addLayer(cluster);
+      const pending = pendingMarkersRef.current;
+      if (pending?.group === cluster) {
+        pendingMarkersRef.current = null;
+        cluster.addLayers(pending.markers);
+      }
       reorderOverlays();
     } else if (!showPoints && map.hasLayer(cluster)) {
       map.removeLayer(cluster);
@@ -852,12 +860,17 @@ export default function MapView({
 
     // El grupo debe estar en el mapa ANTES de addLayers: solo así markercluster
     // procesa por chunks (sin congelar el hilo principal ~3,5 s con 85k puntos)
-    // y emite chunkProgress. Si la capa está oculta al construir, igual
-    // construimos el grupo y dejamos clusterRef apuntando a él — el efecto de
-    // visibilidad arriba lo añadirá al mapa en el primer toggle a true.
-    if (showPoints) map.addLayer(group);
-    if (markers.length > 0) {
-      group.addLayers(markers);
+    // y emite chunkProgress. Si la capa está oculta al construir, NO se llama
+    // a addLayers: fuera del mapa markercluster hace `hasLayer` lineal por
+    // cada marcador sobre `_needsClustering` — O(n²), ~35 s de hilo principal
+    // congelado con 85k puntos al abrir un enlace sin `puntos`. Los marcadores
+    // quedan pendientes y el efecto de visibilidad los entrega (por chunks)
+    // cuando la capa se enciende.
+    if (showPoints) {
+      map.addLayer(group);
+      if (markers.length > 0) group.addLayers(markers);
+    } else if (markers.length > 0) {
+      pendingMarkersRef.current = { group, markers };
     }
     // Importante: cuando `points` aún es [] (primer mount antes de que el
     // fetch de /api/points resuelva, o el doble mount de StrictMode) NO
@@ -889,6 +902,7 @@ export default function MapView({
         _topClusterLevel?: { _recursivelyAddChildrenToMap: () => void };
       })._topClusterLevel;
       if (top) top._recursivelyAddChildrenToMap = () => {};
+      if (pendingMarkersRef.current?.group === group) pendingMarkersRef.current = null;
       if (clusterRef.current === group) {
         if (mapRef.current?.hasLayer(group)) {
           mapRef.current.removeLayer(group);
