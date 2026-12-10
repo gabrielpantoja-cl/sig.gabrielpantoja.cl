@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import type L from 'leaflet';
 import { predicadoFiltros } from '@/lib/filtros-cliente';
+import { teselasPedidas } from '@/lib/transacciones-manifest';
 import { fetchTilesManifest, TransaccionesLayer } from '@/lib/transacciones-tiles';
 
 /**
@@ -17,26 +18,6 @@ import { fetchTilesManifest, TransaccionesLayer } from '@/lib/transacciones-tile
 export type EstadoTeselas = 'off' | 'pendiente' | 'activa' | 'fallo';
 
 const DEBOUNCE_FILTRO_MS = 180;
-
-const CLAVE_SESION = 'sig:teselas';
-
-/**
- * El permalink reescribe la URL al cargar y borra `?teselas=1` antes de que el
- * mapa vuelva a montarse: el pedido queda guardado en la sesión de la pestaña.
- * `?teselas=0` lo apaga.
- */
-function teselasPedidas(): boolean {
-  if (process.env.NEXT_PUBLIC_TRANSACCIONES_TESELAS === '1') return true;
-  if (typeof window === 'undefined') return false;
-  const v = new URLSearchParams(window.location.search).get('teselas');
-  try {
-    if (v === '1') window.sessionStorage.setItem(CLAVE_SESION, '1');
-    if (v === '0') window.sessionStorage.removeItem(CLAVE_SESION);
-    return window.sessionStorage.getItem(CLAVE_SESION) === '1';
-  } catch {
-    return v === '1';
-  }
-}
 
 export function useTransaccionesTiles({
   mapRef,

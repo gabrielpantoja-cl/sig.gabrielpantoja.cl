@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseTilesManifest, propsAPunto, teselaOrigen } from '@/lib/transacciones-manifest';
+import { parseTilesManifest, propsAPunto, recordarTeselas, teselaOrigen } from '@/lib/transacciones-manifest';
 
 describe('parseTilesManifest', () => {
   const ok = { version: 1, token: '422459.20261123', count: 422459, file: 'transacciones-422459.20261123.pmtiles' };
@@ -28,5 +28,25 @@ describe('propsAPunto', () => {
     const p = propsAPunto({ id: 's-1', fuente: 's', montoUf: 1200.5, comuna: 'Pucón', rol: '12-3' }, -39.2, -71.9);
     expect(p).toMatchObject({ lat: -39.2, lng: -71.9, montoUf: 1200.5, monto: null, comuna: 'Pucón', rol: '12-3', fojas: null });
     expect(p).not.toHaveProperty('id');
+  });
+});
+
+describe('recordarTeselas', () => {
+  const almacen = () => {
+    const m = new Map<string, string>();
+    return { m, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) };
+  };
+  it('guarda ?teselas=1 y lo borra con ?teselas=0', () => {
+    const a = almacen();
+    recordarTeselas('?v=-39.8,-73.2,12&teselas=1', a);
+    expect(a.m.get('sig:teselas')).toBe('1');
+    recordarTeselas('?teselas=0', a);
+    expect(a.m.has('sig:teselas')).toBe(false);
+  });
+  it('no toca la sesión sin el parámetro', () => {
+    const a = almacen();
+    a.m.set('sig:teselas', '1');
+    recordarTeselas('?v=-39.8,-73.2,12', a);
+    expect(a.m.get('sig:teselas')).toBe('1');
   });
 });

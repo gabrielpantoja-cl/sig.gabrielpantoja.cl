@@ -61,3 +61,35 @@ export function propsAPunto(p: PropsTesela, lat: number, lng: number): MapPoint 
   };
 }
 
+
+const CLAVE_SESION = 'sig:teselas';
+
+/**
+ * Guarda en la sesión de la pestaña el pedido `?teselas=1` (o lo borra con
+ * `?teselas=0`). Se llama con la query con que se abrió la página, antes de
+ * que el permalink la reescriba con `replaceState`: el mapa carga después, en
+ * su propio chunk, y para entonces la URL ya no trae el parámetro.
+ */
+export function recordarTeselas(search: string, almacen?: Pick<Storage, 'setItem' | 'removeItem'>): void {
+  const v = new URLSearchParams(search).get('teselas');
+  if (v !== '1' && v !== '0') return;
+  try {
+    const s = almacen ?? window.sessionStorage;
+    if (v === '1') s.setItem(CLAVE_SESION, '1');
+    else s.removeItem(CLAVE_SESION);
+  } catch {
+    // sessionStorage bloqueado (modo privado estricto): sin vista previa.
+  }
+}
+
+/** Vista previa pedida: por entorno, por la URL actual o por la sesión. */
+export function teselasPedidas(): boolean {
+  if (process.env.NEXT_PUBLIC_TRANSACCIONES_TESELAS === '1') return true;
+  if (typeof window === 'undefined') return false;
+  recordarTeselas(window.location.search);
+  try {
+    return window.sessionStorage.getItem(CLAVE_SESION) === '1';
+  } catch {
+    return new URLSearchParams(window.location.search).get('teselas') === '1';
+  }
+}

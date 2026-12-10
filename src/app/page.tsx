@@ -56,6 +56,7 @@ import { montoParams, parsePermalink, type MontoUnidad, type PermalinkLayer, typ
 import type { RangoAnios } from '@/lib/anios';
 import { leerRam } from '@/lib/cbr-cache';
 import { vistaRecordada } from '@/lib/vista-sesion';
+import { recordarTeselas } from '@/lib/transacciones-manifest';
 
 // El RetroLoader de page.tsx cubre también la carga del módulo, así que el
 // dynamic no necesita fallback propio (evita dos loaders superpuestos).
@@ -133,7 +134,11 @@ let openingSearch: string | null = null;
 const subscribeNever = () => () => {};
 // Sin query en la URL (se volvió con «Volver al mapa»), se repone la última
 // vista de la pestaña (`lib/vista-sesion.ts`). Un permalink siempre gana.
-const getOpeningSearch = () => (openingSearch ??= window.location.search || vistaRecordada());
+// `?teselas=` se guarda aquí, antes de que el permalink reescriba la URL.
+const getOpeningSearch = () => {
+  if (openingSearch === null) recordarTeselas(window.location.search);
+  return (openingSearch ??= window.location.search || vistaRecordada());
+};
 const getServerSearch = () => '';
 
 /**
