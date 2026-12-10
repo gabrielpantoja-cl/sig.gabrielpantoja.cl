@@ -43,6 +43,20 @@ versionado.
   descarga como siempre. El mapa de calor reutiliza en memoria las vistas ya
   consultadas. Ningún endpoint ni cabecera de la API cambia.
 
+### Corregido
+
+- **Un enlace con «Compraventas» apagada ya no congela el navegador** (~35 s
+  con la barra en 3 %): con el grupo de marcadores fuera del mapa,
+  markercluster los agregaba sin dividir el trabajo y comparando cada uno
+  contra toda la lista. Ahora quedan en espera y se cargan por partes al
+  encender la capa.
+- **Vista previa `?teselas=1`: la pantalla de carga cuenta los puntos que se
+  dibujan.** El total sale de `tiles.json` (las teselas) y no de
+  `/api/dataset`; mientras llega, el contador queda neutro en vez de saltar de
+  una cifra a otra, y si `tiles.json` falla vuelve al total de siempre. El
+  modo normal y la API no cambian; las estadísticas siguen calculadas sobre el
+  conjunto de `/api/dataset`.
+
 ## [1.0.0] — 2026-12-06
 
 El contrato público de `/api/*` queda congelado.

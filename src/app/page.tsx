@@ -56,7 +56,8 @@ import { montoParams, parsePermalink, type MontoUnidad, type PermalinkLayer, typ
 import type { RangoAnios } from '@/lib/anios';
 import { leerRam } from '@/lib/cbr-cache';
 import { vistaRecordada } from '@/lib/vista-sesion';
-import { recordarTeselas } from '@/lib/transacciones-manifest';
+import { fetchTilesManifest, recordarTeselas, teselasPedidas } from '@/lib/transacciones-manifest';
+import { totalCargador, type ManifiestoCargador } from '@/lib/total-cargador';
 
 // El RetroLoader de page.tsx cubre también la carga del módulo, así que el
 // dynamic no necesita fallback propio (evita dos loaders superpuestos).
@@ -314,6 +315,21 @@ function SigApp({ initial }: { initial: PermalinkState }) {
     track('boot_skip', { pct: bootProgressRef.current });
   }, []);
   const handleLoaderGone = useCallback(() => setLoaderGone(true), []);
+
+  // Vista previa `?teselas=1`: el mapa dibuja el `.pmtiles`, así que la
+  // pantalla de carga cuenta el total de `tiles.json` (ver `totalCargador`).
+  // Solo cambia el contador: `/api/*`, la caché y el modo normal no se tocan.
+  const [manifiestoTeselas, setManifiestoTeselas] = useState<ManifiestoCargador>(() =>
+    !enCaliente && teselasPedidas() ? 'pendiente' : 'off',
+  );
+  useEffect(() => {
+    if (manifiestoTeselas !== 'pendiente') return;
+    const ctrl = new AbortController();
+    fetchTilesManifest(ctrl.signal).then((m) => {
+      if (!ctrl.signal.aborted) setManifiestoTeselas(m ?? 'fallo');
+    });
+    return () => ctrl.abort();
+  }, [manifiestoTeselas]);
 
   const debouncedQs = useDebounced(queryString, 400);
 
@@ -808,7 +824,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
     {!enCaliente && <RetroLoader
       progress={bootProgress}
       done={bootDone}
-      total={datasetCount}
+      total={totalCargador(manifiestoTeselas, datasetCount)}
       skipped={loaderSkipped}
       onSkip={handleSkipLoader}
       onGone={handleLoaderGone}
