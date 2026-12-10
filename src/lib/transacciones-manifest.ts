@@ -1,0 +1,63 @@
+import type { MapPoint } from '@/lib/types';
+
+/** Contrato de `tiles.json` y utilidades puras de la capa de transacciones (sin Leaflet, testeables en Node). */
+
+export const ZOOM_MAX_TESELAS = 14;
+/** `tiles.json` vigente. En desarrollo se puede apuntar a un servidor local con `NEXT_PUBLIC_TILES_URL`. */
+export const TILES_URL = process.env.NEXT_PUBLIC_TILES_URL || 'https://datos.gabrielpantoja.cl/sig/tiles.json';
+/** Carpeta del `.pmtiles`: la misma de `tiles.json`. */
+export const TILES_BASE = TILES_URL.slice(0, TILES_URL.lastIndexOf('/') + 1);
+
+export interface TilesManifest {
+  token: string;
+  count: number;
+  file: string;
+}
+
+const ARCHIVO = /^transacciones-(\d+\.\d+)\.pmtiles$/;
+
+/** Valida la forma de `tiles.json`; `null` si algo no calza (se usa la capa anterior). */
+export function parseTilesManifest(raw: unknown): TilesManifest | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const m = raw as Record<string, unknown>;
+  if (m.version !== 1 || typeof m.token !== 'string' || typeof m.file !== 'string') return null;
+  const match = ARCHIVO.exec(m.file);
+  if (!match || match[1] !== m.token) return null;
+  if (typeof m.count !== 'number' || !Number.isInteger(m.count) || m.count <= 0) return null;
+  return { token: m.token, count: m.count, file: m.file };
+}
+
+export async function fetchTilesManifest(signal?: AbortSignal): Promise<TilesManifest | null> {
+  try {
+    const r = await fetch(TILES_URL, { signal, cache: 'no-cache' });
+    return r.ok ? parseTilesManifest(await r.json()) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Tesela de origen para una tesela del mapa: la misma hasta z14, la z14 que la contiene sobre eso. */
+export function teselaOrigen(z: number, x: number, y: number) {
+  if (z <= ZOOM_MAX_TESELAS) return { z, x, y, escala: 1, ox: 0, oy: 0 };
+  const d = z - ZOOM_MAX_TESELAS;
+  const escala = 2 ** d;
+  const px = Math.floor(x / escala);
+  const py = Math.floor(y / escala);
+  return { z: ZOOM_MAX_TESELAS, x: px, y: py, escala, ox: x - px * escala, oy: y - py * escala };
+}
+
+export type PropsTesela = Record<string, string | number | boolean>;
+
+/** Atributos de la tesela → `MapPoint` (lo que esperan el popup y los filtros). */
+export function propsAPunto(p: PropsTesela, lat: number, lng: number): MapPoint {
+  const s = (k: string) => (typeof p[k] === 'string' ? (p[k] as string) : null);
+  const n = (k: string) => (typeof p[k] === 'number' ? (p[k] as number) : null);
+  return {
+    lat, lng,
+    monto: n('monto'), montoUf: n('montoUf'), anio: n('anio'),
+    comuna: s('comuna') ?? '', predio: s('predio'), superficie: n('superficie'), rol: s('rol'),
+    destino: s('destino'), fechaEscritura: s('fechaEscritura'), fechaInscripcion: s('fechaInscripcion'),
+    fojas: s('fojas'), numero: n('numero'), conservador: s('conservador'),
+  };
+}
+
