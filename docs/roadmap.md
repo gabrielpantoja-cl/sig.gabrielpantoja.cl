@@ -1,6 +1,6 @@
 # Roadmap del SIG de suelo: `sig.gabrielpantoja.cl`
 
-> Tablero de lo que viene. Última actualización: 2026-12-04 (v0.7.2).
+> Tablero de lo que viene. Última actualización: 2026-12-11 (v1.0.0).
 > Lo ya hecho está en [`CHANGELOG.md`](../CHANGELOG.md); el diseño de lo que está
 > en producción, en [`design-notes.md`](./design-notes.md).
 
@@ -11,11 +11,11 @@ rural**, la **ecoinformática** y la **conservación**: qué es cada predio, qu�
 restricciones tiene, qué ha cambiado en él y cuánto paga el mercado por predios
 comparables.
 
-## Estado actual (v0.7.2)
+## Estado actual (v1.0.0)
 
 | Grupo | En producción |
 |---|---|
-| Mercado | Compraventas, mapa de calor ($/m²), oficinas de Conservadores |
+| Mercado | Compraventas (~460 mil, curadas + SII, desde teselas PMTiles con anillos de conteo), mapa de calor ($/m²), oficinas de Conservadores |
 | Predio y normativa | Propiedades rurales CIREN (con búsqueda por ROL), zonificación PRC y PRI/PRM (normas de Temuco), límite urbano, límites comunales |
 | Suelo y coberturas | Suelos CIREN, catastro frutícola, recursos vegetacionales CONAF, NDVI Sentinel-2 |
 | Agua y conservación | Áreas protegidas, humedales MMA, red de drenaje DGA |
@@ -33,12 +33,13 @@ intercala (una por cada capa o función).
 | # | Qué | Por qué |
 |---|---|---|
 | 1 | 🔴 Cargar las capas oficiales en PostGIS (`db/capas.sql` + `npm run data:load:postgis`) | Sin ellas la ficha no responde comuna, límite urbano ni áreas protegidas |
-| 2 | 🔴 Filtros y estadísticas en el navegador desde el archivo diario de puntos | Cada filtro todavía consulta la base. Primer paso: agregados precalculados por región y comuna |
-| 3 | 🟡 Contrato público de `/api/*` (camino a `1.0.0`) | Hecho: inventario, OpenAPI y test de contrato ([api-contrato](./api-contrato.md)). Descarga completa resuelta con archivo estático (#9). Faltan decidir CORS para terceros (#1) y el destino de `stats`/`facets` (#6), confirmar la política de cambios y etiquetar `v1.0.0` |
+| 2 | 🔴 Estadísticas y facetas sin consultar la base | El mapa ya filtra sin la base (teselas: comuna, destino y año exactos bajo z12; todo desde z12), pero el panel de estadísticas, las facetas y el mapa de calor siguen consultando Neon con cada filtro. Siguiente paso: agregados precalculados por comuna, destino y año, publicados junto al `.pmtiles` |
+| 3 | 🟡 Revisar la concentración de ventas SII en Aysén | El anillo regional suma ~40 mil (Coyhaique 28 mil, Aysén 7 mil, Río Ibáñez 5 mil): descartar duplicados o subdivisiones contadas lote a lote antes de usarlo como comparable. Se revisa en el repo de la base |
 | 4 | 🟡 Cupos de consulta separados por costo (datos, imágenes, consultas) y tope por organismo | El cupo único de 60/min se agota con varias capas remotas |
 | 5 | 🟡 Dividir `LayersControl.tsx`, `MapView.tsx` y `page.tsx` | 1.880, 1.406 y 1.243 líneas |
 | 6 | 🟡 Normas urbanísticas de Valdivia y cotejo de las de Temuco | Ver [plan IPT](./planes/plan-ipt.md) |
-| 7 | 🟢 Humo end-to-end con Playwright | Protege el export PNG y las capas remotas |
+| 7 | 🟢 Humo end-to-end con Playwright | Protege el export PNG, las capas remotas y los anillos de transacciones (tooltip con conteo, aviso de filtros bajo z12) |
+| 8 | 🟢 Tesela z12 más pesada: 1,35 MB (centro de Santiago) | `alta` va completa desde z12. Si pesa en celular, adelgazar `alta` en z12 o empezar los puntos en z13 (`docs/teselas-transacciones.md`) |
 
 ## Capas y fuentes
 
@@ -168,7 +169,7 @@ Por orden, no por fecha. El activo es el primero con ítems abiertos.
 | | Objetivo | Piezas principales |
 |---|---|---|
 | **H1** (activo) | Cimientos sanos | Deuda 🔴/🟡, E2E, ficha de capa declarativa |
-| **H2** | Datos que escalan | GeoJSON a almacenamiento externo y PMTiles (solo capas redistribuibles), COG, GeoParquet descargable, evaluar MapLibre |
+| **H2** | Datos que escalan | Hecho: transacciones en PMTiles con caché en la CDN. Falta: GeoJSON a almacenamiento externo y PMTiles para las demás capas redistribuibles, COG, GeoParquet descargable, evaluar MapLibre |
 | **H3** | Del visor al análisis | Ficha del predio completa, comparables, perfil de elevación, buffers |
 | **H4** | Tiempo y cambio | Selector temporal, detección de cambio, nativo vs. plantación por fenología, comparador deslizante |
 | **H5** | Modelos y comunidad | Modelo de valor explicable con validación espacial, métricas de paisaje, API `1.0.0`, DOI, inglés |

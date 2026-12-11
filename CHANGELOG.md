@@ -45,6 +45,11 @@ versionado.
   Bajo el zoom 12 los conteos vienen precalculados por comuna, destino y año (`docs/teselas-transacciones.md`),
   exactos con esos filtros; con filtros de monto o superficie el mapa avisa que el filtro exacto se aplica
   desde el zoom 12. El PNG exportado incluye los anillos.
+  Medido en producción (2026-12-11, escritorio): vista lista en ~4–5 s, 1–7 MB descargados, ≤ 75 ms de tareas
+  largas y 8–67 MB de memoria, contra 5,8 s, 10,7 MB, 2,4 s y 386 MB del clúster.
+- **Teselas regeneradas con conteos** (`462093.202612111323`, 76 MB, antes 99 MB): capa `grupos` (z4–11) y
+  `alta` completa (z12–14) en lugar de la muestra adelgazada, validadas contra la vista de la base. El
+  `.pmtiles` ahora se sirve desde la caché de la CDN (`HIT`).
 - **Teselas por defecto.** La capa de transacciones sale del `.pmtiles` publicado y ya no se descarga el conjunto
   de puntos al navegador (con 460 mil serían ~130 MB). `?teselas=0` vuelve al clúster en la pestaña y
   `NEXT_PUBLIC_TRANSACCIONES_TESELAS=0` lo hace en todo el despliegue. Si `tiles.json` falla, el mapa vuelve solo

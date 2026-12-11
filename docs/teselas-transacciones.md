@@ -98,7 +98,11 @@ El publicador no debe escribir `tiles.json` si falla alguna:
 2. En cada feature de `grupos`: la suma de los conteos de `pares` es `n`, y
    `pares` respeta el formato (el mapa descarta entera una feature con `pares`
    mal formado).
-3. En z12: el número de features de `alta` (sin contar el buffer) es `count`.
+3. En z12, z13 y z14: el número de features de `alta` sin contar el buffer
+   (coordenadas en `[0, extent)`) es `count`, sin `id` repetidos. tippecanoe
+   puede dejar un punto en `-1` de una tesela y en `extent` de la vecina: el
+   mapa lo descarta en ambas. Corre hacia adentro (1 unidad, menos de 2,5 m en
+   z12) toda coordenada a menos de una unidad de un borde.
 4. Ninguna celda de `grupos` mezcla dos comunas.
 
 ## Generación de referencia
@@ -123,4 +127,18 @@ Cualquier herramienta sirve si cumple el contrato. Con tippecanoe:
 `.pmtiles` con `Cache-Control: public, max-age=31536000, immutable` (el nombre
 cambia con cada publicación); `tiles.json` con caché corta. El cliente pide
 rangos (`Range`) del archivo: la CDN delante del almacenamiento debe
-cachearlos.
+cachearlos. La extensión `.pmtiles` no se cachea por defecto en Cloudflare:
+hace falta una Cache Rule (host del bucket y ruta que termina en `.pmtiles`,
+elegible para caché, TTL del `Cache-Control` de origen), con `tiles.json`
+fuera de ella. La primera petición en cada centro de datos sale `MISS` y trae
+el archivo completo; las siguientes, `HIT`. El CORS del bucket expone
+`ETag`, `Content-Range`, `Content-Length` y `Accept-Ranges` y responde con
+`Vary: Origin`.
+
+Verificación (la segunda petición debe dar `206` y `HIT`):
+
+```sh
+F=$(curl -s https://datos.gabrielpantoja.cl/sig/tiles.json | jq -r .file)
+for i in 1 2; do curl -s -o /dev/null -D - -H 'Range: bytes=0-16383' \
+  "https://datos.gabrielpantoja.cl/sig/$F" | grep -iE 'HTTP/|cf-cache-status'; done
+```
