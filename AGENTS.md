@@ -130,6 +130,7 @@ The update monitor triggers on `BUILD_ID`, so un-bumped deploys still notify.
 - `docs/arquitectura-capas.md` — layer catalog + recipe for a new layer (READ before adding one)
 - `docs/estado.md` — `/estado` and `/api/health`: data source, levels, why they never query Neon
 - `docs/estadisticas.md` — how the stats panel is computed (READ before touching `/api/stats` or `StatsFields`)
+- `docs/teselas-transacciones.md` — `.pmtiles` contract with the publisher (`grupos` z4–11, `alta` z12–14, validation)
 - `docs/fuentes-gis-chile.md` — catalog of official Chilean GIS sources and verified endpoints
 - `docs/roadmap.md` — current state and prioritized backlog (board, under 400 lines; done work goes to `CHANGELOG.md`)
 - `docs/planes/` — plans in progress (heat map, IPT zoning, report sheets, KML labels); once done, summarise in `design-notes.md` and delete

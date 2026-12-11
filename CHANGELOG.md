@@ -38,6 +38,13 @@ versionado.
 
 ### Cambiado
 
+- **Vuelven los anillos con conteo en la capa de transacciones.** Las teselas se dibujan como el clúster de
+  antes: anillos carmesí cuyo tamaño crece con la cantidad, tooltip «N transacciones» al pasar el puntero, clic
+  que acerca el mapa y, desde el zoom 18, cada transacción suelta con su ficha. Sin bajar el conjunto completo
+  al navegador: un solo canvas por vista, ~15 MB de memoria y sin bloqueos del hilo principal en escritorio.
+  Bajo el zoom 12 los conteos vienen precalculados por comuna, destino y año (`docs/teselas-transacciones.md`),
+  exactos con esos filtros; con filtros de monto o superficie el mapa avisa que el filtro exacto se aplica
+  desde el zoom 12. El PNG exportado incluye los anillos.
 - **Teselas por defecto.** La capa de transacciones sale del `.pmtiles` publicado y ya no se descarga el conjunto
   de puntos al navegador (con 460 mil serían ~130 MB). `?teselas=0` vuelve al clúster en la pestaña y
   `NEXT_PUBLIC_TRANSACCIONES_TESELAS=0` lo hace en todo el despliegue. Si `tiles.json` falla, el mapa vuelve solo

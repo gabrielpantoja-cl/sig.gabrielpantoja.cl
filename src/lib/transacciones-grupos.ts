@@ -19,13 +19,14 @@ export const ZOOM_PUNTOS = 12;
 /** Desde este zoom no se agrupa: cada transacción es un punto (como el clúster de antes). */
 export const ZOOM_SUELTOS = 18;
 /**
- * Celda de agrupamiento en píxeles del zoom entero vigente. 64 divide a 256:
+ * Celda de agrupamiento en píxeles del zoom entero vigente. 128 divide a 256:
  * cada celda cae entera dentro de UNA tesela, así que un grupo está completo
- * apenas llega su tesela y no cambia al arrastrar el mapa.
+ * apenas llega su tesela y no cambia al arrastrar el mapa. Da la densidad del
+ * clúster anterior (`maxClusterRadius: 65`, grupos de ~130 px).
  */
-export const CELDA_PX = 64;
-/** Dos grupos de celdas vecinas a menos de esto se funden (evita anillos encimados). */
-export const FUSION_PX = 40;
+export const CELDA_PX = 128;
+/** Dos grupos de celdas vecinas a menos de esto se funden (evita anillos encimados: el mayor mide 56 px). */
+export const FUSION_PX = 64;
 
 /* ---------- Teselas: posición y buffer ---------- */
 
