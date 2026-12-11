@@ -45,6 +45,7 @@ import {
 import { CBR_POINT_COLOR, cbrClusterSvg, cbrPinSvg } from '@/lib/cbr-points';
 import { FallbackTileLayer } from '@/lib/tile-fallback';
 import { useTransaccionesTiles } from '@/components/map/useTransaccionesTiles';
+import type { TransaccionesLayer } from '@/lib/transacciones-tiles';
 import { useStaticGeoJsonLayer } from '@/components/map/useStaticGeoJsonLayer';
 import { useHexbinLayer, type HexbinSamples } from '@/components/map/useHexbinLayer';
 import { useNdviVisualLayer } from '@/components/map/useNdviVisualLayer';
@@ -296,6 +297,8 @@ export default function MapView({
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<L.Map | null>(null);
   const clusterRef = useRef<L.MarkerClusterGroup | null>(null);
+  // Capa de transacciones desde teselas (modo por defecto): un canvas propio en el overlayPane.
+  const teselasCapaRef = useRef<TransaccionesLayer | null>(null);
   // Marcadores de un cluster construido con la capa apagada: se le entregan
   // recién cuando entra al mapa (ver el efecto de build).
   const pendingMarkersRef = useRef<{ group: L.MarkerClusterGroup; markers: L.Marker[] } | null>(null);
@@ -535,6 +538,7 @@ export default function MapView({
     jurisdiccionRef.current?.bringToFront();
     for (const layer of kmlRef.current.values()) layer.bringToFront();
     clusterRef.current?.bringToFront();
+    teselasCapaRef.current?.bringToFront();
   }, []);
 
   // Initialize the map once.
@@ -746,10 +750,15 @@ export default function MapView({
   // capa esté oculta al boot), y asigna clusterRef; éste sólo añade o quita el
   // cluster del mapa cuando showPoints cambia. Los ~74k marcadores se conservan
   // entre toggles: nada se reconstruye.
-  // Vista previa de la capa de teselas (PMTiles, `?teselas=1`): mientras está
-  // pendiente o activa reemplaza al cluster; si su manifiesto falla, vuelve el
-  // cluster de siempre.
-  const teselas = useTransaccionesTiles({ mapRef, showPoints, filtrosQs: hexbinFiltersQs });
+  // Capa de teselas (PMTiles, modo por defecto): mientras está pendiente o
+  // activa reemplaza al cluster; si su manifiesto falla, vuelve el cluster.
+  const teselas = useTransaccionesTiles({
+    mapRef,
+    capaRef: teselasCapaRef,
+    showPoints,
+    filtrosQs: hexbinFiltersQs,
+    reorderOverlays,
+  });
   const sinCluster = teselas.estado === 'pendiente' || teselas.estado === 'activa';
 
   useEffect(() => {
@@ -1424,11 +1433,21 @@ export default function MapView({
   // `data-basemap-blank` reemplaza el gris de fábrica de Leaflet cuando no hay
   // capa de tiles («Sin fondo»).
   return (
-    <div
-      ref={containerRef}
-      data-basemap={basemapFilterKey(basemap, isDark)}
-      data-basemap-blank={getBasemap(basemap).url === null ? 'true' : undefined}
-      className="h-full w-full"
-    />
+    <>
+      <div
+        ref={containerRef}
+        data-basemap={basemapFilterKey(basemap, isDark)}
+        data-basemap-blank={getBasemap(basemap).url === null ? 'true' : undefined}
+        className="h-full w-full"
+      />
+      {teselas.aviso && (
+        <div
+          role="status"
+          className="pointer-events-none absolute bottom-8 left-1/2 z-(--z-map-overlay) w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 rounded-full border border-border bg-[var(--background)]/95 px-3 py-1.5 text-center text-xs leading-snug text-muted-foreground shadow-lg backdrop-blur"
+        >
+          {teselas.aviso}
+        </div>
+      )}
+    </>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, type RefObject } from 'react';
+import { clicConsumido } from '@/lib/clic-consumido';
 import L from 'leaflet';
 import type { Feature, Geometry } from 'geojson';
 import { lecturaCursor } from '@/lib/coordenadas';
@@ -128,7 +129,7 @@ export function usePointQuery({
     };
 
     const onClick = (e: L.LeafletMouseEvent) => {
-      if (popupOpenedThisTurn || measureActiveRef.current) return;
+      if (popupOpenedThisTurn || measureActiveRef.current || clicConsumido(e.originalEvent)) return;
       const flags = flagsRef.current;
       const latlng = e.latlng;
       const zoom = map.getZoom();

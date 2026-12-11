@@ -110,3 +110,48 @@ export const cbrPinSvg = (color: string = CBR_POINT_COLOR): string =>
   `fill="${color}" stroke="#fff" stroke-width="2"/>` +
   `<circle cx="12" cy="12" r="4" fill="#fff"/>` +
   `</svg>`;
+
+/** Radio del punto suelto de la capa de teselas según el zoom (sin agrupar). */
+export function cbrDotRadius(zoom: number): number {
+  return zoom >= 12 ? 4 : zoom >= 9 ? 3 : 2.5;
+}
+
+/**
+ * Anillo de un grupo pintado en un canvas: el mismo del SVG de `cbrClusterSvg`
+ * (velo interior carmesí, trazo de 2 px, sin halo ni texto). Lo usan la capa
+ * de teselas en vivo y el PNG, así ambos salen idénticos.
+ */
+export function paintCbrRing(ctx: CanvasRenderingContext2D, x: number, y: number, count: number): number {
+  const radius = cbrClusterRadius(count);
+  ctx.save();
+  try {
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fillStyle = CBR_POINT_COLOR;
+    ctx.globalAlpha = CBR_CLUSTER_FILL_OPACITY;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.lineWidth = CBR_CLUSTER_STROKE_WIDTH;
+    ctx.strokeStyle = CBR_POINT_COLOR;
+    ctx.stroke();
+  } finally {
+    ctx.restore();
+  }
+  return radius;
+}
+
+/** Punto suelto: relleno carmesí con borde blanco (el estilo de la capa de teselas). */
+export function paintCbrDot(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number): void {
+  ctx.save();
+  try {
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.fillStyle = CBR_POINT_COLOR;
+    ctx.fill();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+    ctx.stroke();
+  } finally {
+    ctx.restore();
+  }
+}

@@ -48,13 +48,7 @@ import L from 'leaflet';
 import 'leaflet.markercluster';
 import { NDVI_VISUAL_ATTRIBUTION } from '@/lib/ndvi-visual';
 import { FUENTE_TRANSACCIONES } from '@/lib/fuente-datos';
-import {
-  CBR_CLUSTER_FILL_OPACITY,
-  CBR_CLUSTER_STROKE_WIDTH,
-  CBR_POINT_COLOR,
-  cbrClusterRadius,
-  cbrPinSvg,
-} from '@/lib/cbr-points';
+import { cbrPinSvg, paintCbrRing } from '@/lib/cbr-points';
 import { formatoEscala } from '@/lib/medicion';
 import { FallbackTileLayer, type TileSource } from '@/lib/tile-fallback';
 import {
@@ -465,25 +459,7 @@ function drawClusterBubble(
   pos: L.Point,
   count: number,
 ): void {
-  const radius = cbrClusterRadius(count);
-  ctx.save();
-  try {
-    ctx.beginPath();
-    ctx.arc(pos.x, pos.y, radius, 0, Math.PI * 2);
-
-    // 1. Velo interior: deja leer el mapa de fondo pero marca el área.
-    ctx.fillStyle = CBR_POINT_COLOR;
-    ctx.globalAlpha = CBR_CLUSTER_FILL_OPACITY;
-    ctx.fill();
-    ctx.globalAlpha = 1;
-
-    // 2. Anillo principal carmesí, sin halo blanco.
-    ctx.lineWidth = CBR_CLUSTER_STROKE_WIDTH;
-    ctx.strokeStyle = CBR_POINT_COLOR;
-    ctx.stroke();
-  } finally {
-    ctx.restore();
-  }
+  paintCbrRing(ctx, pos.x, pos.y, count);
 }
 
 /* ---------- Marco: norte + escala + atribuciones ---------- */
