@@ -1,6 +1,7 @@
 import { FUENTE_TRANSACCIONES } from '@/lib/fuente-datos';
 import { enforce, corsHeaders, apiError } from '@/lib/security';
 import { getSql } from '@/lib/neon';
+import { parseTilesManifest, TILES_URL } from '@/lib/transacciones-manifest';
 import {
   DATASET_MAX_AGE_S,
   datasetToken,
@@ -8,19 +9,33 @@ import {
 } from '@/lib/dataset';
 
 /**
- * GET /api/dataset — huella del conjunto CBR geolocalizado.
+ * GET /api/dataset — huella del conjunto de transacciones publicado.
  *
- * Es la pieza que destraba la caché de `/api/points` (~31 MB, `s-maxage=3600`)
- * sin renunciar a ella: el cliente pide esta respuesta de ~80 bytes, la
- * adjunta como `?ds=<token>` al resto de las rutas de datos y, cuando entra
- * una carga nueva, el token cambia y esas rutas pasan solas a una clave de
- * caché nueva. Ver `lib/dataset.ts` para el razonamiento completo.
+ * Es la pieza que destraba la caché de las rutas de datos sin renunciar a
+ * ella: el cliente pide esta respuesta de ~80 bytes, la adjunta como
+ * `?ds=<token>` al resto de las rutas y, cuando se publica un conjunto nuevo,
+ * el token cambia y esas rutas pasan solas a una clave de caché nueva. Ver
+ * `lib/dataset.ts`.
  *
- * `max("updatedAt")` recorre la tabla (no hay índice por esa columna y
- * `web_readonly` no puede crearlo), ~165 ms en caliente sobre 130k filas. Por
- * eso la respuesta se cachea 30 s en el borde: el costo real es una consulta
- * cada medio minuto por región, no una por pestaña.
+ * Desde G4 el conjunto es la vista `referenciales_todas` (curadas + SII) y el
+ * token es el de la publicación de teselas vigente (`tiles.json`): no despierta
+ * Neon y calza con lo que el mapa dibuja. Si `tiles.json` no responde, se
+ * consulta la vista (conteo + última escritura sobre las curadas).
  */
+
+async function desdeTeselas(): Promise<{ token: string; count: number; updated: string | null } | null> {
+  try {
+    const r = await fetch(TILES_URL, { next: { revalidate: DATASET_MAX_AGE_S } });
+    if (!r.ok) return null;
+    const raw = (await r.json()) as Record<string, unknown>;
+    const m = parseTilesManifest(raw);
+    if (!m) return null;
+    const gen = typeof raw.generatedAt === 'string' ? toIso(raw.generatedAt) : null;
+    return { token: m.token, count: m.count, updated: gen };
+  } catch {
+    return null;
+  }
+}
 
 export async function OPTIONS(req: Request) {
   return new Response(null, { status: 204, headers: corsHeaders(req) });
@@ -42,30 +57,36 @@ export async function GET(req: Request) {
   const headers = corsHeaders(req);
 
   try {
-    const sql = getSql();
-    // Mismo recorte que `buildFilters` sin filtros: solo lo que el mapa dibuja.
-    // Si una carga deja filas sin georreferenciar, el token no se mueve — y es
-    // correcto que no se mueva: `/api/points` tampoco las devolvería.
-    const rows = (await sql.query(
-      `SELECT count(*)::int AS n,
-              max("updatedAt") AS updated,
-              max("createdAt") AS created
-       FROM referenciales
-       WHERE lat IS NOT NULL AND lng IS NOT NULL`,
-    )) as Record<string, unknown>[];
-
-    const row = rows[0] ?? {};
-    const count = Number(row.n ?? 0);
-    // Un ETL que inserta sin tocar `updatedAt` deja `createdAt` como única
-    // señal; se toma la más reciente de las dos.
-    const updatedAt = toIso(row.updated);
-    const createdAt = toIso(row.created);
-    const updated = !updatedAt ? createdAt
-      : !createdAt ? updatedAt
-      : (updatedAt > createdAt ? updatedAt : createdAt);
+    const publicado = await desdeTeselas();
+    let token: string;
+    let count: number;
+    let updated: string | null;
+    if (publicado) {
+      ({ token, count, updated } = publicado);
+    } else {
+      const sql = getSql();
+      // Mismo recorte que `buildFilters` sin filtros: solo lo que el mapa dibuja.
+      const rows = (await sql.query(
+        `SELECT (SELECT count(*)::int FROM referenciales_todas
+                  WHERE lat IS NOT NULL AND lng IS NOT NULL) AS n,
+                max("updatedAt") AS updated,
+                max("createdAt") AS created
+         FROM referenciales`,
+      )) as Record<string, unknown>[];
+      const row = rows[0] ?? {};
+      count = Number(row.n ?? 0);
+      // Un ETL que inserta sin tocar `updatedAt` deja `createdAt` como única
+      // señal; se toma la más reciente de las dos.
+      const updatedAt = toIso(row.updated);
+      const createdAt = toIso(row.created);
+      updated = !updatedAt ? createdAt
+        : !createdAt ? updatedAt
+        : (updatedAt > createdAt ? updatedAt : createdAt);
+      token = datasetToken(count, updated);
+    }
 
     const body: DatasetVersion = {
-      token: datasetToken(count, updated),
+      token,
       count,
       updated,
       fuente: FUENTE_TRANSACCIONES,

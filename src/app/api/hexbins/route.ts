@@ -121,7 +121,7 @@ export async function GET(req: Request) {
          SELECT ST_Transform(ST_SetSRID(ST_MakePoint(lng, lat), 4326), 3857) AS g,
                 ${montoCol}::float8 / "superficieTerreno" AS ppm2,
                 ${montoCol}::float8 AS monto
-         FROM referenciales
+         FROM referenciales_todas
          WHERE ${where}
            AND ${montoCol} IS NOT NULL
            AND "superficieTerreno" > 0

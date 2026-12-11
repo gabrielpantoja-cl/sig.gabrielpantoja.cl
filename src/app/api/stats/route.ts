@@ -86,7 +86,7 @@ export async function GET(req: Request) {
          (percentile_cont(0.5) WITHIN GROUP (ORDER BY ${RATIO_UF_M2})
             FILTER (WHERE ${HAS_UF_M2})
          )::float8 AS uf_m2_mediana
-       FROM referenciales
+       FROM referenciales_todas
        WHERE ${where}`,
       params,
     )) as Record<string, unknown>[];

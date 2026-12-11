@@ -316,9 +316,9 @@ function SigApp({ initial }: { initial: PermalinkState }) {
   }, []);
   const handleLoaderGone = useCallback(() => setLoaderGone(true), []);
 
-  // Vista previa `?teselas=1`: el mapa dibuja el `.pmtiles`, así que la
-  // pantalla de carga cuenta el total de `tiles.json` (ver `totalCargador`).
-  // Solo cambia el contador: `/api/*`, la caché y el modo normal no se tocan.
+  // Capa de teselas (modo por defecto desde G4): el mapa dibuja el `.pmtiles`,
+  // así que la pantalla de carga cuenta el total de `tiles.json` (ver
+  // `totalCargador`) y no se descarga el conjunto de puntos (`sinPuntos`).
   const [manifiestoTeselas, setManifiestoTeselas] = useState<ManifiestoCargador>(() =>
     !enCaliente && teselasPedidas() ? 'pendiente' : 'off',
   );
@@ -332,6 +332,11 @@ function SigApp({ initial }: { initial: PermalinkState }) {
   }, [manifiestoTeselas]);
 
   const debouncedQs = useDebounced(queryString, 400);
+  // Con la capa de teselas (modo por defecto) el mapa no necesita el conjunto
+  // de puntos. Solo se piden los de una comuna elegida, para encuadrarla
+  // (`encuadre`, más abajo). Si `tiles.json` falla, vuelve el clúster completo.
+  const teselasActivas = manifiestoTeselas !== 'off' && manifiestoTeselas !== 'fallo';
+  const sinPuntos = teselasActivas && !new URLSearchParams(debouncedQs).get('comuna');
 
   const {
     facets,
@@ -366,7 +371,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
       booting.current = false;
       setBootDone(true);
     },
-  });
+  }, { sinPuntos });
 
   // El mapa de calor agrega la MISMA tabla en Neon por viewport y se cachea
   // igual en el borde: sin el token del conjunto quedaría mostrando medianas
@@ -1103,7 +1108,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
               {bootDone ? (
                 <>
                   <span aria-hidden="true" className="mr-1 text-primary">✓</span>
-                  {fmtInt(points.length)} transacciones cargadas
+                  {fmtInt(totalCargador(manifiestoTeselas, datasetCount) ?? points.length)} transacciones cargadas
                 </>
               ) : (
                 <>

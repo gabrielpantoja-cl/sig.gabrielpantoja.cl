@@ -12,6 +12,8 @@ const request = () => new Request('http://localhost/api/dataset', {
 
 describe('GET /api/dataset', () => {
   beforeEach(() => {
+    // Sin tiles.json (sin red): la ruta cae a la consulta de la vista, que es lo que se prueba aquí.
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('sin red en tests'); }));
     query.mockReset();
   });
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseTilesManifest, propsAPunto, recordarTeselas, teselaOrigen } from '@/lib/transacciones-manifest';
+import { parseTilesManifest, propsAOrigen, propsAPunto, recordarTeselas, teselaOrigen } from '@/lib/transacciones-manifest';
 
 describe('parseTilesManifest', () => {
   const ok = { version: 1, token: '422459.20261123', count: 422459, file: 'transacciones-422459.20261123.pmtiles' };
@@ -36,17 +36,26 @@ describe('recordarTeselas', () => {
     const m = new Map<string, string>();
     return { m, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) };
   };
-  it('guarda ?teselas=1 y lo borra con ?teselas=0', () => {
+  it('guarda ?teselas=0 (clúster) y lo borra con ?teselas=1 (vuelve al defecto)', () => {
     const a = almacen();
-    recordarTeselas('?v=-39.8,-73.2,12&teselas=1', a);
-    expect(a.m.get('sig:teselas')).toBe('1');
-    recordarTeselas('?teselas=0', a);
+    recordarTeselas('?v=-39.8,-73.2,12&teselas=0', a);
+    expect(a.m.get('sig:teselas')).toBe('0');
+    recordarTeselas('?teselas=1', a);
     expect(a.m.has('sig:teselas')).toBe(false);
   });
   it('no toca la sesión sin el parámetro', () => {
     const a = almacen();
-    a.m.set('sig:teselas', '1');
+    a.m.set('sig:teselas', '0');
     recordarTeselas('?v=-39.8,-73.2,12', a);
-    expect(a.m.get('sig:teselas')).toBe('1');
+    expect(a.m.get('sig:teselas')).toBe('0');
+  });
+});
+
+describe('propsAOrigen', () => {
+  it('lee fuente, calidad, corrección e id de la tesela', () => {
+    expect(propsAOrigen({ id: 's-9', fuente: 's', calidad: 4, corregida: true }))
+      .toEqual({ id: 's-9', fuente: 'sii', calidad: 4, corregida: true });
+    expect(propsAOrigen({ id: 'abc-uuid', fuente: 'c' }))
+      .toEqual({ id: 'abc-uuid', fuente: 'curada', calidad: null, corregida: false });
   });
 });

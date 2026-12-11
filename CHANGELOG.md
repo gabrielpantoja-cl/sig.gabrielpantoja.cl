@@ -23,7 +23,27 @@ versionado.
 
 ## No publicado
 
+### Añadido
+
+- **El mapa muestra el universo completo de transacciones**, unas 460 mil (antes 215 mil): los registros curados
+  más las compraventas del SII con punto exacto del predio. Lo hace en una sola vista de la base
+  (`referenciales_todas`), que también leen `/api/points`, `/api/stats`, `/api/facets`, `/api/hexbins`,
+  `/api/export` y el análisis del predio. El contrato de `/api/*` no cambia: mismas columnas y mismos tipos.
+- **Origen y calidad en la ficha de cada punto:**
+  - «Registro curado»;
+  - «SII · precio contrastado con el avalúo fiscal»;
+  - «SII · precio sin contraste con el avalúo»;
+  - «con corrección», cuando un valor se corrigió. La nota de la corrección y los ROL de una venta conjunta
+    vienen de la ruta interna `/api/transaccion`.
+
 ### Cambiado
+
+- **Teselas por defecto.** La capa de transacciones sale del `.pmtiles` publicado y ya no se descarga el conjunto
+  de puntos al navegador (con 460 mil serían ~130 MB). `?teselas=0` vuelve al clúster en la pestaña y
+  `NEXT_PUBLIC_TRANSACCIONES_TESELAS=0` lo hace en todo el despliegue. Si `tiles.json` falla, el mapa vuelve solo
+  al clúster.
+- **`/api/dataset` toma el token de la publicación de teselas** (`tiles.json`) y no despierta la base. Si
+  `tiles.json` no responde, cuenta sobre la vista.
 
 - **Más zoom: hasta el nivel 22** (antes 19), como Gaia GPS o Google Earth.
   Un lote urbano de 15 m pasa de ocupar ~65 px a ~500 px en pantalla, lo

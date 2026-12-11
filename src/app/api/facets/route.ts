@@ -22,7 +22,7 @@ export async function GET(req: Request) {
     const sql = getSql();
 
     const comunaRows = (await sql.query(
-      `SELECT DISTINCT comuna FROM referenciales
+      `SELECT DISTINCT comuna FROM referenciales_todas
        WHERE comuna IS NOT NULL AND comuna <> ''
        ORDER BY comuna`,
     )) as Record<string, unknown>[];
@@ -33,7 +33,7 @@ export async function GET(req: Request) {
          max(EXTRACT(YEAR FROM COALESCE(fechaescritura, "fechaInscripcion")))::int AS max_anio,
          min(monto)::float8 AS min_monto,
          max(monto)::float8 AS max_monto
-       FROM referenciales
+       FROM referenciales_todas
        WHERE lat IS NOT NULL AND lng IS NOT NULL`,
     )) as Record<string, unknown>[];
 
@@ -43,7 +43,7 @@ export async function GET(req: Request) {
       `SELECT comuna,
          EXTRACT(YEAR FROM COALESCE(fechaescritura, "fechaInscripcion"))::int AS anio,
          count(*)::int AS n
-       FROM referenciales
+       FROM referenciales_todas
        WHERE lat IS NOT NULL AND lng IS NOT NULL
          AND comuna IS NOT NULL AND comuna <> ''
          AND COALESCE(fechaescritura, "fechaInscripcion") IS NOT NULL
@@ -59,7 +59,7 @@ export async function GET(req: Request) {
     // by the filter, so they are not offered.
     const destinoRows = (await sql.query(
       `SELECT comuna, destino, count(*)::int AS n
-       FROM referenciales
+       FROM referenciales_todas
        WHERE lat IS NOT NULL AND lng IS NOT NULL
          AND comuna IS NOT NULL AND comuna <> ''
          AND destino ~ '^[A-Z]$'

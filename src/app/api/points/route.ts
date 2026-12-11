@@ -50,7 +50,7 @@ export async function GET(req: Request) {
                 fechaescritura::text AS "fechaEscritura",
                 "fechaInscripcion"::text AS "fechaInscripcion",
                 fojas, numero, "conservadorId"
-         FROM referenciales
+         FROM referenciales_todas
          WHERE ${where}
          ORDER BY COALESCE(fechaescritura, "fechaInscripcion") DESC NULLS LAST,
                   anio DESC NULLS LAST

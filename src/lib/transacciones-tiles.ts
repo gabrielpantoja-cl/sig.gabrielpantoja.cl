@@ -6,7 +6,15 @@ import { CBR_POINT_COLOR } from '@/lib/cbr-points';
 import { buildPopup } from '@/lib/map-popups';
 import type { PuntoFiltrable } from '@/lib/filtros-cliente';
 import type { MapPoint } from '@/lib/types';
-import { propsAPunto, teselaOrigen, TILES_BASE, type PropsTesela, type TilesManifest } from '@/lib/transacciones-manifest';
+import {
+  propsAOrigen,
+  propsAPunto,
+  teselaOrigen,
+  TILES_BASE,
+  type PropsTesela,
+  type PuntoConOrigen,
+  type TilesManifest,
+} from '@/lib/transacciones-manifest';
 
 export { fetchTilesManifest, parseTilesManifest, type TilesManifest } from '@/lib/transacciones-manifest';
 
@@ -162,7 +170,7 @@ export class TransaccionesLayer extends L.GridLayer {
   }
 
   /** Puntos dibujados a menos de RADIO_CLIC px de un punto del mapa, sin repetir (las teselas vecinas comparten borde). */
-  private cercanos(latlng: L.LatLng): { punto: MapPoint; d: number }[] {
+  private cercanos(latlng: L.LatLng): { punto: PuntoConOrigen; d: number }[] {
     const map = this._map;
     if (!map) return [];
     const z = Math.round(map.getZoom());
@@ -170,14 +178,17 @@ export class TransaccionesLayer extends L.GridLayer {
     const g = map.project(latlng, z);
     const tx = Math.floor(g.x / size.x);
     const ty = Math.floor(g.y / size.y);
-    const vistos = new Map<string, { punto: MapPoint; d: number }>();
+    const vistos = new Map<string, { punto: PuntoConOrigen; d: number }>();
     for (let dx = -1; dx <= 1; dx++) {
       for (let dy = -1; dy <= 1; dy++) {
         for (const p of this.dibujados.get(`${z}/${tx + dx}/${ty + dy}`) ?? []) {
           const d = Math.hypot(p.gx - g.x, p.gy - g.y);
           if (d > RADIO_CLIC || vistos.has(p.pt.id)) continue;
           const ll = map.unproject([p.gx, p.gy], z);
-          vistos.set(p.pt.id, { punto: propsAPunto(p.pt.props, ll.lat, ll.lng), d });
+          vistos.set(p.pt.id, {
+            punto: { ...propsAPunto(p.pt.props, ll.lat, ll.lng), origen: propsAOrigen(p.pt.props) },
+            d,
+          });
         }
       }
     }
@@ -193,7 +204,7 @@ export class TransaccionesLayer extends L.GridLayer {
       .sort((a, b) => (b.fechaEscritura ?? b.fechaInscripcion ?? '').localeCompare(a.fechaEscritura ?? a.fechaInscripcion ?? ''));
     const ancla = L.latLng(puntos[0].lat, puntos[0].lng);
     const popup = L.popup({ maxWidth: 320 }).setLatLng(ancla);
-    popup.setContent(puntos.length === 1 ? buildPopup(puntos[0]) : listaApilados(puntos, popup));
+    popup.setContent(puntos.length === 1 ? fichaConComplemento(puntos[0], popup) : listaApilados(puntos, popup));
     popup.openOn(this._map);
   };
 
@@ -245,8 +256,44 @@ function montoCorto(p: MapPoint): string {
   return 'sin monto';
 }
 
+/**
+ * Ficha de un punto y, si hace falta, su complemento desde `/api/transaccion`:
+ * la nota de una corrección y los ROL secundarios de una venta del SII con
+ * varios ROL. Se pide solo para esos casos, al abrir la ficha.
+ */
+function fichaConComplemento(p: PuntoConOrigen, popup: L.Popup): HTMLElement {
+  const div = document.createElement('div');
+  div.innerHTML = buildPopup(p); // buildPopup escapa cada valor
+  const o = p.origen;
+  if (!o?.id || !(o.corregida || o.fuente === 'sii')) return div;
+  fetch(`/api/transaccion?id=${encodeURIComponent(o.id)}`)
+    .then((r) => (r.ok ? r.json() : null))
+    .then((f: { nota: string | null; secundarios: { rol: string; superficieTerreno: number | null }[] } | null) => {
+      if (!f) return;
+      const extra = document.createElement('div');
+      extra.style.cssText = 'margin-top:.35rem;opacity:.85';
+      if (f.secundarios.length > 0) {
+        const t = document.createElement('div');
+        t.textContent = `Venta conjunta con ${f.secundarios.length} ROL más: ${f.secundarios.map((x) => x.rol).join(', ')}`;
+        extra.append(t);
+      }
+      if (f.nota) {
+        const t = document.createElement('div');
+        t.style.fontStyle = 'italic';
+        t.textContent = f.nota;
+        extra.append(t);
+      }
+      if (extra.childElementCount > 0) {
+        div.append(extra);
+        popup.update();
+      }
+    })
+    .catch(() => {});
+  return div;
+}
+
 /** Lista paginada de transacciones en el mismo punto; al elegir una se ve su ficha con «volver». */
-function listaApilados(puntos: MapPoint[], popup: L.Popup): HTMLElement {
+function listaApilados(puntos: PuntoConOrigen[], popup: L.Popup): HTMLElement {
   const raiz = document.createElement('div');
   raiz.style.cssText = 'font-size:0.8rem;line-height:1.45;min-width:230px';
   let pagina = 0;
@@ -299,12 +346,12 @@ function listaApilados(puntos: MapPoint[], popup: L.Popup): HTMLElement {
     popup.update();
   };
 
-  const verFicha = (p: MapPoint) => {
+  const verFicha = (p: PuntoConOrigen) => {
     raiz.replaceChildren();
     raiz.append(boton('← volver', verLista));
     const ficha = document.createElement('div');
     ficha.style.marginTop = '.35rem';
-    ficha.innerHTML = buildPopup(p); // buildPopup escapa cada valor
+    ficha.append(fichaConComplemento(p, popup));
     raiz.append(ficha);
     popup.update();
   };

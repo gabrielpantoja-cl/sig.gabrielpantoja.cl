@@ -48,6 +48,8 @@ describe('contrato de /api/* contra docs/openapi.yaml', () => {
   // Con llaves: un `beforeEach` que devuelve el mock lo ejecuta como limpieza.
   beforeEach(() => {
     query.mockReset();
+    // Sin red: /api/dataset busca tiles.json primero y, si falla, consulta la base.
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('sin red en tests'); }));
   });
 
   it('la especificación cubre exactamente los niveles A y B', () => {
@@ -130,10 +132,24 @@ describe('contrato de /api/* contra docs/openapi.yaml', () => {
     for (const c of await res.json()) validar('Conservador', c);
   });
 
-  it('/api/dataset → DatasetVersion', async () => {
+  it('/api/dataset → DatasetVersion (sin tiles.json, desde la vista)', async () => {
     query.mockResolvedValue([{ n: 100, updated: new Date('2026-11-05T02:32:51Z'), created: null }]);
     const res = await dataset(request('/api/dataset'));
     validar('DatasetVersion', await res.json());
+  });
+
+  it('/api/dataset toma el token de tiles.json sin consultar la base', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({
+      version: 1, token: '462100.202612111200', count: 462100,
+      file: 'transacciones-462100.202612111200.pmtiles', generatedAt: '2026-12-11T12:00:00Z',
+    })));
+    const res = await dataset(request('/api/dataset'));
+    vi.unstubAllGlobals();
+    const body = await res.json();
+    validar('DatasetVersion', body);
+    expect(body.token).toBe('462100.202612111200');
+    expect(body.count).toBe(462100);
+    expect(query).not.toHaveBeenCalled();
   });
 
   it('/api/version → versión y build', async () => {

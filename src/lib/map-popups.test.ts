@@ -3,6 +3,7 @@ import {
   badgeTextColor,
   buildKmlPopup,
   buildPopup,
+  lineaOrigen,
   formatMontoInformado,
   buildProtectedPopup,
   buildRedVialPopup,
@@ -213,5 +214,16 @@ describe('buildConservadorPopup', () => {
   it('links a site stored without scheme as https', () => {
     expect(buildConservadorPopup({ ...office, sitioWeb: 'www.cbrvaldivia.cl' }))
       .toContain('href="https://www.cbrvaldivia.cl/"');
+  });
+});
+
+describe('lineaOrigen', () => {
+  it('nombra la fuente oficial solo como SII y marca la corrección', () => {
+    expect(lineaOrigen({ id: 'x', fuente: 'curada', calidad: null, corregida: false })).toBe('Registro curado');
+    expect(lineaOrigen({ id: 's-1', fuente: 'sii', calidad: 0, corregida: false }))
+      .toBe('SII · precio contrastado con el avalúo fiscal');
+    expect(lineaOrigen({ id: 's-1', fuente: 'sii', calidad: 4, corregida: true }))
+      .toBe('SII · precio sin contraste con el avalúo · con corrección');
+    expect(lineaOrigen(undefined)).toBeNull();
   });
 });

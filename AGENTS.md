@@ -16,8 +16,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 > reports via [SECURITY.md](./SECURITY.md).
 
 Next.js 16 App Router app: the map at `/` plus a data-health page at
-`/estado`. Maps ~85k CBR land
-transaction points from Neon plus ~15 thematic layers from official Chilean
+`/estado`. Maps ~460k land
+transaction points (curated records + SII sales with an exact parcel point, view
+`referenciales_todas`, drawn from PMTiles by default) plus ~15 thematic layers from official Chilean
 sources.
 
 ## Commands

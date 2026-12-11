@@ -1,4 +1,5 @@
 import type { Conservador, MapPoint } from '@/lib/types';
+import type { OrigenPunto } from '@/lib/transacciones-manifest';
 import { CONSERVADORES_ATTRIBUTION, CONSERVADORES_COLOR, comoLlegarUrl } from '@/lib/conservadores';
 import { categoryColor, type ProtectedAreaProps } from '@/lib/protected-areas';
 import { URBAN_LIMIT_ATTRIBUTION, URBAN_LIMIT_COLOR, type UrbanLimitProps } from '@/lib/urban-limit';
@@ -140,7 +141,21 @@ function popupRows(rows: [string, string][]): string {
  * del informe catastral y compite con la fecha de la escritura, que es la
  * pieza temporal clave para el cruce de inscripciones.
  */
-export function buildPopup(p: MapPoint): string {
+/**
+ * Línea de origen y calidad del punto (solo desde las teselas, que la traen).
+ * En público la fuente oficial se cita solo como «SII».
+ */
+export function lineaOrigen(o: OrigenPunto | undefined): string | null {
+  if (!o) return null;
+  const base = o.fuente === 'curada'
+    ? 'Registro curado'
+    : o.calidad === 0
+      ? 'SII · precio contrastado con el avalúo fiscal'
+      : 'SII · precio sin contraste con el avalúo';
+  return o.corregida ? `${base} · con corrección` : base;
+}
+
+export function buildPopup(p: MapPoint & { origen?: OrigenPunto }): string {
   const cite = [
     p.fojas ? `Fojas ${esc(p.fojas)}` : null,
     p.numero != null ? `N° ${p.numero}` : null,
@@ -162,6 +177,9 @@ export function buildPopup(p: MapPoint): string {
   if (fechaIns) rows.push(['Fecha de inscripción', fechaIns]);
   const fechaEsc = formatDateCL(p.fechaEscritura);
   if (fechaEsc) rows.push(['Fecha de escritura', fechaEsc]);
+
+  const origen = lineaOrigen(p.origen);
+  if (origen) rows.push(['Origen', esc(origen)]);
 
   const body = popupRows(rows);
   const monto = formatMontoInformado(p.monto, p.montoUf);

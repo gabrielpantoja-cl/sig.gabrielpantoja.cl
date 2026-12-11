@@ -61,35 +61,66 @@ export function propsAPunto(p: PropsTesela, lat: number, lng: number): MapPoint 
   };
 }
 
+/**
+ * Origen y calidad de un punto de las teselas (no forman parte de `MapPoint`,
+ * cuyo contrato está congelado en `/api/points`). `id`: uuid de una curada o
+ * `s-<n>` de una venta del SII.
+ */
+export interface OrigenPunto {
+  id: string | null;
+  fuente: 'curada' | 'sii';
+  /** Solo SII: 0 precio contrastado con el avalúo fiscal, 4 sin ese contraste. */
+  calidad: number | null;
+  /** Tiene una corrección publicada (monto, superficie o destino). */
+  corregida: boolean;
+}
+
+export type PuntoConOrigen = MapPoint & { origen?: OrigenPunto };
+
+export function propsAOrigen(p: PropsTesela): OrigenPunto {
+  return {
+    id: typeof p.id === 'string' ? p.id : null,
+    fuente: p.fuente === 's' ? 'sii' : 'curada',
+    calidad: typeof p.calidad === 'number' ? p.calidad : null,
+    corregida: p.corregida === true,
+  };
+}
 
 const CLAVE_SESION = 'sig:teselas';
 
 /**
- * Guarda en la sesión de la pestaña el pedido `?teselas=1` (o lo borra con
- * `?teselas=0`). Se llama con la query con que se abrió la página, antes de
- * que el permalink la reescriba con `replaceState`: el mapa carga después, en
- * su propio chunk, y para entonces la URL ya no trae el parámetro.
+ * Guarda en la sesión de la pestaña la elección explícita `?teselas=0` (modo
+ * clúster anterior) o la borra con `?teselas=1` (vuelve al modo por defecto).
+ * Se llama con la query con que se abrió la página, antes de que el permalink
+ * la reescriba con `replaceState`: el mapa carga después, en su propio chunk,
+ * y para entonces la URL ya no trae el parámetro.
  */
 export function recordarTeselas(search: string, almacen?: Pick<Storage, 'setItem' | 'removeItem'>): void {
   const v = new URLSearchParams(search).get('teselas');
   if (v !== '1' && v !== '0') return;
   try {
     const s = almacen ?? window.sessionStorage;
-    if (v === '1') s.setItem(CLAVE_SESION, '1');
+    if (v === '0') s.setItem(CLAVE_SESION, '0');
     else s.removeItem(CLAVE_SESION);
   } catch {
-    // sessionStorage bloqueado (modo privado estricto): sin vista previa.
+    // sessionStorage bloqueado (modo privado estricto): vale solo la URL.
   }
 }
 
-/** Vista previa pedida: por entorno, por la URL actual o por la sesión. */
+/**
+ * Capa de teselas activa: es el modo por defecto desde G4 (universo completo,
+ * unas 460 mil transacciones, que como clúster pesarían ~130 MB). Se apaga con
+ * `?teselas=0` en la pestaña o con `NEXT_PUBLIC_TRANSACCIONES_TESELAS=0` en el
+ * despliegue (interruptor de emergencia). Si `tiles.json` falla, el mapa
+ * vuelve solo al clúster.
+ */
 export function teselasPedidas(): boolean {
-  if (process.env.NEXT_PUBLIC_TRANSACCIONES_TESELAS === '1') return true;
+  if (process.env.NEXT_PUBLIC_TRANSACCIONES_TESELAS === '0') return false;
   if (typeof window === 'undefined') return false;
   recordarTeselas(window.location.search);
   try {
-    return window.sessionStorage.getItem(CLAVE_SESION) === '1';
+    return window.sessionStorage.getItem(CLAVE_SESION) !== '0';
   } catch {
-    return new URLSearchParams(window.location.search).get('teselas') === '1';
+    return new URLSearchParams(window.location.search).get('teselas') !== '0';
   }
 }

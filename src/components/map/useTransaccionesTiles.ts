@@ -5,8 +5,8 @@ import { teselasPedidas } from '@/lib/transacciones-manifest';
 import { fetchTilesManifest, TransaccionesLayer } from '@/lib/transacciones-tiles';
 
 /**
- * Capa de transacciones desde PMTiles (vista previa: se activa con `?teselas=1`
- * o con `NEXT_PUBLIC_TRANSACCIONES_TESELAS=1`).
+ * Capa de transacciones desde PMTiles: modo por defecto desde G4. Se apaga con
+ * `?teselas=0` o con `NEXT_PUBLIC_TRANSACCIONES_TESELAS=0` (ver `teselasPedidas`).
  *
  * - `estado`: `off` (modo anterior, cluster), `pendiente` (leyendo
  *   `tiles.json`), `activa` (la capa reemplaza al cluster) o `fallo` (sin

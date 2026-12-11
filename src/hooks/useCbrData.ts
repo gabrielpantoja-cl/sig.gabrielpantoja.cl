@@ -164,7 +164,17 @@ export interface CbrDataCallbacks {
  * el disco, la copia se descarta y se descarga. Lo que llega por la red se
  * guarda en RAM y, el conjunto completo, en IndexedDB.
  */
-export function useCbrData(debouncedQs: string, callbacks: CbrDataCallbacks = {}) {
+export function useCbrData(
+  debouncedQs: string,
+  callbacks: CbrDataCallbacks = {},
+  /**
+   * `sinPuntos`: la capa de teselas dibuja el mapa, así que no se descarga el
+   * conjunto de puntos (solo estadísticas y facetas). Con unas 460 mil
+   * transacciones el clúster pesaría ~130 MB. Si las teselas fallan, la página
+   * lo pasa a `false` y los puntos se piden como antes.
+   */
+  { sinPuntos = false }: { sinPuntos?: boolean } = {},
+) {
   // Al remontar con el mismo query, todo arranca desde la caché de módulo:
   // `loadedKey` ya coincide con la clave, así que no hay descarga ni loader.
   const [initial] = useState(() => leerRam(debouncedQs));
@@ -187,7 +197,7 @@ export function useCbrData(debouncedQs: string, callbacks: CbrDataCallbacks = {}
   const [sondeada, setSondeada] = useState(initial != null);
   // Lectura de IndexedDB pendiente: solo sin RAM y para el conjunto completo.
   // Mientras dure, no se descarga nada (sería bajar lo que quizás ya está).
-  const [discoPendiente, setDiscoPendiente] = useState(initial == null && debouncedQs === '');
+  const [discoPendiente, setDiscoPendiente] = useState(initial == null && debouncedQs === '' && !sinPuntos);
   const ultimaRef = useRef(ultima);
   useEffect(() => {
     ultimaRef.current = ultima;
@@ -277,7 +287,7 @@ export function useCbrData(debouncedQs: string, callbacks: CbrDataCallbacks = {}
   // Clave de lo pedido: filtros Y versión. Cambiar cualquiera de las dos es
   // una carga nueva, y `loading` se deriva de comparar esta clave con la
   // resuelta — así el aviso de carga también cubre el refresco de datos.
-  const key = `${token ?? ''}|${debouncedQs}`;
+  const key = `${token ?? ''}|${debouncedQs}${sinPuntos ? '|t' : ''}`;
 
   // Facetas: también van por versión, si no el histograma de años y la lista
   // de comunas seguirían describiendo el conjunto viejo tras una carga.
@@ -313,7 +323,7 @@ export function useCbrData(debouncedQs: string, callbacks: CbrDataCallbacks = {}
 
     const qs = withDataset(debouncedQs, token);
     const suffix = qs ? `?${qs}` : '';
-    const pedida = `${token ?? ''}|${debouncedQs}`;
+    const pedida = `${token ?? ''}|${debouncedQs}${sinPuntos ? '|t' : ''}`;
     if (fromCache.current === pedida) {
       // Ya en pantalla desde la caché: solo se avisa al loader de arranque.
       // No se limpia aquí (StrictMode corre el efecto dos veces); se limpia
@@ -324,9 +334,11 @@ export function useCbrData(debouncedQs: string, callbacks: CbrDataCallbacks = {}
     fromCache.current = null;
     const version = aplicada;
     Promise.all([
-      fetchPoints(debouncedQs, suffix, ctrl.signal, (frac) => {
-        callbacksRef.current.onDownloadProgress?.(frac);
-      }),
+      sinPuntos
+        ? Promise.resolve({ points: [] as MapPoint[] })
+        : fetchPoints(debouncedQs, suffix, ctrl.signal, (frac) => {
+            callbacksRef.current.onDownloadProgress?.(frac);
+          }),
       fetch(`/api/stats${suffix}`, { signal: ctrl.signal }).then((r) =>
         r.ok ? r.json() : Promise.reject(),
       ),
@@ -339,6 +351,9 @@ export function useCbrData(debouncedQs: string, callbacks: CbrDataCallbacks = {}
         setStats(st);
         setLoadedKey(pedida);
         const entry = { version, qs: debouncedQs, points: pts, stats: st, facets: facetsRef.current };
+        // Sin puntos no hay conjunto que guardar: la caché quedaría con un
+        // arreglo vacío que el modo clúster tomaría por bueno.
+        if (sinPuntos) return;
         guardarRam(entry);
         if (debouncedQs === '' && version) {
           // Con las facetas que hayan llegado para entonces (van en la RAM).
@@ -358,7 +373,7 @@ export function useCbrData(debouncedQs: string, callbacks: CbrDataCallbacks = {}
     // `points` y `aplicada` se leen solo como instantánea (aviso desde caché y
     // versión a guardar); `token` ya representa a `aplicada` en las deps.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [listo, token, debouncedQs]);
+  }, [listo, token, debouncedQs, sinPuntos]);
 
   /** Vuelve a pedir el conjunto con la versión nueva, sin recargar la página. */
   const recargarDatos = useCallback(() => {

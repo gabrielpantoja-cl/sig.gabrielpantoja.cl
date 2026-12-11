@@ -278,7 +278,7 @@ export async function POST(req: Request) {
                   "fechaInscripcion"::text AS "fechaInscripcion",
                   fojas, numero, "conservadorId",
                   ST_Distance(geom::geography, u.g::geography) AS dist
-           FROM referenciales, u
+           FROM referenciales_todas, u
            WHERE ${where}
              -- Prefiltro con el índice GiST (grados), luego el radio exacto.
              AND geom && ST_Expand(u.g, ${pDLng}, ${pDLat})
