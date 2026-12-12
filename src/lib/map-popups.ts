@@ -20,6 +20,13 @@ import {
   type LineaTransmisionProps,
 } from '@/lib/lineas-transmision';
 import {
+  ACTIVIDAD_GROUPS,
+  RED_FERROVIARIA_ATTRIBUTION,
+  RED_FERROVIARIA_DISCLAIMER,
+  actividadGroup,
+  type RedFerroviariaProps,
+} from '@/lib/red-ferroviaria';
+import {
   CATASTRO_FRUTICOLA_ATTRIBUTION,
   VINTAGE_HINT,
   VINTAGE_LABEL,
@@ -421,6 +428,29 @@ export function buildRedDrenajePopup(props: RedDrenajeProps): string {
     `${group.label}</div>` +
     `<table style="border-collapse:collapse">${body}</table>` +
     `<div style="margin-top:.35rem;font-size:0.62rem;opacity:.5">${RED_DRENAJE_ATTRIBUTION} · trazado referencial</div>` +
+    `</div>`
+  );
+}
+
+/** Popup de un tramo ferroviario de la BCN. La fuente no trae nombre de línea
+ * ni operador: solo si el tramo estaba activo en 2016 y su largo. */
+export function buildRedFerroviariaPopup(props: RedFerroviariaProps): string {
+  const group = ACTIVIDAD_GROUPS[actividadGroup(props.Activ_2016)];
+  const rows: [string, string][] = [];
+  const largo = Number(props.Largo_Km);
+  if (props.Largo_Km != null && Number.isFinite(largo)) {
+    rows.push(['Largo del tramo', `${largo.toLocaleString('es-CL', { maximumFractionDigits: 2 })} km`]);
+  }
+
+  return (
+    `<div style="font-size:0.8rem;line-height:1.45;min-width:210px">` +
+    `<div style="font-weight:600;font-size:0.92rem">Línea férrea</div>` +
+    `<div style="display:inline-block;margin:.2rem 0 .45rem;padding:1px 7px;border-radius:9px;` +
+    `font-size:0.68rem;font-weight:600;color:#fff;background:${group.color}">${group.label}</div>` +
+    `<table style="border-collapse:collapse">${popupRows(rows)}</table>` +
+    `<div style="margin-top:.4rem;font-size:0.62rem;opacity:.55">${RED_FERROVIARIA_ATTRIBUTION}. ` +
+    `La actividad es la de 2016, no el estado actual.</div>` +
+    `<div style="margin-top:.2rem;font-size:0.62rem;font-weight:600;opacity:.7">${RED_FERROVIARIA_DISCLAIMER}</div>` +
     `</div>`
   );
 }

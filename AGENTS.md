@@ -30,7 +30,7 @@ sources.
 | `npm run lint` | ESLint — required to merge |
 | `npm run typecheck` | `tsc --noEmit` (strict) |
 | `npm test` | Vitest 4 unit tests (`src/**/*.test.ts`, next to the module; `npm run test:watch`) |
-| `npm run data:build` | Regenerate every static layer; one layer: `npm run data:build:<capa>` (`protected`, `urban`, `comunas`, `red-vial`, `red-drenaje`, `lineas-transmision`, `catastro-fruticola`, `bioclima`) |
+| `npm run data:build` | Regenerate every static layer; one layer: `npm run data:build:<capa>` (`protected`, `urban`, `comunas`, `red-vial`, `red-drenaje`, `lineas-transmision`, `red-ferroviaria`, `catastro-fruticola`, `bioclima`) |
 | `npm run data:build:ipt` | Index of MINVU zoning services (`src/lib/ipt-indice.json`); `data:check:ipt` exits 1 if MINVU changed (then review `src/lib/ipt-normas/`) |
 | `npm run data:load:postgis [-- capa]` | Load official layers UNSIMPLIFIED into PostGIS `capas` for the ficha del predio (needs `ETL_DATABASE_URL`, role `etl_writer` from `db/capas.sql`; Node 22) |
 | `npm run analytics:report [-- días]` | Internal usage report from `analytics.events` |
@@ -74,7 +74,7 @@ key-files table lives there too. Invariants that are easy to break:
 - Shared ramps (`bioclima-ramp.json`, `ndvi-ramp.json`, `rampPosition`) are read by both painter and legend — never duplicate them.
 - The heat map always filters by a single `destino` and interpolates cell MEDIANS; the hex grid is never drawn.
 - Urban norms in `src/lib/ipt-normas/` are transcribed from the ordinance with page and review date; never infer or fill a value. Every zoning output carries the «no reemplaza el CIP» notice.
-- Transmission lines are referential axes: never derive servidumbres with buffers. Catastro frutícola `vintage` is the survey year, never the planting year. Relieve is a DSM and its Copernicus licence notice is mandatory.
+- Transmission lines and the BCN railway are referential axes: never derive servidumbres or the faja vía with buffers; the railway's `Activ_2016` is the 2016 status, never the current one. Catastro frutícola `vintage` is the survey year, never the planting year. Relieve is a DSM and its Copernicus licence notice is mandatory.
 - Do NOT add CARTO or Stadia basemaps (they require API keys). The basemap preference is read via `useSyncExternalStore`, not `useState` + `useEffect`.
 - `/api/version` is the only route that skips `enforce()` and must stay `no-store`.
 - The CBR data routes are keyed by the dataset token: `useCbrData` resolves `/api/dataset` FIRST and attaches `?ds=<token>` to points, stats, facets and hexbins. Without it the CDN serves the pre-load copy for up to a day while any filter shows the new data — the bug that made the map look like it hid the old years. The param is `ds`, never `v` (`v` is the permalink viewport).

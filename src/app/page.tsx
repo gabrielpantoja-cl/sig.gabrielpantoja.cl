@@ -481,6 +481,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
   const [showRedVial, setShowRedVial] = useState(on('red_vial'));
   const [showRedDrenaje, setShowRedDrenaje] = useState(on('red_drenaje'));
   const [showLineasTransmision, setShowLineasTransmision] = useState(on('lineas_transmision'));
+  const [showRedFerroviaria, setShowRedFerroviaria] = useState(on('red_ferroviaria'));
   const [showSuelos, setShowSuelos] = useState(on('suelos'));
   const [suelosStatus, setSuelosStatus] = useState<SuelosStatus>({ kind: 'idle' });
   const [showBioclima, setShowBioclima] = useState(on('bioclima'));
@@ -544,6 +545,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
     red_vial: showRedVial,
     red_drenaje: showRedDrenaje,
     lineas_transmision: showLineasTransmision,
+    red_ferroviaria: showRedFerroviaria,
     suelos: showSuelos,
     bioclima: showBioclima,
     catastro_fruticola: showCatastroFruticola,
@@ -557,7 +559,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
     relieve: showRelieve,
   }) satisfies Record<PermalinkLayer, boolean>, [
     showPoints, showConservadores, showHexbins, showProtected, showUrbanLimit, showComunas,
-    showRedVial, showRedDrenaje, showLineasTransmision, showSuelos, showBioclima,
+    showRedVial, showRedDrenaje, showLineasTransmision, showRedFerroviaria, showSuelos, showBioclima,
     showCatastroFruticola, showVegetacional, showHumedales, showPropiedadesRurales, showSiiPredios, showNdviVisual, showRelieve,
     showZonificacionPrc, showZonificacionPri,
   ]);
@@ -662,6 +664,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
         showRedVial,
         showRedDrenaje,
         showLineasTransmision,
+        showRedFerroviaria,
         showSuelos,
         showCatastroFruticola,
         showVegetacional,
@@ -693,7 +696,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
     [
       showBioclima, bioclimaVariable,
       showPoints, showProtected, showUrbanLimit, showComunas, showRedVial,
-      showRedDrenaje, showLineasTransmision, showSuelos, showCatastroFruticola, showVegetacional, showHumedales, showPropiedadesRurales,
+      showRedDrenaje, showLineasTransmision, showRedFerroviaria, showSuelos, showCatastroFruticola, showVegetacional, showHumedales, showPropiedadesRurales,
       showNdviVisual, showRelieve, relieveModo,
       showZonificacionPrc, showZonificacionPri,
       showHexbins, hexbinStatus,
@@ -978,6 +981,8 @@ function SigApp({ initial }: { initial: PermalinkState }) {
           onToggleRedDrenaje={setShowRedDrenaje}
           showLineasTransmision={showLineasTransmision}
           onToggleLineasTransmision={setShowLineasTransmision}
+          showRedFerroviaria={showRedFerroviaria}
+          onToggleRedFerroviaria={setShowRedFerroviaria}
           showSuelos={showSuelos}
           onToggleSuelos={setShowSuelos}
           suelosStatus={suelosStatus}
@@ -1055,6 +1060,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
               showRedVial={showRedVial}
               showRedDrenaje={showRedDrenaje}
               showLineasTransmision={showLineasTransmision}
+              showRedFerroviaria={showRedFerroviaria}
               showSuelos={showSuelos}
               onSuelosStatus={setSuelosStatus}
               showBioclima={showBioclima}

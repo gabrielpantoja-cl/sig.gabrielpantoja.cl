@@ -24,6 +24,13 @@ import {
   TENSION_GROUPS,
 } from '@/lib/lineas-transmision';
 import {
+  ACTIVIDAD_GROUPS,
+  RED_FERROVIARIA_ATTRIBUTION,
+  RED_FERROVIARIA_COLOR,
+  RED_FERROVIARIA_DISCLAIMER,
+  RED_FERROVIARIA_SOURCE_URL,
+} from '@/lib/red-ferroviaria';
+import {
   SUELOS_ATTRIBUTION,
   SUELOS_CLASSES,
   SUELOS_SOURCE_URL,
@@ -710,6 +717,8 @@ export function LayersControl({
   onToggleRedDrenaje,
   showLineasTransmision,
   onToggleLineasTransmision,
+  showRedFerroviaria,
+  onToggleRedFerroviaria,
   showSuelos,
   onToggleSuelos,
   suelosStatus,
@@ -788,6 +797,8 @@ export function LayersControl({
   onToggleRedDrenaje: (v: boolean) => void;
   showLineasTransmision: boolean;
   onToggleLineasTransmision: (v: boolean) => void;
+  showRedFerroviaria: boolean;
+  onToggleRedFerroviaria: (v: boolean) => void;
   showSuelos: boolean;
   onToggleSuelos: (v: boolean) => void;
   suelosStatus: SuelosStatus;
@@ -917,10 +928,10 @@ export function LayersControl({
     </>
   );
   const hasActiveLegend = showConservadores || showHexbins || showProtected || showUrbanLimit || showComunas ||
-    showRedVial || showRedDrenaje || showLineasTransmision || showSuelos || showBioclima ||
+    showRedVial || showRedDrenaje || showLineasTransmision || showRedFerroviaria || showSuelos || showBioclima ||
     showCatastroFruticola || showVegetacional || showHumedales || showZonificacionPrc || showZonificacionPri || showPropiedadesRurales || showSiiPredios || showNdviVisual || showRelieve;
   const activeLayerCount = [showConservadores, showHexbins, showProtected, showUrbanLimit, showComunas,
-    showRedVial, showRedDrenaje, showLineasTransmision, showSuelos, showBioclima,
+    showRedVial, showRedDrenaje, showLineasTransmision, showRedFerroviaria, showSuelos, showBioclima,
     showCatastroFruticola, showVegetacional, showHumedales, showZonificacionPrc, showZonificacionPri, showPropiedadesRurales, showSiiPredios, showNdviVisual, showRelieve].filter(Boolean).length;
   const catalogue = (
       <div className="space-y-0.5">
@@ -1301,6 +1312,54 @@ export function LayersControl({
             circuito, estado y propietario de la línea. <strong>{LINEAS_TRANSMISION_DISCLAIMER}</strong>{' '}
             <a
               href={LINEAS_TRANSMISION_SOURCE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline hover:opacity-100"
+            >
+              Ver fuente oficial →
+            </a>
+          </p>
+        </LayerRow>
+
+        <LayerRow
+          checked={showRedFerroviaria}
+          onChange={onToggleRedFerroviaria}
+          layerId="redFerroviaria"
+          label="Red ferroviaria (BCN)"
+          swatch={
+            <span
+              className="inline-block h-2.5 w-2.5 rounded-sm"
+              style={{
+                background: `${RED_FERROVIARIA_COLOR}22`,
+                border: `1.5px solid ${RED_FERROVIARIA_COLOR}`,
+              }}
+            />
+          }
+        >
+          <ul className="space-y-1 text-xs">
+            {Object.entries(ACTIVIDAD_GROUPS).map(([key, group]) => (
+              <li key={key} className="flex items-center gap-1.5 leading-tight">
+                <svg width="16" height="4" className="shrink-0" aria-hidden="true">
+                  <line
+                    x1="0"
+                    y1="2"
+                    x2="16"
+                    y2="2"
+                    stroke={group.color}
+                    strokeWidth={Math.max(group.weight, 1.5)}
+                    strokeDasharray={group.dashArray?.replace(' ', ',')}
+                  />
+                </svg>
+                <span className="opacity-80">{group.label}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-[0.6rem] leading-snug opacity-50">
+            {RED_FERROVIARIA_ATTRIBUTION}. Cobertura de Arica a Chiloé. La actividad es la
+            informada para 2016, no el estado actual de la vía; la fuente no trae nombre de
+            línea ni operador. <strong>{RED_FERROVIARIA_DISCLAIMER}</strong>{' '}
+            <a
+              href={RED_FERROVIARIA_SOURCE_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="underline hover:opacity-100"

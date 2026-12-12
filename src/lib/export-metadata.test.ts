@@ -115,4 +115,12 @@ describe('buildExportMetadata', () => {
     const [lineas] = buildExportMetadata({ ...base, showLineasTransmision: true });
     expect(lineas.details).toContain('no representan servidumbres');
   });
+
+  it('cites the BCN and the 2016 activity caveat for the railway', () => {
+    const [ferrea] = buildExportMetadata({ ...base, showRedFerroviaria: true });
+    expect(ferrea.title).toBe('Red ferroviaria');
+    expect(ferrea.details).toContain('no el estado actual');
+    expect(ferrea.details).toContain('Biblioteca del Congreso Nacional');
+    expect(ferrea.shape).toBe('line');
+  });
 });

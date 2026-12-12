@@ -63,6 +63,7 @@ npm run data:build
 | `npm run data:build:red-vial` | Regenera `public/data/red-vial.geojson` |
 | `npm run data:build:red-drenaje` | Regenera `public/data/red-drenaje.geojson` |
 | `npm run data:build:lineas-transmision` | Regenera `public/data/lineas-transmision.geojson` |
+| `npm run data:build:red-ferroviaria` | Regenera `public/data/red-ferroviaria.geojson` |
 | `npm run data:build:catastro-fruticola` | Regenera `public/data/catastro-fruticola.geojson` |
 | `npm run data:build:bioclima` | Regenera `public/data/bioclima-*.png` (descarga 628 MiB la primera vez) |
 | `npm run data:build` | Regenera todas las capas estáticas con ETL |

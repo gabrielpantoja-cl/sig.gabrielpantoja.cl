@@ -3,6 +3,7 @@ import { etiquetaAnios } from '@/lib/anios';
 import { kmlDisplayName, type KmlLayer } from '@/lib/kml';
 import type { LayerMetadataEntry } from '@/lib/map-export';
 import { LINEAS_TRANSMISION_COLOR } from '@/lib/lineas-transmision';
+import { RED_FERROVIARIA_COLOR } from '@/lib/red-ferroviaria';
 import { HUMEDALES_COLOR } from '@/lib/humedales';
 import { IPT_ATTRIBUTION, IPT_COLOR, IPT_DISCLAIMER, IPT_LABEL } from '@/lib/ipt';
 import { RELIEVE_MODO_LABEL, type RelieveModo } from '@/lib/relieve';
@@ -46,6 +47,8 @@ export type BuildMetadataInput = {
   showRedVial: boolean;
   showRedDrenaje: boolean;
   showLineasTransmision: boolean;
+  /** Red ferroviaria BCN: optional para no romper a quien no la conoce. */
+  showRedFerroviaria?: boolean;
   showSuelos: boolean;
   showCatastroFruticola: boolean;
   showVegetacional: boolean;
@@ -215,6 +218,16 @@ export function buildExportMetadata(input: BuildMetadataInput): LayerMetadataEnt
         'Ejes referenciales por tensión; no representan servidumbres ni gravámenes prediales\n' +
         'Fuente: Ministerio de Energía · IDE Energía · CEN',
       color: LINEAS_TRANSMISION_COLOR,
+      shape: 'line',
+    });
+  }
+  if (input.showRedFerroviaria) {
+    entries.push({
+      title: 'Red ferroviaria',
+      details:
+        'Ejes referenciales, Arica a Chiloé; trazo continuo = activa en 2016 (no el estado actual); no representan la faja vía ni el dominio de EFE\n' +
+        'Fuente: Biblioteca del Congreso Nacional · SIIT (edición 2019)',
+      color: RED_FERROVIARIA_COLOR,
       shape: 'line',
     });
   }

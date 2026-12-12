@@ -40,6 +40,7 @@ export const PERMALINK_LAYERS = [
   'red_vial',
   'red_drenaje',
   'lineas_transmision',
+  'red_ferroviaria',
   'suelos',
   'bioclima',
   'catastro_fruticola',

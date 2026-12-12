@@ -25,6 +25,10 @@ versionado.
 
 ### Añadido
 
+- **Capa «Red ferroviaria (BCN)»**: las vías férreas de Arica a Chiloé según la Biblioteca del Congreso Nacional
+  (edición 2019), con trazo continuo si el tramo estaba activo en 2016 y discontinuo si no. Ejes referenciales:
+  no representan la faja vía ni el dominio de EFE. Va en el panel de capas, el enlace compartido
+  (`capas=red_ferroviaria`) y el PNG exportado.
 - **El mapa muestra el universo completo de transacciones**, unas 460 mil (antes 215 mil): los registros curados
   más las compraventas del SII con punto exacto del predio. Lo hace en una sola vista de la base
   (`referenciales_todas`), que también leen `/api/points`, `/api/stats`, `/api/facets`, `/api/hexbins`,

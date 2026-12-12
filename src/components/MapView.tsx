@@ -72,9 +72,15 @@ import {
   buildLineaTransmisionPopup,
   buildPopup,
   buildRedDrenajePopup,
+  buildRedFerroviariaPopup,
   buildRedVialPopup,
   esc,
 } from '@/lib/map-popups';
+import {
+  ACTIVIDAD_GROUPS,
+  actividadGroup,
+  type RedFerroviariaProps,
+} from '@/lib/red-ferroviaria';
 import {
   ROAD_CLASS_GROUPS,
   roadClassGroup,
@@ -155,6 +161,7 @@ export default function MapView({
   showRedVial = false,
   showRedDrenaje = false,
   showLineasTransmision = false,
+  showRedFerroviaria = false,
   showSuelos = false,
   showBioclima = false,
   bioclimaVariable = BIOCLIMA_DEFAULT_VARIABLE,
@@ -211,6 +218,8 @@ export default function MapView({
   showRedVial?: boolean;
   showRedDrenaje?: boolean;
   showLineasTransmision?: boolean;
+  /** Red ferroviaria BCN: ejes referenciales con la actividad de 2016. */
+  showRedFerroviaria?: boolean;
   showSuelos?: boolean;
   /** Bioclima WorldClim: imagen estática recortada a Chile, no un servicio por
    *  viewport — el raster completo pesa 25-50 KB. */
@@ -309,6 +318,7 @@ export default function MapView({
   const redVialRef = useRef<L.GeoJSON | null>(null);
   const redDrenajeRef = useRef<L.GeoJSON | null>(null);
   const lineasTransmisionRef = useRef<L.GeoJSON | null>(null);
+  const redFerroviariaRef = useRef<L.GeoJSON | null>(null);
   const suelosRef = useRef<L.ImageOverlay | null>(null);
   const bioclimaRef = useRef<L.ImageOverlay | null>(null);
   const catastroFruticolaRef = useRef<L.GeoJSON | null>(null);
@@ -435,6 +445,7 @@ export default function MapView({
         showRedVial,
         showRedDrenaje,
         showLineasTransmision,
+        showRedFerroviaria,
         showSuelos,
         showBioclima,
         showCatastroFruticola,
@@ -470,6 +481,7 @@ export default function MapView({
     showRedVial,
     showRedDrenaje,
     showLineasTransmision,
+    showRedFerroviaria,
     showSuelos,
     showBioclima,
     showCatastroFruticola,
@@ -526,6 +538,8 @@ export default function MapView({
     // Red de drenaje (ríos + esteros) sobre los polígonos; debajo de la red
     // caminera porque la vial suele tener jerarquía de trazo más visible.
     redDrenajeRef.current?.bringToFront();
+    // Vías férreas sobre caminos y cauces (cruzan ambos), bajo la red eléctrica.
+    redFerroviariaRef.current?.bringToFront();
     // Infraestructura eléctrica sobre las redes de contexto; KML y CBR siguen
     // al frente como capas operativas del perito.
     lineasTransmisionRef.current?.bringToFront();
@@ -666,6 +680,7 @@ export default function MapView({
       redVialRef.current = null;
       redDrenajeRef.current = null;
       lineasTransmisionRef.current = null;
+      redFerroviariaRef.current = null;
       suelosRef.current = null;
       catastroFruticolaRef.current = null;
       vegetacionalRef.current = null;
@@ -1103,6 +1118,38 @@ export default function MapView({
         const tension = Number(feature.properties.TENSION_KV);
         const tensionLabel = Number.isFinite(tension) && tension > 0 ? ` · ${tension.toLocaleString('es-CL')} kV` : '';
         featureLayer.bindTooltip(`${esc(name)}${tensionLabel}`, {
+          sticky: true,
+          direction: 'top',
+          opacity: 0.92,
+        });
+      },
+    }),
+  });
+
+  // Red ferroviaria — ejes referenciales de la BCN (edición 2019). Trazo
+  // continuo si el tramo estaba activo en 2016, discontinuo si no o sin dato.
+  // No representa la faja vía ni el dominio de EFE.
+  useStaticGeoJsonLayer<RedFerroviariaProps>({
+    mapRef,
+    layerRef: redFerroviariaRef,
+    show: showRedFerroviaria,
+    url: '/data/red-ferroviaria.geojson',
+    onAdd: reorderOverlays,
+    options: () => ({
+      style(feature?: Feature<Geometry, RedFerroviariaProps>) {
+        const group = ACTIVIDAD_GROUPS[actividadGroup(feature?.properties?.Activ_2016)];
+        return {
+          color: group.color,
+          weight: group.weight,
+          opacity: 0.9,
+          smoothFactor: 1,
+          dashArray: group.dashArray,
+        };
+      },
+      onEachFeature(feature, featureLayer) {
+        featureLayer.bindPopup(buildRedFerroviariaPopup(feature.properties), { maxWidth: 300 });
+        const group = ACTIVIDAD_GROUPS[actividadGroup(feature.properties.Activ_2016)];
+        featureLayer.bindTooltip(`Línea férrea · ${group.label.toLowerCase()}`, {
           sticky: true,
           direction: 'top',
           opacity: 0.92,

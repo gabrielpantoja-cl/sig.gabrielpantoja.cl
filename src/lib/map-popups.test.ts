@@ -7,6 +7,7 @@ import {
   formatMontoInformado,
   buildProtectedPopup,
   buildRedVialPopup,
+  buildRedFerroviariaPopup,
   esc,
   formatDateCL,
   safeHref,
@@ -117,6 +118,18 @@ describe('popups escape data values', () => {
   it('road popup', () => {
     const html = buildRedVialPopup({ NOMBRE_CAMINO: XSS, ROL: XSS, CLASIFICACION: XSS } as RedVialProps);
     expect(html).not.toContain('<img');
+  });
+
+  it('railway popup states the 2016 activity, the source and the disclaimer', () => {
+    const activa = buildRedFerroviariaPopup({ Activ_2016: 'SI', Largo_Km: 4.88496761 });
+    expect(activa).toContain('Activa en 2016');
+    expect(activa).toContain('4,88 km');
+    expect(activa).toContain('Biblioteca del Congreso Nacional');
+    expect(activa).toContain('no representan la faja vía');
+    expect(buildRedFerroviariaPopup({ Activ_2016: 'NO', Largo_Km: null })).toContain('Sin actividad en 2016');
+    const sinDato = buildRedFerroviariaPopup({ Activ_2016: XSS, Largo_Km: null });
+    expect(sinDato).toContain('Actividad no informada');
+    expect(sinDato).not.toContain('<img');
   });
 
   it('user KML popup strips embedded markup and escapes the rest', () => {

@@ -78,6 +78,7 @@ const ATTRIBUTION_COMUNAS = 'SUBDERE · División Político-Administrativa 2023'
 const ATTRIBUTION_RED_VIAL = 'MOP · Dirección de Vialidad';
 const ATTRIBUTION_RED_DRENAJE = 'DGA · Banco Nacional de Aguas';
 const ATTRIBUTION_LINEAS_TRANSMISION = 'Ministerio de Energía · IDE Energía · CEN';
+const ATTRIBUTION_RED_FERROVIARIA = 'Biblioteca del Congreso Nacional · SIIT · Red ferroviaria';
 const ATTRIBUTION_SUELOS = 'CIREN · Estudios Agrológicos';
 const ATTRIBUTION_CATASTRO = 'CIREN-ODEPA · Catastro Frutícola';
 const ATTRIBUTION_VEGETACIONAL = 'CONAF · Catastro de Recursos Vegetacionales';
@@ -903,6 +904,7 @@ function drawFrame(
   if (opts.showRedVial) atts.push(ATTRIBUTION_RED_VIAL);
   if (opts.showRedDrenaje) atts.push(ATTRIBUTION_RED_DRENAJE);
   if (opts.showLineasTransmision) atts.push(ATTRIBUTION_LINEAS_TRANSMISION);
+  if (opts.showRedFerroviaria) atts.push(ATTRIBUTION_RED_FERROVIARIA);
   if (opts.showSuelos) atts.push(ATTRIBUTION_SUELOS);
   if (opts.showBioclima) atts.push('WorldClim 2.1 · Fick y Hijmans (2017) · CC BY 4.0 · 1970–2000');
   if (opts.showCatastroFruticola) atts.push(ATTRIBUTION_CATASTRO);
@@ -929,6 +931,7 @@ export type LayerExportFlags = {
   showRedVial: boolean;
   showRedDrenaje: boolean;
   showLineasTransmision: boolean;
+  showRedFerroviaria?: boolean;
   showSuelos: boolean;
   showCatastroFruticola: boolean;
   showVegetacional: boolean;

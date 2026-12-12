@@ -118,6 +118,12 @@ export const LAYER_CATALOG = [
         description: 'Ejes de líneas de tensión del Ministerio de Energía / CEN: kilovolts, circuito, estado',
       },
       {
+        id: 'redFerroviaria',
+        label: 'Red ferroviaria (BCN)',
+        summary: 'BCN · vías férreas referenciales',
+        description: 'Líneas férreas, trenes y ferrocarriles (EFE) de Arica a Chiloé, Biblioteca del Congreso: actividad 2016',
+      },
+      {
         id: 'catastroFruticola',
         label: 'Catastro frutícola (CIREN)',
         summary: 'CIREN-ODEPA · huertos',

@@ -37,6 +37,7 @@ atribución visible y cita en el popup.
 | Red caminera (MOP) | Dirección de Vialidad · mapasvialidad.mop.gob.cl (UGIT-DV, shapefile oficial) | 2026-06-30 | 14.085 tramos (5 grupos de clasificación) | 6,2 MB | `scripts/build-red-vial.mjs` |
 | Red de drenaje (DGA) | DGA · Banco Nacional de Aguas · ArcGIS REST (`Ríos` + `Esteros` FeatureServer, paginado 1.000/request) | 2022-08 | ~35.500 tramos (ríos + esteros, BNA COD_CUEN/COD_SUBC/COD_SSUBC) | 13,9 MB | `scripts/build-red-drenaje.mjs` |
 | Líneas de transmisión eléctrica | Ministerio de Energía · IDE Energía · geometría CEN (ArcGIS REST MapServer/10) | 2026-03-01 | 1.127 tramos dibujables (1 de 1.128 registros fuente sin coordenadas) | 3,1 MB | `scripts/build-lineas-transmision.mjs` |
+| Red ferroviaria | BCN · SIIT · Mapas vectoriales (zip shapefile, UTM 19S; libre uso con atribución) | edición 2019; actividad 2016 | 1.244 tramos, Arica a Chiloé (`Activ_2016`: 890 SI, 37 NO, 317 sin dato) | 2,6 MB | `scripts/build-red-ferroviaria.mjs` |
 | Bioclima (WorldClim 2.1) | WorldClim 2.1 · BIO1 y BIO12 (CC BY 4.0) | climatología 1970–2000 | Dos PNG reproyectados a Web Mercator (temperatura, precipitación) | 75 KB | `scripts/build-bioclima.mjs` |
 | Suelos agrológicos (CIREN) | CIREN · Estudios Agrológicos · esri.ciren.cl (MapServer, 12 regiones) | 2010–2024 según región | Clases I–VIII + N.C. | **0 MB (capa dinámica remota)** | — (sin ETL; ver sección siguiente) |
 | Catastro frutícola (CIREN) | CIREN · IDE Minagri · esri.ciren.cl (MapServer `IDEMINAGRI/CATASTRO_FRUTICOLA`, 14 sublayers) | 2019–2025 según región | ~95k productores (especie_01 + ROL + códigos SUBDERE) | **31,4 MB** ⚠ | `scripts/build-catastro-fruticola.mjs` |
@@ -60,6 +61,13 @@ catastro de servidumbres: IDE Energía y SEC no publican una cobertura vectorial
 nacional de fajas legales. Nunca se deben inferir servidumbres aplicando buffers
 por tensión; su geometría y vigencia dependen de los planos especiales, títulos
 y antecedentes de cada concesión o proyecto.
+
+La red ferroviaria tiene la misma doctrina: ejes referenciales de la BCN, sin
+nombre de línea ni operador, cuyo único atributo temático es si el tramo estaba
+activo en 2016. No representan la faja vía ni el dominio de EFE: nunca derivar
+fajas con buffers. El ETL baja el zip original de la BCN; el espejo de
+geoportal.cl trae las mismas coordenadas UTM 19S con un `.prj` que declara
+WGS84, y reproyectarlo según ese `.prj` deja la red fuera de Chile.
 
 ### Capas dinámicas remotas
 

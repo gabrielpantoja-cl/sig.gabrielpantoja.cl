@@ -43,6 +43,7 @@ const THUMBS = {
   redVial: { capa: 'red_vial', v: '-37.6,-72.3,10' },
   redDrenaje: { capa: 'red_drenaje', v: '-39.75,-72.9,10' },
   lineasTransmision: { capa: 'lineas_transmision', v: '-33.55,-70.8,9' },
+  redFerroviaria: { capa: 'red_ferroviaria', v: '-33.8,-70.75,9' },
   catastroFruticola: { capa: 'catastro_fruticola', v: '-34.42,-70.95,11' },
   zonificacionPrc: { capa: 'zonificacion_prc', v: '-38.737,-72.6,14' },
   zonificacionPri: { capa: 'zonificacion_pri', v: '-33.55,-70.7,11' },
