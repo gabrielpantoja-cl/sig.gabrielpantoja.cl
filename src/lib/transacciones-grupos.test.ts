@@ -64,6 +64,12 @@ describe('parsePares / esquema precalculado', () => {
     expect(esGrupoPrecalculado({ id: 's-1', comuna: 'Valdivia', destino: 'H' })).toBe(false);
     expect(esGrupoPrecalculado({ n: 0, comuna: 'Valdivia', pares: '' })).toBe(false);
   });
+
+  it('paresf (2026-12-14) no cambia la lectura: el grupo se detecta y cuenta igual con pares', () => {
+    const props = { n: 3, comuna: 'Valdivia', pares: 'H:2024:3', paresf: 'c:H:2024:2,s:H:2024:1' };
+    expect(esGrupoPrecalculado(props)).toBe(true);
+    expect(parsePares(props.pares)).toEqual(parsePares('H:2024:3'));
+  });
 });
 
 describe('contadorGrupos: comuna + destino × año exactos', () => {

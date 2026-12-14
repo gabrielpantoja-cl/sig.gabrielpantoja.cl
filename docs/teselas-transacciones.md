@@ -56,6 +56,7 @@ transacción, en cada zoom de 4 a 11 (la feature existe SOLO en su zoom).
 | `n` | entero > 0 | Transacciones del grupo |
 | `comuna` | texto | Nombre de la comuna, igual al campo `comuna` de `alta` y de `/api/*` |
 | `pares` | texto | Conteo conjunto por (destino, año): `"A:2024:12,H:2025:4,:2023:1,W::2"` |
+| `paresf` | texto | Desde 2026-12-14. Conteo conjunto por (fuente, destino, año): `"c:H:2024:12,s::2025:3"` |
 
 `pares`:
 
@@ -68,8 +69,19 @@ transacción, en cada zoom de 4 a 11 (la feature existe SOLO en su zoom).
 - `conteo` entero > 0. Un par (destino, año) aparece una vez.
 - La suma de los conteos de `pares` es exactamente `n`.
 
-Con esto el mapa cuenta exacto cualquier combinación de comuna, destinos y
-rango de años. Los filtros de monto, superficie, fecha exacta, predio y ROL no
+`paresf`:
+
+- Cada trozo es `fuente:destino:año:conteo`, separados por coma, sin espacios.
+- `fuente` es `c` (curada) o `s` (venta del SII), en minúscula: la misma regla
+  que el atributo `fuente` de `alta`.
+- `destino`, `año` y `conteo` siguen las reglas de `pares`.
+- Un trío (fuente, destino, año) aparece una vez, y la suma de los conteos es
+  exactamente `n`.
+- Al sumar los trozos que solo difieren en la fuente se obtiene exactamente
+  `pares`.
+
+Con esto el mapa cuenta exacto cualquier combinación de comuna, destinos,
+rango de años y, si lee `paresf`, fuente. Los filtros de monto, superficie, fecha exacta, predio y ROL no
 se pueden aplicar bajo z12: el mapa cuenta sin ellos y avisa «Acerca el mapa
 (zoom 12+) para aplicar el filtro exacto de …».
 
@@ -78,7 +90,9 @@ se pueden aplicar bajo z12: el mapa cuenta sin ellos y avisa «Acerca el mapa
 Una feature por transacción, con los mismos atributos de hoy: `id`, `fuente`,
 `calidad`, `monto`, `montoUf`, `anio`, `comuna`, `predio`, `superficie`, `rol`,
 `destino`, `fechaEscritura`, `fechaInscripcion`, `fojas`, `numero`,
-`conservador`. Nunca columnas personales (ver `AGENTS.md`, HARD RULES): el
+`conservador` y `corregida`. `fuente` es `c` (curada) o `s` (SII); `calidad`
+solo viene en las del SII y `corregida` solo cuando es `true`. Los atributos sin
+valor no vienen (no llegan como `null`). Nunca columnas personales (ver `AGENTS.md`, HARD RULES): el
 `.pmtiles` es público.
 
 ## Compatibilidad
@@ -88,6 +102,12 @@ adelgazadas) sigue funcionando: bajo z12 el mapa dibuja esa muestra como puntos,
 sin tooltip de cantidad, y avisa que es una muestra cuando hay filtros. El
 mapa detecta el esquema por feature (`n` + `pares` + `comuna`), así que no hace
 falta cambiar `tiles.json`.
+
+`paresf` se agregó al lado de `pares` sin tocarlo: un cliente que no lo conoce
+lo ignora y sigue contando con `pares` (el visor del SIG detecta el grupo solo
+por `n`, `pares` y `comuna`). Un cliente que lo usa debe tratarlo como opcional:
+si falta o viene mal formado, cuenta con `pares` y avisa que el filtro de fuente
+no es exacto bajo z12. Los `.pmtiles` publicados antes del 2026-12-14 no lo traen.
 
 ## Validación antes de publicar
 
@@ -104,13 +124,17 @@ El publicador no debe escribir `tiles.json` si falla alguna:
    mapa lo descarta en ambas. Corre hacia adentro (1 unidad, menos de 2,5 m en
    z12) toda coordenada a menos de una unidad de un borde.
 4. Ninguna celda de `grupos` mezcla dos comunas.
+5. En cada feature de `grupos`: `paresf` existe y respeta el formato, sin tríos
+   (fuente, destino, año) repetidos; la suma de sus conteos es `n`, y colapsando
+   la fuente es igual a `pares`. En cada zoom de 4 a 11, el total por fuente es
+   igual al número de features de `alta` de z12 con esa fuente.
 
 ## Generación de referencia
 
 Cualquier herramienta sirve si cumple el contrato. Con tippecanoe:
 
 1. Calcular los grupos de z4 a z11 en la base o en un script (agrupar por zoom,
-   comuna y celda; sumar `n`; armar `pares`; centroide) y escribirlos como
+   comuna y celda; sumar `n`; armar `pares` y `paresf`; centroide) y escribirlos como
    GeoJSON por líneas, con `"tippecanoe": {"minzoom": z, "maxzoom": z}` en cada
    feature.
 2. `grupos`: `tippecanoe -l grupos -Z4 -z11 -r1 --no-feature-limit --no-tile-size-limit`.
