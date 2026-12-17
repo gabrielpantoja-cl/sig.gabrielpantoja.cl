@@ -4,6 +4,7 @@ import { useEffect, type RefObject } from 'react';
 import L from 'leaflet';
 import {
   RASTER_DEBOUNCE_MS,
+  RASTER_RETRY_EVENT,
   rasterRequest,
   retryAfterSeconds,
   type RemoteRasterStatus,
@@ -187,6 +188,9 @@ export function useViewportRaster({
       debounce = window.setTimeout(() => void refresh(), RASTER_DEBOUNCE_MS);
     };
     map.on('moveend', onMoveEnd);
+    // Tras un error `currentKey` es null, así que el reintento pide de nuevo;
+    // una capa en buen estado tiene la misma clave y no hace nada.
+    map.on(RASTER_RETRY_EVENT, onMoveEnd);
     void refresh();
 
     return () => {
@@ -196,6 +200,7 @@ export function useViewportRaster({
       controller?.abort();
       if (activeBlobUrl) URL.revokeObjectURL(activeBlobUrl);
       map.off('moveend', onMoveEnd);
+      map.off(RASTER_RETRY_EVENT, onMoveEnd);
       // El mapa VIGENTE: al desmontar, MapView ya lo destruyó y dejó la ref en null.
       // eslint-disable-next-line react-hooks/exhaustive-deps
       const current = mapRef.current;

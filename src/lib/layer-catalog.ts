@@ -32,6 +32,10 @@ export interface LayerCatalogEntry {
   label: string;
   /** One short line under the name in the catalogue: source · what it shows. */
   summary: string;
+  /** Search-only words that do not belong in the summary: the layer's
+   *  delivery kind («estática», «remota») survives the thematic regrouping
+   *  here, so those queries keep finding exactly the layers they used to. */
+  keywords?: string;
   description: string;
   /**
    * Oculta la capa de la interfaz (panel, buscador, contadores) sin borrarla:
@@ -77,113 +81,150 @@ export const LAYER_CATALOG = [
     ],
   },
   {
-    id: 'static',
-    title: 'Capas temáticas estáticas',
-    keywords: 'capas estaticas locales geojson referencia catastral',
+    id: 'planning',
+    title: 'Planificación territorial (MINVU)',
+    keywords: 'planificacion territorial instrumentos ipt plan regulador normativa urbanismo zonificacion limite urbano',
     layers: [
-      {
-        id: 'protected',
-        label: 'Áreas protegidas (RNAP)',
-        summary: 'MMA · parques y reservas',
-        description: 'Registro Nacional de Áreas Protegidas: parques, reservas y categorías del MMA',
-      },
       {
         id: 'urbanLimit',
         label: 'Límite urbano (PRC)',
-        summary: 'MINVU · planes reguladores',
+        summary: 'MINVU · área urbana, todo zoom',
+        keywords: 'capa estatica local geojson',
         description: 'Límite urbano de los Planes Reguladores Comunales, MINVU',
       },
       {
-        id: 'comunas',
-        label: 'Límites comunales (DPA)',
-        summary: 'SUBDERE · comunas y regiones',
-        description: 'División político administrativa SUBDERE: comuna, provincia, región, código CUT',
-      },
-      {
-        id: 'redVial',
-        label: 'Red caminera (MOP)',
-        summary: 'MOP Vialidad · caminos y su rol',
-        description: 'Dirección de Vialidad MOP: caminos, rol de vialidad, toponimia oficial',
-      },
-      {
-        id: 'redDrenaje',
-        label: 'Red de drenaje (DGA)',
-        summary: 'DGA · ríos y esteros',
-        description: 'Ríos y esteros del Banco Nacional de Aguas: cuenca, subcuenca, jerarquía BNA',
-      },
-      {
-        id: 'lineasTransmision',
-        label: 'Líneas de transmisión eléctrica',
-        summary: 'Energía / CEN · ejes referenciales',
-        description: 'Ejes de líneas de tensión del Ministerio de Energía / CEN: kilovolts, circuito, estado',
-      },
-      {
-        id: 'redFerroviaria',
-        label: 'Red ferroviaria (BCN)',
-        summary: 'BCN · vías férreas referenciales',
-        description: 'Líneas férreas, trenes y ferrocarriles (EFE) de Arica a Chiloé, Biblioteca del Congreso: actividad 2016',
-      },
-      {
-        id: 'catastroFruticola',
-        label: 'Catastro frutícola (CIREN)',
-        summary: 'CIREN-ODEPA · huertos',
-        description: 'Productores de fruta por especie, ROL del predio y año del levantamiento CIREN-ODEPA',
-      },
-    ],
-  },
-  {
-    id: 'remote',
-    title: 'Capas dinámicas remotas',
-    keywords: 'capas dinamicas remotas servicios arcgis bajo demanda sentinel ndvi vegetacion humedales turberas',
-    layers: [
-      {
         id: 'zonificacionPrc',
         label: 'Zonificación PRC (plan regulador)',
-        summary: 'MINVU · zonas y usos de suelo',
+        summary: 'MINVU · zonas y usos, desde z12',
+        keywords: 'capa dinamica remota servicio arcgis bajo demanda',
         description: 'Zonas del Plan Regulador Comunal: código, usos permitidos y prohibidos; subdivisión mínima donde la ordenanza está transcrita',
       },
       {
         id: 'zonificacionPri',
         label: 'Planes intercomunales (PRI/PRM)',
         summary: 'MINVU · PRI, PRMS, PREMVAL',
+        keywords: 'capa dinamica remota servicio arcgis bajo demanda',
         description: 'Planes reguladores intercomunales y metropolitanos: uso de suelo, extensión urbana y riesgos, incluida el área rural normada',
       },
+    ],
+  },
+  {
+    id: 'admin',
+    title: 'Límites y predios',
+    keywords: 'limites administrativos division politica predios catastro rol deslindes',
+    layers: [
       {
-        id: 'suelos',
-        label: 'Suelos agrológicos (CIREN)',
-        summary: 'CIREN · capacidad de uso I a VIII',
-        description: 'Clases de aptitud de suelo I a VIII, servidas por CIREN; consulta por punto',
+        id: 'comunas',
+        label: 'Límites comunales (DPA)',
+        summary: 'SUBDERE · comunas y regiones',
+        keywords: 'capa estatica local geojson',
+        description: 'División político administrativa SUBDERE: comuna, provincia, región, código CUT',
       },
       {
         id: 'siiPredios',
         label: 'Deslindes prediales (SII)',
         summary: 'SII · polígonos de predios WMS',
+        keywords: 'capa dinamica remota servicio arcgis bajo demanda',
         description: 'Deslindes prediales del Servicio de Impuestos Internos, servidos como capa dinámica remota (WMS por viewport)',
         hidden: true,
-      },
-      {
-        id: 'vegetacional',
-        label: 'Recursos vegetacionales (CONAF)',
-        summary: 'CONAF · uso del suelo',
-        description: 'Usos del suelo y especies vegetacionales, año regional del catastro CONAF',
-      },
-      {
-        id: 'humedales',
-        label: 'Humedales (MMA)',
-        summary: 'MMA · inventario nacional',
-        description: 'Inventario Nacional de Humedales y humedales urbanos declarados (Ley 21.202), con su resolución',
       },
       {
         id: 'propiedadesRurales',
         label: 'Propiedades rurales (CIREN)',
         summary: 'CIREN · predios con ROL',
+        keywords: 'capa dinamica remota servicio arcgis bajo demanda',
         description: 'Polígonos prediales con ROL y comuna; búsqueda por ROL, 14 regiones',
+      },
+    ],
+  },
+  {
+    id: 'environment',
+    title: 'Medio ambiente',
+    keywords: 'medio ambiente conservacion biodiversidad vegetacion humedales turberas ndvi sentinel',
+    layers: [
+      {
+        id: 'protected',
+        label: 'Áreas protegidas (RNAP)',
+        summary: 'MMA · parques y reservas',
+        keywords: 'capa estatica local geojson',
+        description: 'Registro Nacional de Áreas Protegidas: parques, reservas y categorías del MMA',
+      },
+      {
+        id: 'humedales',
+        label: 'Humedales (MMA)',
+        summary: 'MMA · inventario nacional',
+        keywords: 'capa dinamica remota servicio arcgis bajo demanda',
+        description: 'Inventario Nacional de Humedales y humedales urbanos declarados (Ley 21.202), con su resolución',
+      },
+      {
+        id: 'vegetacional',
+        label: 'Recursos vegetacionales (CONAF)',
+        summary: 'CONAF · uso del suelo',
+        keywords: 'capa dinamica remota servicio arcgis bajo demanda',
+        description: 'Usos del suelo y especies vegetacionales, año regional del catastro CONAF',
       },
       {
         id: 'ndviVisual',
         label: 'NDVI Visual (Sentinel-2)',
         summary: 'Sentinel-2 · vigor vegetal',
+        keywords: 'capa dinamica remota servicio arcgis bajo demanda',
         description: 'Raster continuo de vigor vegetal por viewport, Sentinel-2 L2A con máscara de nubes SCL; escala divergente',
+      },
+    ],
+  },
+  {
+    id: 'soil',
+    title: 'Suelo y agro',
+    keywords: 'suelo agricola agro agrologico fruticola huertos cultivos',
+    layers: [
+      {
+        id: 'suelos',
+        label: 'Suelos agrológicos (CIREN)',
+        summary: 'CIREN · capacidad de uso I a VIII',
+        keywords: 'capa dinamica remota servicio arcgis bajo demanda',
+        description: 'Clases de aptitud de suelo I a VIII, servidas por CIREN; consulta por punto',
+      },
+      {
+        id: 'catastroFruticola',
+        label: 'Catastro frutícola (CIREN)',
+        summary: 'CIREN-ODEPA · huertos',
+        keywords: 'capa estatica local geojson',
+        description: 'Productores de fruta por especie, ROL del predio y año del levantamiento CIREN-ODEPA',
+      },
+    ],
+  },
+  {
+    id: 'infra',
+    title: 'Infraestructura e hidrografía',
+    keywords: 'infraestructura caminos vialidad hidrografia rios agua energia electricidad ferrocarril',
+    layers: [
+      {
+        id: 'redVial',
+        label: 'Red caminera (MOP)',
+        summary: 'MOP Vialidad · caminos y su rol',
+        keywords: 'capa estatica local geojson',
+        description: 'Dirección de Vialidad MOP: caminos, rol de vialidad, toponimia oficial',
+      },
+      {
+        id: 'redDrenaje',
+        label: 'Red de drenaje (DGA)',
+        summary: 'DGA · ríos y esteros',
+        keywords: 'capa estatica local geojson',
+        description: 'Ríos y esteros del Banco Nacional de Aguas: cuenca, subcuenca, jerarquía BNA',
+      },
+      {
+        id: 'lineasTransmision',
+        label: 'Líneas de transmisión eléctrica',
+        summary: 'Energía / CEN · ejes referenciales',
+        keywords: 'capa estatica local geojson',
+        description: 'Ejes de líneas de tensión del Ministerio de Energía / CEN: kilovolts, circuito, estado',
+      },
+      {
+        id: 'redFerroviaria',
+        label: 'Red ferroviaria (BCN)',
+        summary: 'BCN · vías férreas referenciales',
+        keywords: 'capa estatica local geojson',
+        description: 'Líneas férreas, trenes y ferrocarriles (EFE) de Arica a Chiloé, Biblioteca del Congreso: actividad 2016',
       },
     ],
   },
@@ -239,14 +280,16 @@ export function normalizeLayerQuery(value: string): string {
 }
 
 // Precomputed haystack per layer: its own label + description plus the parent
-// group's title and keywords, so a category-level query ("estaticas",
-// "remotas") surfaces every member. Built once at module scope — no work per
+// group's title and keywords, so a category-level query ("planificacion",
+// "medio ambiente") surfaces every member; per-layer `keywords` add the
+// delivery kind ("estaticas", "remotas"). Built once at module scope — no work per
 // keystroke, and no React purity concerns.
 const SEARCH_TEXT = new Map<string, string>();
 for (const group of LAYER_CATALOG) {
   const groupText = normalizeLayerQuery(`${group.title} ${group.keywords}`);
   for (const layer of group.layers) {
-    SEARCH_TEXT.set(layer.id, normalizeLayerQuery(`${layer.label} ${layer.summary} ${layer.description}`) + ' ' + groupText);
+    const own = 'keywords' in layer ? layer.keywords : '';
+    SEARCH_TEXT.set(layer.id, normalizeLayerQuery(`${layer.label} ${layer.summary} ${own} ${layer.description}`) + ' ' + groupText);
   }
 }
 
@@ -263,7 +306,7 @@ export function layerSummary(id: CatalogLayerId): string {
 /** True when the layer should be rendered in the UI (panel, search, counts). */
 export function layerVisible(id: CatalogLayerId): boolean {
   for (const group of LAYER_CATALOG) {
-    const entry = group.layers.find((l) => l.id === id);
+    const entry = (group.layers as readonly LayerCatalogEntry[]).find((l) => l.id === id);
     if (entry) return entry.hidden !== true;
   }
   return true;
@@ -277,10 +320,15 @@ export function layerThumbSrc(id: CatalogLayerId): string {
   return `/layer-thumbs/${id}.webp`;
 }
 
-/** True when `id` matches the raw query. Empty query matches everything.
-   Hidden layers never match: they stay out of search and counts. */
-export function layerMatches(id: CatalogLayerId, rawQuery: string): boolean {
+/** Layers switched on, for the «Solo activas» filter; `null` = no filter. */
+export type ActiveLayerFilter = ReadonlySet<CatalogLayerId> | null;
+
+/** True when `id` matches the raw query (and, with `active`, is switched on).
+   Empty query matches everything. Hidden layers never match: they stay out
+   of search and counts. */
+export function layerMatches(id: CatalogLayerId, rawQuery: string, active: ActiveLayerFilter = null): boolean {
   if (!layerVisible(id)) return false;
+  if (active && !active.has(id)) return false;
   if (rawQuery === '') return true;
   const haystack = SEARCH_TEXT.get(id);
   if (haystack === undefined) return false;
@@ -288,11 +336,11 @@ export function layerMatches(id: CatalogLayerId, rawQuery: string): boolean {
 }
 
 /** True when at least one member of the group matches — drives category headers. */
-export function groupMatches(groupId: LayerGroupId, rawQuery: string): boolean {
-  if (rawQuery === '') return true;
+export function groupMatches(groupId: LayerGroupId, rawQuery: string, active: ActiveLayerFilter = null): boolean {
+  if (rawQuery === '' && !active) return true;
   const group = GROUP_BY_ID.get(groupId);
   if (!group) return false;
-  return group.layers.some((layer) => layerMatches(layer.id as CatalogLayerId, rawQuery));
+  return group.layers.some((layer) => layerMatches(layer.id as CatalogLayerId, rawQuery, active));
 }
 
 /**
@@ -300,12 +348,12 @@ export function groupMatches(groupId: LayerGroupId, rawQuery: string): boolean {
  * user data that does not belong in a static index, so `LayersControl` adds
  * their filtered count on top (see `matchCount` there).
  */
-export function countLayerMatches(rawQuery: string): number {
-  if (rawQuery === '') return 0;
+export function countLayerMatches(rawQuery: string, active: ActiveLayerFilter = null): number {
+  if (rawQuery === '' && !active) return 0;
   let count = 0;
   for (const group of LAYER_CATALOG) {
     for (const layer of group.layers) {
-      if (layerMatches(layer.id, rawQuery)) count += 1;
+      if (layerMatches(layer.id, rawQuery, active)) count += 1;
     }
   }
   return count;

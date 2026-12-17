@@ -42,6 +42,17 @@ versionado.
 
 ### Cambiado
 
+- **Panel de capas por tema y sin la pestaña «Activas».** El catálogo se agrupa por lo que muestra
+  (Planificación territorial, Límites y predios, Medio ambiente, Suelo y agro, Infraestructura e hidrografía)
+  y no por cómo se sirve: «Límite urbano», «Zonificación PRC» y «Planes intercomunales» quedan juntas. Al
+  encender una capa su fila se despliega con opacidad, leyenda y fuente; el triángulo la pliega. La pestaña
+  «Activas» pasa a ser el filtro «Solo activas (n)» junto al buscador. Buscar «estática» o «remota» sigue
+  encontrando las mismas capas.
+- **El estado de las capas remotas se ve sin abrir nada.** Carga, zoom insuficiente, pausa por límite y caída
+  del servicio aparecen bajo la fila de la capa y en una pila de avisos sobre el mapa, con **Reintentar** en
+  los errores (vuelve a pedir solo las capas que fallaron). Reemplaza los cinco avisos de error sueltos que se
+  pisaban entre sí. Con la zonificación PRC bajo zoom 12, el aviso sugiere encender el límite urbano.
+
 - **Vuelven los anillos con conteo en la capa de transacciones.** Las teselas se dibujan como el clúster de
   antes: anillos carmesí cuyo tamaño crece con la cantidad, tooltip «N transacciones» al pasar el puntero, clic
   que acerca el mapa y, desde el zoom 18, cada transacción suelta con su ficha. Sin bajar el conjunto completo

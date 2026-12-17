@@ -16,6 +16,9 @@ import { SII_PREDIOS_SERVICE_NAME, type SiiPrediosStatus } from '@/lib/sii-predi
 import { type HexbinStatus, type HexbinUnidad } from '@/lib/hexbins';
 import type { ConservadoresStatus } from '@/lib/conservadores';
 import { RetroLoader } from '@/components/RetroLoader';
+import { MapLayerStatus, type MapLayerNotice } from '@/components/MapLayerStatus';
+import { statusMessage, statusNeedsMapNotice, type AnyRemoteStatus } from '@/lib/layer-status';
+import { IPT_SERVICE_NAME } from '@/lib/ipt';
 import { LayersControl } from '@/components/LayersControl';
 import { DEFAULT_LAYER_OPACITY } from '@/lib/layer-opacity';
 import { MapPanel, type PanelId } from '@/components/MapPanel';
@@ -510,6 +513,29 @@ function SigApp({ initial }: { initial: PermalinkState }) {
   const [hexbinMinN, setHexbinMinN] = useState(initial.minN);
   const [hexbinUnidad, setHexbinUnidad] = useState<HexbinUnidad>(initial.unidad);
   const [hexbinStatus, setHexbinStatus] = useState<HexbinStatus>({ kind: 'idle' });
+
+  // «Reintentar» de un aviso sobre el mapa: cada incremento hace que las capas
+  // remotas cuya última petición falló vuelvan a pedir (RASTER_RETRY_EVENT).
+  const [rasterRetryNonce, setRasterRetryNonce] = useState(0);
+  // Una línea por capa remota encendida que carga, necesita zoom, está en
+  // pausa o falló. Los textos son los mismos de su fila en el catálogo.
+  const mapLayerNotices: MapLayerNotice[] = (
+    [
+      ['zonificacionPrc', 'Zonificación PRC', showZonificacionPrc, zonificacionPrcStatus, 'MINVU', IPT_SERVICE_NAME],
+      ['zonificacionPri', 'Planes intercomunales', showZonificacionPri, zonificacionPriStatus, 'MINVU', IPT_SERVICE_NAME],
+      ['propiedadesRurales', 'Propiedades rurales', showPropiedadesRurales, propiedadesRuralesStatus, 'CIREN', PROPIEDADES_RURALES_SERVICE_NAME],
+      ['siiPredios', 'Deslindes SII', showSiiPredios, siiPrediosStatus, 'SII', SII_PREDIOS_SERVICE_NAME],
+      ['suelos', 'Suelos', showSuelos, suelosStatus, 'CIREN', SUELOS_SERVICE_NAME],
+      ['vegetacional', 'Recursos vegetacionales', showVegetacional, vegetacionalStatus, 'CONAF', 'CONAF'],
+      ['humedales', 'Humedales', showHumedales, humedalesStatus, 'MMA', HUMEDALES_SERVICE_NAME],
+      ['ndviVisual', 'NDVI', showNdviVisual, ndviVisualStatus, 'Sentinel-2', NDVI_VISUAL_SERVICE_NAME],
+      ['relieve', 'Relieve', showRelieve, relieveStatus, 'Copernicus', 'Copernicus DEM (AWS)'],
+    ] satisfies [string, string, boolean, AnyRemoteStatus, string, string][]
+  ).flatMap(([id, label, on, status, provider, service]) => {
+    if (!on || !statusNeedsMapNotice(status)) return [];
+    const message = statusMessage(status, provider, service);
+    return message ? [{ id, label, message, kind: status.kind }] : [];
+  });
 
   // Mapa base. La preferencia vive en localStorage y se lee por
   // `useSyncExternalStore` (ver lib/basemap-store.ts): el servidor pinta el
@@ -1099,6 +1125,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
               onRenderProgress={handleRenderProgress}
               onRenderComplete={handleRenderComplete}
               mapExportRef={mapExportRef}
+              rasterRetryNonce={rasterRetryNonce}
               onAnalizarPredio={handleAnalizarPredio}
               predioGeometry={predioGeometry}
               fichaPredio={fichaPredio}
@@ -1125,26 +1152,6 @@ function SigApp({ initial }: { initial: PermalinkState }) {
             </div>
           )}
 
-          {showSuelos && suelosStatus.kind === 'error' && (
-            <div
-              role="alert"
-              className="absolute bottom-8 left-1/2 z-(--z-map-overlay) w-[min(34rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-lg border border-red-500/35 bg-[var(--background)]/95 px-3 py-2 text-xs leading-snug text-red-800 shadow-lg backdrop-blur dark:text-red-200"
-            >
-              <strong>Capa de suelos temporalmente no disponible.</strong>{' '}
-              No responde {suelosStatus.service || SUELOS_SERVICE_NAME} (operación{' '}
-              {suelosStatus.operation}). El resto del SIG continúa funcionando normalmente.
-            </div>
-          )}
-          {showHumedales && humedalesStatus.kind === 'error' && (
-            <div
-              role="alert"
-              className="absolute bottom-32 left-1/2 z-(--z-map-overlay) w-[min(34rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-lg border border-red-500/35 bg-[var(--background)]/95 px-3 py-2 text-xs leading-snug text-red-800 shadow-lg backdrop-blur dark:text-red-200"
-            >
-              <strong>Capa de humedales temporalmente no disponible.</strong>{' '}
-              No responde {humedalesStatus.service || HUMEDALES_SERVICE_NAME} (operación{' '}
-              {humedalesStatus.operation}). El resto del SIG continúa funcionando normalmente.
-            </div>
-          )}
           {exportError && (
             <div
               role="alert"
@@ -1168,29 +1175,18 @@ function SigApp({ initial }: { initial: PermalinkState }) {
               </div>
             </div>
           )}
-          {showPropiedadesRurales && propiedadesRuralesStatus.kind === 'error' && (
-            <div role="alert" className="absolute bottom-20 left-1/2 z-(--z-map-overlay) w-[min(34rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-lg border border-red-500/35 bg-[var(--background)]/95 px-3 py-2 text-xs text-red-800 shadow-lg dark:text-red-200">
-              <strong>Capa de propiedades rurales temporalmente no disponible.</strong>{' '}
-              No responde {propiedadesRuralesStatus.service || PROPIEDADES_RURALES_SERVICE_NAME}.
-            </div>
-          )}
-          {showSiiPredios && siiPrediosStatus.kind === 'error' && (
-            <div role="alert" className="absolute bottom-28 left-1/2 z-(--z-map-overlay) w-[min(34rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-lg border border-red-500/35 bg-[var(--background)]/95 px-3 py-2 text-xs leading-snug text-red-800 shadow-lg backdrop-blur dark:text-red-200">
-              <strong>Capa de deslindes prediales (SII) temporalmente no disponible.</strong>{' '}
-              No responde {siiPrediosStatus.service || SII_PREDIOS_SERVICE_NAME} (operación{' '}
-              {siiPrediosStatus.operation}). El resto del SIG continúa funcionando normalmente.
-            </div>
-          )}
-          {showNdviVisual && ndviVisualStatus.kind === 'error' && (
-            <div
-              role="alert"
-              className="absolute bottom-44 left-1/2 z-(--z-map-overlay) w-[min(34rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-lg border border-red-500/35 bg-[var(--background)]/95 px-3 py-2 text-xs leading-snug text-red-800 shadow-lg backdrop-blur dark:text-red-200"
-            >
-              <strong>Capa NDVI Visual temporalmente no disponible.</strong>{' '}
-              No responde {NDVI_VISUAL_SERVICE_NAME}. El resto del SIG continúa
-              funcionando normalmente.
-            </div>
-          )}
+
+          {/* Estado de las capas remotas encendidas: carga, zoom, pausa y caídas
+              del servicio, con «Reintentar». Reemplaza los avisos de error
+              sueltos por capa, que se pisaban entre sí. */}
+          <MapLayerStatus
+            notices={mapLayerNotices}
+            onRetry={() => setRasterRetryNonce((n) => n + 1)}
+            onOpenLayers={() => {
+              setDrawerOpen(false);
+              setActivePanel('layers');
+            }}
+          />
 
           {/* Geocoder mobile: barra flotante sobre el mapa, a la derecha del zoom */}
           <div className="absolute left-14 right-3 top-3 z-(--z-map-ui) md:hidden">

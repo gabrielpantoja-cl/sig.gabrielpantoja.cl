@@ -114,7 +114,8 @@ import {
 } from '@/lib/relieve';
 import type { RemoteRasterStatus } from '@/lib/remote-raster';
 import { type PanelId } from '@/components/MapPanel';
-import { LayerSidebar, type LayerSidebarView } from '@/components/LayerSidebar';
+import { LayerSidebar } from '@/components/LayerSidebar';
+import { STATUS_TONE_CLASS, statusMessage, type LayerStatusMessage } from '@/lib/layer-status';
 import { KmlRemoveConfirm } from '@/components/KmlRemoveConfirm';
 import {
   LAYER_CATALOG,
@@ -124,34 +125,32 @@ import {
   layerSummary,
   layerThumbSrc,
   normalizeLayerQuery,
+  type ActiveLayerFilter,
   type CatalogLayerId,
   type LayerGroupId,
 } from '@/lib/layer-catalog';
 
-// Rendering mode of a layer list. `query` is the (deferred) search text rows
-// filter themselves against; `grouped` tells <LayerGroupHeader> whether to
-// draw category headers. The "Capas activas" column is a flat list of checked
-// layers — it draws no headers and filters nothing, so its badge and its
-// "Restablecer" action keep describing the real map, never a filtered view.
-const LayerListContext = createContext<{ query: string; grouped: boolean }>({
+// Filter state of the catalogue. `query` is the (deferred) search text and
+// `active` the «Solo activas» set (null = off); rows and group headers filter
+// themselves against BOTH with the same predicate `countLayerMatches` uses, so
+// the sidebar's status line can never disagree with the visible rows.
+const LayerListContext = createContext<{ query: string; active: ActiveLayerFilter }>({
   query: '',
-  grouped: false,
+  active: null,
 });
 
 /**
  * Category header inside the catalogue. It hides itself when no member of its
- * group matches the search — the rows below already filter individually with
- * the SAME predicate, so a query never leaves a heading over an empty list. In
- * the active-legends column it draws nothing: that column is a flat report of
- * what is on the map (headerless, unfiltered) exactly as it was before.
+ * group matches the search or the «Solo activas» filter — the rows below
+ * already filter individually with the SAME predicate, so a filter never
+ * leaves a heading over an empty list.
  *
  * A bare heading rather than a wrapping <section> keeps the diff surgical: no
  * row moves, and `LayerRow` keeps owning its own visibility.
  */
 function LayerGroupHeader({ id }: { id: LayerGroupId }) {
-  const { query, grouped } = useContext(LayerListContext);
-  if (!grouped) return null;
-  if (!groupMatches(id, query)) return null;
+  const { query, active } = useContext(LayerListContext);
+  if (!groupMatches(id, query, active)) return null;
   const group = LAYER_CATALOG.find((entry) => entry.id === id);
   if (!group) return null;
   return (
@@ -160,10 +159,6 @@ function LayerGroupHeader({ id }: { id: LayerGroupId }) {
     </h3>
   );
 }
-
-// Dos presentaciones de un único catálogo: selector y leyendas activas.
-// Las escalas, fuentes y controles se definen una sola vez, más abajo.
-const ActiveLegendContext = createContext(false);
 
 function OpacityControl({ value, onChange, fillOnly = false }: {
   value: number;
@@ -187,17 +182,47 @@ function OpacityControl({ value, onChange, fillOnly = false }: {
 /**
  * Nombre de la capa en el catálogo, sin la sigla final entre paréntesis: la
  * fuente ya va en el subtítulo y repetirla parte el nombre en dos líneas.
- * «Capas activas», la búsqueda y la analítica siguen usando el nombre entero.
+ * Los `aria-label`, la búsqueda y la analítica siguen usando el nombre entero.
  */
 function catalogueLabel(label: string): string {
   return label.replace(/\s*\([^)]*\)$/, '');
 }
 
 /**
- * Fila de capa estilo Google Earth Pro: triángulo de despliegue (▸/▾) +
- * checkbox + swatch + nombre. El triángulo abre los DETALLES de la capa
- * (fuente y atribución) de forma independiente del checkbox. Al activar una
- * capa, su contenido se presenta en la leyenda flotante, sin duplicar escalas.
+ * Aviso del estado de una capa remota bajo su fila: siempre visible mientras
+ * la capa está encendida, aunque su leyenda esté plegada. `ready` es una línea
+ * discreta; los demás estados, una caja con el tono de `STATUS_TONE_CLASS`.
+ * `children` agrega una línea propia de la capa (la pista de la PRC).
+ */
+function LayerStatusNotice({ message, children }: { message: LayerStatusMessage; children?: ReactNode }) {
+  if (message.tone === 'ok' && !children) {
+    return (
+      <p role="status" aria-live="polite" className="ml-3 mt-0.5 text-[0.65rem] leading-snug text-emerald-700 opacity-80 dark:text-emerald-300">
+        <span className="mr-1" aria-hidden="true">{message.icon}</span>
+        {message.text}
+      </p>
+    );
+  }
+  return (
+    <div
+      role={message.tone === 'error' ? 'alert' : 'status'}
+      aria-live="polite"
+      className={`mb-1 ml-3 mr-1 mt-1 rounded-md border px-2 py-1.5 text-[0.65rem] leading-snug ${STATUS_TONE_CLASS[message.tone]}`}
+    >
+      <span className="mr-1 font-bold" aria-hidden="true">{message.icon}</span>
+      {message.text}
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Fila de capa estilo Google Earth Pro: miniatura + nombre + checkbox +
+ * triángulo de despliegue. Al ENCENDER la capa, la fila se despliega sola con
+ * sus controles (opacidad, selectores) y su leyenda y fuente, en el mismo
+ * lugar: no hay una segunda vista de «capas activas» a la que ir. El triángulo
+ * pliega una capa encendida o abre los detalles de una apagada. El aviso de
+ * estado de las capas remotas (`status`) queda visible aunque esté plegada.
  */
 function LayerRow({
   checked,
@@ -208,6 +233,8 @@ function LayerRow({
   layerId,
   children,
   controls,
+  status,
+  statusExtra,
 }: {
   checked: boolean;
   onChange?: (v: boolean) => void;
@@ -219,31 +246,28 @@ function LayerRow({
   layerId: CatalogLayerId;
   children?: ReactNode;
   controls?: ReactNode;
+  /** Estado de la capa remota (`statusMessage`); solo se muestra encendida. */
+  status?: LayerStatusMessage | null;
+  /** Línea extra dentro del aviso de estado. */
+  statusExtra?: ReactNode;
 }) {
+  // `open`: detalles de una capa apagada. `collapsed`: leyenda plegada de una
+  // encendida. Dos estados para que apagar y encender no recuerde el otro.
   const [open, setOpen] = useState(false);
-  const activeLegend = useContext(ActiveLegendContext);
-  const { query } = useContext(LayerListContext);
+  const [collapsed, setCollapsed] = useState(false);
+  const { query, active } = useContext(LayerListContext);
 
-  if (activeLegend) {
-    if (!checked || !children) return null;
-    return (
-      <section className="border-b border-border pb-3 " aria-label={label}>
-        <h3 className="mb-2 flex items-center gap-2 text-xs font-semibold">{swatch}{label}</h3>
-        {controls}
-        {children}
-      </section>
-    );
-  }
+  // Same predicate as `countLayerMatches`, so the status line cannot disagree
+  // with these rows.
+  if (!layerMatches(layerId, query, active)) return null;
 
-  // Filter AFTER the active-legends branch above: that column is a report of
-  // what is on the map and never hides a row. Same predicate as
-  // `countLayerMatches`, so the empty state cannot disagree with these rows.
-  if (!layerMatches(layerId, query)) return null;
+  const hasBody = Boolean(children || (checked && controls));
+  const expanded = hasBody && (checked ? !collapsed : open);
+  const toggle = () => (checked ? setCollapsed((c) => !c) : setOpen((o) => !o));
 
   // Catálogo sobrio, estilo Google Earth: la vista previa REAL de la capa
   // (captura del mapa, `scripts/build-layer-thumbs.mjs`) carga el color; la
-  // fila en sí es monocroma. El swatch queda solo para «Capas activas», donde
-  // acompaña a la escala.
+  // fila en sí es monocroma. El swatch acompaña a la leyenda desplegada.
   return (
     <div>
       <div
@@ -273,16 +297,17 @@ function LayerRow({
             checked={checked}
             readOnly={readOnly}
             onChange={readOnly ? undefined : (e) => onChange?.(e.target.checked)}
+            aria-label={label}
             className="shrink-0 accent-primary"
           />
         </label>
 
-        {children ? (
+        {hasBody ? (
           <button
             type="button"
-            onClick={() => setOpen((o) => !o)}
-            aria-expanded={open}
-            aria-label={`${open ? 'Ocultar' : 'Mostrar'} detalles de ${label}`}
+            onClick={toggle}
+            aria-expanded={expanded}
+            aria-label={`${expanded ? 'Ocultar' : 'Mostrar'} ${checked ? 'leyenda y controles' : 'detalles'} de ${label}`}
             className="mr-1 flex h-6 w-6 shrink-0 items-center justify-center rounded opacity-40 hover:bg-accent hover:opacity-100 focus-visible:opacity-100 "
           >
             <svg
@@ -295,7 +320,7 @@ function LayerRow({
               strokeLinecap="round"
               strokeLinejoin="round"
               aria-hidden="true"
-              className={`transition-transform ${open ? 'rotate-180' : ''}`}
+              className={`transition-transform ${expanded ? 'rotate-180' : ''}`}
             >
               <path d="M2 3.5l3 3 3-3" />
             </svg>
@@ -305,9 +330,18 @@ function LayerRow({
         )}
       </div>
 
-      {open && children && (
-        <div className="mb-1 ml-[4.25rem] mr-2 mt-1 border-l border-border pb-1 pl-2.5 ">
-          {checked ? <p className="text-xs opacity-70">Escala y controles en «Capas activas».</p> : children}
+      {checked && status && <LayerStatusNotice message={status}>{statusExtra}</LayerStatusNotice>}
+
+      {expanded && (
+        <div className="mb-2 ml-3 mr-1 mt-1 border-l border-border pb-1 pl-2.5 ">
+          {checked && (
+            <p className="mb-1.5 flex items-center gap-1.5 text-[0.6rem] font-semibold uppercase tracking-wide opacity-55">
+              {swatch}
+              En el mapa
+            </p>
+          )}
+          {checked && controls}
+          {children}
         </div>
       )}
     </div>
@@ -368,119 +402,6 @@ function RelieveLegend({ modo }: { modo: RelieveModo }) {
       Luz del noroeste a 45°: las laderas al sol se aclaran y las opuestas se oscurecen; lo plano queda
       transparente. Para leer el relieve, no para medirlo: usa «Pendiente» o la consulta del punto.
     </p>
-  );
-}
-
-/** Estado de una capa remota por viewport. `provider` nombra al organismo en
- *  los mensajes («CIREN», «MMA»); el estado tiene la misma forma en ambas. */
-function RemoteStatusNotice({ status, provider }: { status: RemoteRasterStatus; provider: string }) {
-  const activeLegend = useContext(ActiveLegendContext);
-  if (!activeLegend) return null;
-  if (status.kind === 'idle') return null;
-
-  const content = (() => {
-    switch (status.kind) {
-      case 'zoom-required':
-        return {
-          tone: 'border-sky-500/25 bg-sky-500/10 text-sky-800 dark:text-sky-200',
-          icon: '↗',
-          text: `Acerca el mapa hasta zoom ${status.minZoom} o superior para solicitar la cobertura.`,
-        };
-      case 'loading':
-        return {
-          tone: 'border-amber-500/25 bg-amber-500/10 text-amber-900 dark:text-amber-100',
-          icon: '◌',
-          text: `Consultando la cobertura oficial de ${provider}…`,
-        };
-      case 'ready':
-        return {
-          tone: 'border-emerald-500/25 bg-emerald-500/10 text-emerald-900 dark:text-emerald-100',
-          icon: '✓',
-          text: `Servicio ${provider} operativo en esta vista.`,
-        };
-      case 'rate-limited':
-        // El límite de consultas del propio SIG: el organismo está bien.
-        return {
-          tone: 'border-amber-500/25 bg-amber-500/10 text-amber-900 dark:text-amber-100',
-          icon: '⏸',
-          text: `Pausa breve: demasiadas consultas seguidas. La capa se recarga sola en ${status.retryIn} s.`,
-        };
-      case 'error':
-        return {
-          tone: 'border-red-500/30 bg-red-500/10 text-red-800 dark:text-red-200',
-          icon: '!',
-          text: `Servicio sin respuesta: ${status.service} (operación ${status.operation}). Se reintentará al mover el mapa o al reactivar la capa.`,
-        };
-    }
-  })();
-
-  return (
-    <div
-      role="status"
-      aria-live="polite"
-      className={`ml-5 mt-1.5 rounded-md border px-2 py-1.5 text-[0.65rem] leading-snug ${content.tone}`}
-    >
-      <span className="mr-1 font-bold" aria-hidden="true">{content.icon}</span>
-      {content.text}
-    </div>
-  );
-}
-
-function NdviVisualStatusNotice({ status }: { status: NdviVisualEstado }) {
-  const activeLegend = useContext(ActiveLegendContext);
-  if (!activeLegend) return null;
-  if (status.kind === 'idle') return null;
-
-  const content = (() => {
-    switch (status.kind) {
-      case 'zoom-required':
-        return {
-          tone: 'border-sky-500/25 bg-sky-500/10 text-sky-800 dark:text-sky-200',
-          icon: '↗',
-          text: `Acerca el mapa hasta zoom ${status.minZoom} o superior para solicitar el raster NDVI.`,
-        };
-      case 'loading':
-        return {
-          tone: 'border-amber-500/25 bg-sky-500/10 text-amber-900 dark:text-amber-100',
-          icon: '◌',
-          text: 'Componiendo el NDVI de la vista con las escenas Sentinel-2 más despejadas…',
-        };
-      case 'rate-limited':
-        return {
-          tone: 'border-amber-500/25 bg-amber-500/10 text-amber-900 dark:text-amber-100',
-          icon: '⏸',
-          text: `Pausa breve: demasiadas consultas seguidas. El NDVI se recarga solo en ${status.retryIn} s.`,
-        };
-      case 'ready':
-        return status.fecha
-          ? {
-              tone: 'border-emerald-500/25 bg-emerald-500/10 text-emerald-900 dark:text-emerald-100',
-              icon: '✓',
-              text: `Raster Sentinel-2 del ${status.fecha.split('-').reverse().join('-')} operativo en esta vista.`,
-            }
-          : {
-              tone: 'border-sky-500/25 bg-sky-500/10 text-sky-800 dark:text-sky-200',
-              icon: '○',
-              text: 'Sin escenas despejadas en esta vista: el raster queda transparente y se ve el mapa base.',
-            };
-      case 'error':
-        return {
-          tone: 'border-red-500/30 bg-red-500/10 text-red-800 dark:text-red-200',
-          icon: '!',
-          text: `Servicio sin respuesta: ${NDVI_VISUAL_SERVICE_NAME}. Se reintentará al mover el mapa o al reactivar la capa.`,
-        };
-    }
-  })();
-
-  return (
-    <div
-      role="status"
-      aria-live="polite"
-      className={`ml-5 mt-1.5 rounded-md border px-2 py-1.5 text-[0.65rem] leading-snug ${content.tone}`}
-    >
-      <span className="mr-1 font-bold" aria-hidden="true">{content.icon}</span>
-      {content.text}
-    </div>
   );
 }
 
@@ -862,10 +783,10 @@ export function LayersControl({
   exporting: boolean;
 }) {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  // Tab shown inside the panel. Was `mobileView` when the two columns only
-  // existed on small screens; now the sidebar is 320 px wide at every
-  // breakpoint, so the tabs replace the old `md:grid-cols-[16rem_1fr]`.
-  const [view, setView] = useState<LayerSidebarView>('catalogue');
+  // «Solo activas»: filters the catalogue to the layers on the map. It
+  // replaced the old «Activas» tab — the legends and controls now unfold in
+  // each row, so the filter is only a way to see the map's layers together.
+  const [onlyActive, setOnlyActive] = useState(false);
   const [query, setQuery] = useState('');
   // Una sola capa puede estar a la espera de confirmación a la vez; abrir
   // otra cierra la anterior automáticamente.
@@ -888,12 +809,32 @@ export function LayersControl({
     : kmlLayers.filter((layer) =>
         normalizeLayerQuery(`${kmlDisplayName(layer)} ${layer.name}`).includes(normalizedQuery),
       );
-  // null = no search in flight (and always null on the active tab, which does
-  // not filter): the sidebar renders its single status region only then.
+  const activeLayers = new Set<CatalogLayerId>(
+    (
+      [
+        ['points', showPoints], ['conservadores', showConservadores], ['hexbins', showHexbins],
+        ['protected', showProtected], ['urbanLimit', showUrbanLimit], ['comunas', showComunas],
+        ['redVial', showRedVial], ['redDrenaje', showRedDrenaje], ['lineasTransmision', showLineasTransmision],
+        ['redFerroviaria', showRedFerroviaria], ['suelos', showSuelos], ['bioclima', showBioclima],
+        ['catastroFruticola', showCatastroFruticola], ['vegetacional', showVegetacional],
+        ['humedales', showHumedales], ['zonificacionPrc', showZonificacionPrc],
+        ['zonificacionPri', showZonificacionPri], ['propiedadesRurales', showPropiedadesRurales],
+        ['siiPredios', showSiiPredios], ['ndviVisual', showNdviVisual], ['relieve', showRelieve],
+      ] satisfies [CatalogLayerId, boolean][]
+    )
+      .filter(([, on]) => on)
+      .map(([id]) => id),
+  );
+  const activeFilter: ActiveLayerFilter = onlyActive ? activeLayers : null;
+  // null = no filter in flight: the sidebar renders its single status region
+  // only then. KML layers count only for a search (they are not in the
+  // manifest, and «Solo activas» is about the catalogue).
   const matchCount =
-    view === 'catalogue' && deferredQuery !== ''
-      ? countLayerMatches(deferredQuery) + visibleKmlLayers.length
+    deferredQuery !== '' || onlyActive
+      ? countLayerMatches(deferredQuery, activeFilter) + (deferredQuery !== '' ? visibleKmlLayers.length : 0)
       : null;
+  const opacityChanged = (Object.keys(DEFAULT_LAYER_OPACITY) as (keyof LayerOpacity)[])
+    .some((key) => layerOpacity[key] !== DEFAULT_LAYER_OPACITY[key]);
 
   const opacityControl = (key: keyof LayerOpacity, fillOnly = false) => (
     <OpacityControl value={layerOpacity[key]} onChange={(value) => onLayerOpacity(key, value)} fillOnly={fillOnly} />
@@ -927,9 +868,6 @@ export function LayersControl({
       </label>
     </>
   );
-  const hasActiveLegend = showConservadores || showHexbins || showProtected || showUrbanLimit || showComunas ||
-    showRedVial || showRedDrenaje || showLineasTransmision || showRedFerroviaria || showSuelos || showBioclima ||
-    showCatastroFruticola || showVegetacional || showHumedales || showZonificacionPrc || showZonificacionPri || showPropiedadesRurales || showSiiPredios || showNdviVisual || showRelieve;
   const activeLayerCount = [showConservadores, showHexbins, showProtected, showUrbanLimit, showComunas,
     showRedVial, showRedDrenaje, showLineasTransmision, showRedFerroviaria, showSuelos, showBioclima,
     showCatastroFruticola, showVegetacional, showHumedales, showZonificacionPrc, showZonificacionPri, showPropiedadesRurales, showSiiPredios, showNdviVisual, showRelieve].filter(Boolean).length;
@@ -1097,29 +1035,7 @@ export function LayersControl({
           </div>
         </LayerRow>
 
-        <LayerGroupHeader id="static" />
-        <LayerRow
-          checked={showProtected}
-          onChange={onToggleProtected}
-          layerId="protected"
-          label="Áreas protegidas (RNAP)"
-          swatch={
-            <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: CATEGORY_COLORS['Parque Nacional'] }} />
-          }
-        >
-          <ul className="max-h-44 space-y-1 overflow-y-auto pr-1 text-xs">
-            {Object.entries(CATEGORY_COLORS).map(([cat, color]) => (
-              <li key={cat} className="flex items-center gap-1.5 leading-tight">
-                <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: color }} />
-                <span className="opacity-80">{cat}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-2 text-[0.6rem] leading-snug opacity-50">
-            Fuente: Ministerio del Medio Ambiente · Registro Nacional de Áreas Protegidas · CC0
-          </p>
-        </LayerRow>
-
+        <LayerGroupHeader id="planning" />
         <LayerRow
           checked={showUrbanLimit}
           onChange={onToggleUrbanLimit}
@@ -1133,10 +1049,62 @@ export function LayersControl({
           }
         >
           <p className="text-[0.6rem] leading-snug opacity-50">
-            Límites urbanos de Planes Reguladores Comunales. Fuente: MINVU · IPT · geoide.minvu.cl
+            Límites urbanos de Planes Reguladores Comunales. Se ve a cualquier zoom y entra en la ficha
+            del predio; las zonas y usos dentro del límite están en «Zonificación PRC», desde zoom{' '}
+            {IPT_MIN_ZOOM.comunal}. Fuente: MINVU · IPT · geoide.minvu.cl
           </p>
         </LayerRow>
 
+        <LayerRow
+          checked={showZonificacionPrc}
+          onChange={onToggleZonificacionPrc}
+          layerId="zonificacionPrc"
+          status={statusMessage(zonificacionPrcStatus, 'MINVU')}
+          statusExtra={
+            // Bajo zoom 12 la zonificación no se dibuja: el límite urbano, que
+            // se ve a cualquier zoom, es la referencia que queda.
+            zonificacionPrcStatus.kind === 'zoom-required' && !showUrbanLimit ? (
+              <span className="mt-1 block">
+                Mientras tanto, «Límite urbano» muestra el área urbana a cualquier zoom.{' '}
+                <button type="button" onClick={() => onToggleUrbanLimit(true)}
+                  className="font-semibold underline hover:opacity-100 focus-visible:outline-2">
+                  Activarlo
+                </button>
+              </span>
+            ) : null
+          }
+          label="Zonificación PRC (plan regulador)"
+          controls={opacityControl('zonificacionPrc')}
+          swatch={<span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: IPT_COLOR.comunal }} />}
+        >
+          <p className="text-[0.6rem] leading-snug opacity-50">
+            {IPT_ATTRIBUTION}. Zonas del plan regulador comunal, servidas en vivo; la subdivisión mínima aparece donde la ordenanza está transcrita (Temuco). Los colores son los de cada plan.{' '}
+            <strong>Visible desde zoom {IPT_MIN_ZOOM.comunal}.</strong> Haz clic para ver la zona. {IPT_DISCLAIMER}{' '}
+            <a href={IPT_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="underline hover:opacity-100">
+              Ver fuente oficial →
+            </a>
+          </p>
+        </LayerRow>
+
+        <LayerRow
+          checked={showZonificacionPri}
+          onChange={onToggleZonificacionPri}
+          layerId="zonificacionPri"
+          status={statusMessage(zonificacionPriStatus, 'MINVU')}
+          label="Planes intercomunales (PRI/PRM)"
+          controls={opacityControl('zonificacionPri')}
+          swatch={<span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: IPT_COLOR.intercomunal }} />}
+        >
+          <p className="text-[0.6rem] leading-snug opacity-50">
+            {IPT_ATTRIBUTION}. Planes intercomunales y metropolitanos, servidos en vivo. Los colores son los de cada plan.{' '}
+            <strong>Visible desde zoom {IPT_MIN_ZOOM.intercomunal}.</strong> Haz clic para ver la zona. {IPT_DISCLAIMER}{' '}
+            <a href={IPT_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="underline hover:opacity-100">
+              Ver fuente oficial →
+            </a>
+          </p>
+        </LayerRow>
+
+        <LayerGroupHeader id="admin" />
         <LayerRow
           checked={showComunas}
           onChange={onToggleComunas}
@@ -1164,6 +1132,264 @@ export function LayersControl({
           </p>
         </LayerRow>
 
+        <LayerRow
+          checked={showSiiPredios}
+          onChange={onToggleSiiPredios}
+          layerId="siiPredios"
+          status={statusMessage(siiPrediosStatus, 'SII')}
+          label="Deslindes prediales (SII)"
+          controls={opacityControl('siiPredios')}
+          swatch={
+            <span
+              className="inline-block h-2.5 w-2.5 rounded-sm"
+              style={{ background: `${SII_PREDIOS_COLOR}22`, border: `1.5px solid ${SII_PREDIOS_COLOR}` }}
+            />
+          }
+        >
+          <p className="text-[0.6rem] leading-snug opacity-50">
+            {SII_PREDIOS_ATTRIBUTION}. Polígonos de predios del Servicio de Impuestos
+            Internos servidos como capa dinámica remota (WMS por viewport).{' '}
+            <strong>Visible desde zoom {SII_PREDIOS_MIN_ZOOM}.</strong> Geometría
+            referencial: no acredita dominio ni vigencia registral.{' '}
+            <a
+              href={SII_PREDIOS_SOURCE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline hover:opacity-100"
+            >
+              Ver fuente oficial →
+            </a>
+          </p>
+        </LayerRow>
+
+        <LayerRow checked={showPropiedadesRurales} onChange={onTogglePropiedadesRurales} layerId="propiedadesRurales" status={statusMessage(propiedadesRuralesStatus, 'CIREN')} controls={opacityControl('propiedadesRurales')} label="Propiedades rurales (CIREN)" swatch={<span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: `${PROPIEDADES_RURALES_COLOR}22`, border: `1.5px solid ${PROPIEDADES_RURALES_COLOR}` }} />}>
+          <p className="text-[0.6rem] leading-snug opacity-50">
+            {PROPIEDADES_RURALES_ATTRIBUTION}. 14 regiones, sin Antofagasta ni Magallanes; levantamientos {PROPIEDADES_RURALES_REGIONS[0][1]}–{PROPIEDADES_RURALES_REGIONS.at(-1)?.[1]}. <strong>Visible desde zoom {PROPIEDADES_RURALES_MIN_ZOOM}.</strong> {PROPIEDADES_RURALES_DISCLAIMER}{' '}
+            <a href={PROPIEDADES_RURALES_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="underline hover:opacity-100">Ver fuente oficial →</a>
+          </p>
+        </LayerRow>
+
+        <LayerGroupHeader id="environment" />
+        <LayerRow
+          checked={showProtected}
+          onChange={onToggleProtected}
+          layerId="protected"
+          label="Áreas protegidas (RNAP)"
+          swatch={
+            <span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: CATEGORY_COLORS['Parque Nacional'] }} />
+          }
+        >
+          <ul className="max-h-44 space-y-1 overflow-y-auto pr-1 text-xs">
+            {Object.entries(CATEGORY_COLORS).map(([cat, color]) => (
+              <li key={cat} className="flex items-center gap-1.5 leading-tight">
+                <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm" style={{ background: color }} />
+                <span className="opacity-80">{cat}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-[0.6rem] leading-snug opacity-50">
+            Fuente: Ministerio del Medio Ambiente · Registro Nacional de Áreas Protegidas · CC0
+          </p>
+        </LayerRow>
+
+        <LayerRow
+          checked={showHumedales}
+          onChange={onToggleHumedales}
+          layerId="humedales"
+          status={statusMessage(humedalesStatus, 'MMA')}
+          label="Humedales (MMA)"
+          controls={opacityControl('humedales')}
+          swatch={<span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: HUMEDALES_COLOR }} />}
+        >
+          <ul className="space-y-1 text-xs">
+            <li className="flex items-center gap-1.5 leading-tight">
+              <span
+                className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm border border-input "
+                style={{ background: HUMEDALES_URBANOS_COLOR }}
+              />
+              <span className="opacity-80">
+                Humedal urbano declarado
+                <span className="opacity-60"> · Ley 21.202, con su resolución</span>
+              </span>
+            </li>
+            {HUMEDALES_CLASSES.map((c) => (
+              <li key={c.label} className="flex items-center gap-1.5 leading-tight">
+                <span
+                  className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm border border-input "
+                  style={{ background: c.color }}
+                />
+                <span className="opacity-80">
+                  {c.label}
+                  <span className="opacity-60"> · {c.description}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-[0.6rem] leading-snug opacity-50">
+            {HUMEDALES_ATTRIBUTION}. Capa servida en vivo por el MMA (118 mil polígonos del
+            inventario + 137 humedales urbanos declarados).{' '}
+            <strong>Visible desde zoom {HUMEDALES_MIN_ZOOM}.</strong> Haz clic para consultar
+            tipo, superficie y resolución. {HUMEDALES_DISCLAIMER}{' '}
+            <a href={HUMEDALES_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="underline hover:opacity-100">
+              Ver fuente oficial →
+            </a>
+          </p>
+        </LayerRow>
+
+        <LayerRow
+          checked={showVegetacional}
+          onChange={onToggleVegetacional}
+          layerId="vegetacional"
+          status={statusMessage(vegetacionalStatus, 'CONAF')}
+          label="Recursos vegetacionales (CONAF)"
+          controls={opacityControl('vegetacional')}
+          swatch={<span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: VEGETACIONAL_COLOR }} />}
+        >
+          <p className="text-[0.6rem] leading-snug opacity-50">
+            {VEGETACIONAL_ATTRIBUTION}. Carga regional bajo demanda; años disponibles:{' '}
+            {VEGETACIONAL_REGIONS.map((region) => `${region.label} ${region.vintage}`).join(' · ')}. Los
+            polígonos son referenciales y el año corresponde a la actualización regional.
+            <strong> Visible desde zoom {VEGETACIONAL_MIN_ZOOM}: acerca el mapa para consultar usos y especies.</strong>{' '}
+            <a href={VEGETACIONAL_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="underline hover:opacity-100">
+              Ver fuente oficial →
+            </a>
+          </p>
+        </LayerRow>
+
+        <LayerRow
+          checked={showNdviVisual}
+          onChange={onToggleNdviVisual}
+          layerId="ndviVisual"
+          status={statusMessage(ndviVisualStatus, 'Sentinel-2', NDVI_VISUAL_SERVICE_NAME)}
+          label="NDVI Visual (Sentinel-2)"
+          controls={opacityControl('ndviVisual')}
+          swatch={
+            <span
+              className="inline-block h-2.5 w-4 rounded-sm"
+              style={{ background: ndviRampCssGradient() }}
+            />
+          }
+        >
+          {/* Misma rampa JSON que el pintor del PNG (padre bioclima-ramp):
+              leyenda y capa no pueden divergir por construcción. */}
+          <div className="h-2.5 w-full rounded-sm" style={{ background: ndviRampCssGradient() }} aria-hidden />
+          <div className="relative mt-0.5 h-3.5" aria-label="Escala NDVI de -0,1 a 0,9">
+            {ndviRampTicks().map((tick) => (
+              <span
+                key={tick.label}
+                className="absolute top-0 text-[0.6rem] opacity-60"
+                style={{
+                  left: `${tick.t * 100}%`,
+                  transform: tick.t <= 0 ? 'none' : tick.t >= 1 ? 'translateX(-100%)' : 'translateX(-50%)',
+                }}
+              >
+                {tick.label}
+              </span>
+            ))}
+          </div>
+          <p className="mt-1 text-[0.6rem] leading-snug opacity-50">
+            {NDVI_VISUAL_ATTRIBUTION}. Composición por viewport con las escenas
+            Sentinel-2 más despejadas de los últimos días; la máscara SCL quita
+            nubes y sombras. <strong>{NDVI_VISUAL_DESCARGO}</strong>{' '}
+            <strong>Visible desde zoom {NDVI_VISUAL_MIN_ZOOM}.</strong>{' '}
+            <a
+              href={NDVI_VISUAL_SOURCE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline hover:opacity-100"
+            >
+              Ver fuente oficial →
+            </a>
+          </p>
+        </LayerRow>
+
+        <LayerGroupHeader id="soil" />
+        <LayerRow
+          checked={showSuelos}
+          onChange={onToggleSuelos}
+          layerId="suelos"
+          status={statusMessage(suelosStatus, 'CIREN')}
+          label="Suelos agrológicos (CIREN)"
+          controls={opacityControl('suelos')}
+          swatch={
+            <span
+              className="inline-block h-2.5 w-2.5 rounded-sm"
+              style={{ background: SUELOS_CLASSES[1].color }}
+            />
+          }
+        >
+          <ul className="space-y-1 text-xs">
+            {SUELOS_CLASSES.map((c) => (
+              <li key={c.label} className="flex items-center gap-1.5 leading-tight">
+                <span
+                  className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm border border-input "
+                  style={{ background: c.color }}
+                />
+                <span className="opacity-80">
+                  {c.label}
+                  <span className="opacity-60"> · {c.description}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-[0.6rem] leading-snug opacity-50">
+            {SUELOS_ATTRIBUTION}. Capa servida en vivo por CIREN (12 regiones estudiadas,
+            Atacama a Aysén). <strong>Visible desde zoom regional: acerca el mapa</strong>.
+            Haz clic para consultar la clase de un punto.{' '}
+            <a
+              href={SUELOS_SOURCE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline hover:opacity-100"
+            >
+              Ver fuente oficial →
+            </a>
+          </p>
+        </LayerRow>
+
+        <LayerRow
+          checked={showCatastroFruticola}
+          onChange={onToggleCatastroFruticola}
+          layerId="catastroFruticola"
+          label="Catastro frutícola (CIREN)"
+          controls={opacityControl('catastroFruticola', true)}
+          swatch={
+            <span
+              className="inline-block h-2.5 w-2.5 rounded-sm"
+              style={{ background: CATASTRO_FRUTICOLA_LEGEND[3].color }}
+            />
+          }
+        >
+          <ul className="max-h-44 space-y-1 overflow-y-auto pr-1 text-xs">
+            {CATASTRO_FRUTICOLA_LEGEND.map(({ label, color }) => (
+              <li key={label} className="flex items-center gap-1.5 leading-tight">
+                <span
+                  className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm"
+                  style={{ background: color }}
+                />
+                <span className="opacity-80">{label}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-[0.6rem] leading-snug opacity-50">
+            {CATASTRO_FRUTICOLA_ATTRIBUTION}. Cobertura: 14 regiones administrativas (Aysén
+            a Arica y Parinacota), levantamientos CIREN 2019–2025 según región (rotativos,
+            cada ~5 años). El año del popup es la fecha del levantamiento regional, no el
+            año de plantación del huerto: CIREN no publica atributos temporales por predio.
+            El ROL del popup coincide con el ROL SII de los puntos CBR. Geometría
+            referencial.{' '}
+            <a
+              href={CATASTRO_FRUTICOLA_SOURCE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline hover:opacity-100"
+            >
+              Ver fuente oficial →
+            </a>
+          </p>
+        </LayerRow>
+
+        <LayerGroupHeader id="infra" />
         <LayerRow
           checked={showRedVial}
           onChange={onToggleRedVial}
@@ -1230,48 +1456,6 @@ export function LayersControl({
             referencial para visualización.{' '}
             <a
               href={RED_DRENAJE_SOURCE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline hover:opacity-100"
-            >
-              Ver fuente oficial →
-            </a>
-          </p>
-        </LayerRow>
-
-        <LayerRow
-          checked={showCatastroFruticola}
-          onChange={onToggleCatastroFruticola}
-          layerId="catastroFruticola"
-          label="Catastro frutícola (CIREN)"
-          controls={opacityControl('catastroFruticola', true)}
-          swatch={
-            <span
-              className="inline-block h-2.5 w-2.5 rounded-sm"
-              style={{ background: CATASTRO_FRUTICOLA_LEGEND[3].color }}
-            />
-          }
-        >
-          <ul className="max-h-44 space-y-1 overflow-y-auto pr-1 text-xs">
-            {CATASTRO_FRUTICOLA_LEGEND.map(({ label, color }) => (
-              <li key={label} className="flex items-center gap-1.5 leading-tight">
-                <span
-                  className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm"
-                  style={{ background: color }}
-                />
-                <span className="opacity-80">{label}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-2 text-[0.6rem] leading-snug opacity-50">
-            {CATASTRO_FRUTICOLA_ATTRIBUTION}. Cobertura: 14 regiones administrativas (Aysén
-            a Arica y Parinacota), levantamientos CIREN 2019–2025 según región (rotativos,
-            cada ~5 años). El año del popup es la fecha del levantamiento regional, no el
-            año de plantación del huerto: CIREN no publica atributos temporales por predio.
-            El ROL del popup coincide con el ROL SII de los puntos CBR. Geometría
-            referencial.{' '}
-            <a
-              href={CATASTRO_FRUTICOLA_SOURCE_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="underline hover:opacity-100"
@@ -1369,251 +1553,13 @@ export function LayersControl({
           </p>
         </LayerRow>
 
-        <LayerGroupHeader id="remote" />
-        <LayerRow
-          checked={showVegetacional}
-          onChange={onToggleVegetacional}
-          layerId="vegetacional"
-          label="Recursos vegetacionales (CONAF)"
-          controls={opacityControl('vegetacional')}
-          swatch={<span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: VEGETACIONAL_COLOR }} />}
-        >
-          <p className="text-[0.6rem] leading-snug opacity-50">
-            {VEGETACIONAL_ATTRIBUTION}. Carga regional bajo demanda; años disponibles:{' '}
-            {VEGETACIONAL_REGIONS.map((region) => `${region.label} ${region.vintage}`).join(' · ')}. Los
-            polígonos son referenciales y el año corresponde a la actualización regional.
-            <strong> Visible desde zoom {VEGETACIONAL_MIN_ZOOM}: acerca el mapa para consultar usos y especies.</strong>{' '}
-            <a href={VEGETACIONAL_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="underline hover:opacity-100">
-              Ver fuente oficial →
-            </a>
-          </p>
-          {showVegetacional && <RemoteStatusNotice status={vegetacionalStatus} provider="CONAF" />}
-        </LayerRow>
-
-        <div>
-          <LayerRow
-            checked={showHumedales}
-            onChange={onToggleHumedales}
-            layerId="humedales"
-            label="Humedales (MMA)"
-            controls={opacityControl('humedales')}
-            swatch={<span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: HUMEDALES_COLOR }} />}
-          >
-            <ul className="space-y-1 text-xs">
-              <li className="flex items-center gap-1.5 leading-tight">
-                <span
-                  className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm border border-input "
-                  style={{ background: HUMEDALES_URBANOS_COLOR }}
-                />
-                <span className="opacity-80">
-                  Humedal urbano declarado
-                  <span className="opacity-60"> · Ley 21.202, con su resolución</span>
-                </span>
-              </li>
-              {HUMEDALES_CLASSES.map((c) => (
-                <li key={c.label} className="flex items-center gap-1.5 leading-tight">
-                  <span
-                    className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm border border-input "
-                    style={{ background: c.color }}
-                  />
-                  <span className="opacity-80">
-                    {c.label}
-                    <span className="opacity-60"> · {c.description}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-2 text-[0.6rem] leading-snug opacity-50">
-              {HUMEDALES_ATTRIBUTION}. Capa servida en vivo por el MMA (118 mil polígonos del
-              inventario + 137 humedales urbanos declarados).{' '}
-              <strong>Visible desde zoom {HUMEDALES_MIN_ZOOM}.</strong> Haz clic para consultar
-              tipo, superficie y resolución. {HUMEDALES_DISCLAIMER}{' '}
-              <a href={HUMEDALES_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="underline hover:opacity-100">
-                Ver fuente oficial →
-              </a>
-            </p>
-          </LayerRow>
-          {showHumedales && <RemoteStatusNotice status={humedalesStatus} provider="MMA" />}
-        </div>
-
-        <div>
-          <LayerRow
-            checked={showZonificacionPrc}
-            onChange={onToggleZonificacionPrc}
-            layerId="zonificacionPrc"
-            label="Zonificación PRC (plan regulador)"
-            controls={opacityControl('zonificacionPrc')}
-            swatch={<span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: IPT_COLOR.comunal }} />}
-          >
-            <p className="text-[0.6rem] leading-snug opacity-50">
-              {IPT_ATTRIBUTION}. Zonas del plan regulador comunal, servidas en vivo; la subdivisión mínima aparece donde la ordenanza está transcrita (Temuco). Los colores son los de cada plan.{' '}
-              <strong>Visible desde zoom {IPT_MIN_ZOOM.comunal}.</strong> Haz clic para ver la zona. {IPT_DISCLAIMER}{' '}
-              <a href={IPT_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="underline hover:opacity-100">
-                Ver fuente oficial →
-              </a>
-            </p>
-          </LayerRow>
-          {showZonificacionPrc && <RemoteStatusNotice status={zonificacionPrcStatus} provider="MINVU" />}
-        </div>
-
-        <div>
-          <LayerRow
-            checked={showZonificacionPri}
-            onChange={onToggleZonificacionPri}
-            layerId="zonificacionPri"
-            label="Planes intercomunales (PRI/PRM)"
-            controls={opacityControl('zonificacionPri')}
-            swatch={<span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: IPT_COLOR.intercomunal }} />}
-          >
-            <p className="text-[0.6rem] leading-snug opacity-50">
-              {IPT_ATTRIBUTION}. Planes intercomunales y metropolitanos, servidos en vivo. Los colores son los de cada plan.{' '}
-              <strong>Visible desde zoom {IPT_MIN_ZOOM.intercomunal}.</strong> Haz clic para ver la zona. {IPT_DISCLAIMER}{' '}
-              <a href={IPT_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="underline hover:opacity-100">
-                Ver fuente oficial →
-              </a>
-            </p>
-          </LayerRow>
-          {showZonificacionPri && <RemoteStatusNotice status={zonificacionPriStatus} provider="MINVU" />}
-        </div>
-
-        <div>
-          <LayerRow
-            checked={showSuelos}
-            onChange={onToggleSuelos}
-            layerId="suelos"
-            label="Suelos agrológicos (CIREN)"
-            controls={opacityControl('suelos')}
-            swatch={
-              <span
-                className="inline-block h-2.5 w-2.5 rounded-sm"
-                style={{ background: SUELOS_CLASSES[1].color }}
-              />
-            }
-          >
-            <ul className="space-y-1 text-xs">
-              {SUELOS_CLASSES.map((c) => (
-                <li key={c.label} className="flex items-center gap-1.5 leading-tight">
-                  <span
-                    className="inline-block h-2.5 w-2.5 shrink-0 rounded-sm border border-input "
-                    style={{ background: c.color }}
-                  />
-                  <span className="opacity-80">
-                    {c.label}
-                    <span className="opacity-60"> · {c.description}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-2 text-[0.6rem] leading-snug opacity-50">
-              {SUELOS_ATTRIBUTION}. Capa servida en vivo por CIREN (12 regiones estudiadas,
-              Atacama a Aysén). <strong>Visible desde zoom regional: acerca el mapa</strong>.
-              Haz clic para consultar la clase de un punto.{' '}
-              <a
-                href={SUELOS_SOURCE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline hover:opacity-100"
-              >
-                Ver fuente oficial →
-              </a>
-            </p>
-          </LayerRow>
-          {showSuelos && <RemoteStatusNotice status={suelosStatus} provider="CIREN" />}
-        </div>
-
-        <LayerRow checked={showPropiedadesRurales} onChange={onTogglePropiedadesRurales} layerId="propiedadesRurales" controls={opacityControl('propiedadesRurales')} label="Propiedades rurales (CIREN)" swatch={<span className="inline-block h-2.5 w-2.5 rounded-sm" style={{ background: `${PROPIEDADES_RURALES_COLOR}22`, border: `1.5px solid ${PROPIEDADES_RURALES_COLOR}` }} />}>
-          <p className="text-[0.6rem] leading-snug opacity-50">
-            {PROPIEDADES_RURALES_ATTRIBUTION}. 14 regiones, sin Antofagasta ni Magallanes; levantamientos {PROPIEDADES_RURALES_REGIONS[0][1]}–{PROPIEDADES_RURALES_REGIONS.at(-1)?.[1]}. <strong>Visible desde zoom {PROPIEDADES_RURALES_MIN_ZOOM}.</strong> {PROPIEDADES_RURALES_DISCLAIMER}{' '}
-            <a href={PROPIEDADES_RURALES_SOURCE_URL} target="_blank" rel="noopener noreferrer" className="underline hover:opacity-100">Ver fuente oficial →</a>
-          </p>
-          {showPropiedadesRurales && <RemoteStatusNotice status={propiedadesRuralesStatus} provider="CIREN" />}
-        </LayerRow>
-
-        <LayerRow
-          checked={showSiiPredios}
-          onChange={onToggleSiiPredios}
-          layerId="siiPredios"
-          label="Deslindes prediales (SII)"
-          controls={opacityControl('siiPredios')}
-          swatch={
-            <span
-              className="inline-block h-2.5 w-2.5 rounded-sm"
-              style={{ background: `${SII_PREDIOS_COLOR}22`, border: `1.5px solid ${SII_PREDIOS_COLOR}` }}
-            />
-          }
-        >
-          <p className="text-[0.6rem] leading-snug opacity-50">
-            {SII_PREDIOS_ATTRIBUTION}. Polígonos de predios del Servicio de Impuestos
-            Internos servidos como capa dinámica remota (WMS por viewport).{' '}
-            <strong>Visible desde zoom {SII_PREDIOS_MIN_ZOOM}.</strong> Geometría
-            referencial: no acredita dominio ni vigencia registral.{' '}
-            <a
-              href={SII_PREDIOS_SOURCE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline hover:opacity-100"
-            >
-              Ver fuente oficial →
-            </a>
-          </p>
-          {showSiiPredios && <RemoteStatusNotice status={siiPrediosStatus} provider="SII" />}
-        </LayerRow>
-
-        <div>
-          <LayerRow
-            checked={showNdviVisual}
-            onChange={onToggleNdviVisual}
-            layerId="ndviVisual"
-            label="NDVI Visual (Sentinel-2)"
-            controls={opacityControl('ndviVisual')}
-            swatch={
-              <span
-                className="inline-block h-2.5 w-4 rounded-sm"
-                style={{ background: ndviRampCssGradient() }}
-              />
-            }
-          >
-            {/* Misma rampa JSON que el pintor del PNG (padre bioclima-ramp):
-                leyenda y capa no pueden divergir por construcción. */}
-            <div className="h-2.5 w-full rounded-sm" style={{ background: ndviRampCssGradient() }} aria-hidden />
-            <div className="relative mt-0.5 h-3.5" aria-label="Escala NDVI de -0,1 a 0,9">
-              {ndviRampTicks().map((tick) => (
-                <span
-                  key={tick.label}
-                  className="absolute top-0 text-[0.6rem] opacity-60"
-                  style={{
-                    left: `${tick.t * 100}%`,
-                    transform: tick.t <= 0 ? 'none' : tick.t >= 1 ? 'translateX(-100%)' : 'translateX(-50%)',
-                  }}
-                >
-                  {tick.label}
-                </span>
-              ))}
-            </div>
-            <p className="mt-1 text-[0.6rem] leading-snug opacity-50">
-              {NDVI_VISUAL_ATTRIBUTION}. Composición por viewport con las escenas
-              Sentinel-2 más despejadas de los últimos días; la máscara SCL quita
-              nubes y sombras. <strong>{NDVI_VISUAL_DESCARGO}</strong>{' '}
-              <strong>Visible desde zoom {NDVI_VISUAL_MIN_ZOOM}.</strong>{' '}
-              <a
-                href={NDVI_VISUAL_SOURCE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline hover:opacity-100"
-              >
-                Ver fuente oficial →
-              </a>
-            </p>
-          </LayerRow>
-          {showNdviVisual && <NdviVisualStatusNotice status={ndviVisualStatus} />}
-        </div>
-
         <LayerGroupHeader id="terrain" />
         <div>
           <LayerRow
             checked={showRelieve}
             onChange={onToggleRelieve}
             layerId="relieve"
+            status={statusMessage(relieveStatus, 'Copernicus DEM (AWS)')}
             label="Relieve (Copernicus GLO-30)"
             controls={relieveControls}
             swatch={
@@ -1633,7 +1579,6 @@ export function LayersControl({
               </a>
             </p>
           </LayerRow>
-          {showRelieve && <RemoteStatusNotice status={relieveStatus} provider="Copernicus DEM (AWS)" />}
         </div>
 
         <LayerGroupHeader id="climate" />
@@ -1689,55 +1634,34 @@ export function LayersControl({
       badge={activeLayerCount}
       query={query}
       onQuery={setQuery}
-      view={view}
-      onViewChange={setView}
+      onlyActive={onlyActive}
+      activeCount={activeLayers.size}
+      onOnlyActive={setOnlyActive}
       matchCount={matchCount}
     >
-      <section
-        id="layer-panel-catalogue"
-        role="tabpanel"
-        aria-labelledby="layer-tab-catalogue"
-        className={view === 'catalogue' ? 'block' : 'hidden'}
-      >
-        <h2 className="sr-only">Catálogo de capas</h2>
+      <section id="layer-panel-catalogue" aria-labelledby="layer-catalogue-title">
+        <h2 id="layer-catalogue-title" className="sr-only">Catálogo de capas</h2>
         {/* One context for BOTH filtering and counting (see `matchCount` above):
             the rows below and the sidebar's status line read the same deferred
-            query, so the empty state can never disagree with what is visible. */}
-        <LayerListContext.Provider value={{ query: deferredQuery, grouped: true }}>
+            query and active set, so the empty state can never disagree with
+            what is visible. */}
+        <LayerListContext.Provider value={{ query: deferredQuery, active: activeFilter }}>
           {catalogue}
         </LayerListContext.Provider>
-      </section>
-
-      <section
-        id="layer-panel-active"
-        role="tabpanel"
-        aria-labelledby="layer-tab-active"
-        className={view === 'active' ? 'block' : 'hidden'}
-      >
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <h2 className="text-xs font-semibold uppercase tracking-wide opacity-55">Capas activas</h2>
-          {hasActiveLegend && (
-            <button type="button" className="text-[0.65rem] underline opacity-70 hover:opacity-100 focus-visible:outline-2"
+        {opacityChanged && (
+          <p className="mt-2 text-[0.65rem] leading-snug opacity-60">
+            La opacidad es visual: no modifica los datos y los bordes vectoriales se conservan.{' '}
+            <button type="button" className="underline hover:opacity-100 focus-visible:outline-2"
               onClick={() => (Object.keys(DEFAULT_LAYER_OPACITY) as (keyof LayerOpacity)[]).forEach((key) => onLayerOpacity(key, DEFAULT_LAYER_OPACITY[key]))}>
-              Restablecer
+              Restablecer opacidades
             </button>
-          )}
-        </div>
-        {!hasActiveLegend ? (
-          <div className="rounded-md border border-dashed border-border px-3 py-6 text-center text-xs leading-relaxed opacity-55 ">
-            Activa una capa temática para ver aquí su escala, opacidad y fuente.
-          </div>
-        ) : (
-          <div className="space-y-3">
-            <p className="text-xs opacity-65">Opacidad visual; no modifica los datos. Los bordes vectoriales se conservan.</p>
-            <ActiveLegendContext.Provider value={true}>{catalogue}</ActiveLegendContext.Provider>
-          </div>
+          </p>
         )}
       </section>
 
-      {/* User KML layers. Deliberately OUTSIDE both tab panels: uploading a
-          layer, renaming it or exporting a PNG must not depend on which tab
-          happens to be open. The list itself is still filtered by the search
+      {/* User KML layers. Deliberately OUTSIDE the catalogue: uploading a
+          layer, renaming it or exporting a PNG must not depend on the
+          «Solo activas» filter. The list itself is still filtered by the search
           (`visibleKmlLayers`) and counted in `matchCount`. */}
 
       <div className="mt-3 border-t border-border pt-2.5 ">

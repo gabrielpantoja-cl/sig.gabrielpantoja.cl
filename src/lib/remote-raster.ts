@@ -105,6 +105,14 @@ export function retryAfterSeconds(response: Pick<Response, 'headers'>): number {
 }
 
 /** Estado de una capa remota por vista, que la leyenda muestra. */
+/**
+ * Evento de Leaflet que dispara el botón «Reintentar» de un aviso: cada capa
+ * por viewport lo escucha y vuelve a pedir SOLO si su última petición falló
+ * (la que está bien tiene la misma clave y no pide nada). Un evento propio y
+ * no un `moveend` falso, para no despertar a los demás oyentes del mapa.
+ */
+export const RASTER_RETRY_EVENT = 'sig:raster-retry';
+
 export type RemoteRasterStatus =
   | { kind: 'idle' }
   | { kind: 'zoom-required'; minZoom: number }

@@ -2,7 +2,7 @@
 
 import { useEffect, type RefObject } from 'react';
 import L from 'leaflet';
-import { retryAfterSeconds } from '@/lib/remote-raster';
+import { RASTER_RETRY_EVENT, retryAfterSeconds } from '@/lib/remote-raster';
 import { NDVI_VISUAL_EXPORT_URL, NDVI_VISUAL_MIN_ZOOM, redondearCoordenada, type NdviVisualEstado } from '@/lib/ndvi-visual';
 import type { LayerOpacity } from '@/lib/layer-opacity';
 import { TRANSPARENT_PIXEL } from '@/lib/suelos';
@@ -64,6 +64,8 @@ export function useNdviVisualLayer({
     let exportController: AbortController | null = null;
     let activeBlobUrl: string | null = null;
     let debounce: ReturnType<typeof setTimeout> | null = null;
+    /** La última petición falló: solo entonces responde a «Reintentar». */
+    let failed = false;
 
     const clearRaster = (bounds: L.LatLngBounds) => {
       overlay.setUrl(TRANSPARENT_PIXEL);
@@ -75,6 +77,7 @@ export function useNdviVisualLayer({
     };
 
     const refresh = async () => {
+      failed = false;
       const id = ++exportSequence;
       exportController?.abort();
       exportController = null;
@@ -123,6 +126,7 @@ export function useNdviVisualLayer({
         }
         if (!response.ok) {
           clearRaster(cajaCuantizada);
+          failed = true;
           onNdviVisualStatusRef.current?.({ kind: 'error' });
           return;
         }
@@ -149,6 +153,7 @@ export function useNdviVisualLayer({
         if (controller.signal.aborted || id !== exportSequence) return;
         console.error('NDVI Visual: no se pudo componer el raster del viewport.', error);
         clearRaster(cajaCuantizada);
+        failed = true;
         onNdviVisualStatusRef.current?.({ kind: 'error' });
       }
     };
@@ -158,14 +163,20 @@ export function useNdviVisualLayer({
       debounce = setTimeout(() => void refresh(), 250);
     };
 
+    const retry = () => {
+      if (failed) scheduleRefresh();
+    };
+
     void refresh();
     map.on('moveend', scheduleRefresh);
+    map.on(RASTER_RETRY_EVENT, retry);
     return () => {
       if (debounce) clearTimeout(debounce);
       exportController?.abort();
       // Invalida respuestas en vuelo que ya no tienen dónde pintarse.
       exportSequence++;
       map.off('moveend', scheduleRefresh);
+      map.off(RASTER_RETRY_EVENT, retry);
       if (activeBlobUrl) URL.revokeObjectURL(activeBlobUrl);
       if (map.hasLayer(overlay)) map.removeLayer(overlay);
       if (ndviVisualRef.current === overlay) ndviVisualRef.current = null;

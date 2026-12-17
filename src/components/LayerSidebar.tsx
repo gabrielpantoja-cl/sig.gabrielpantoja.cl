@@ -2,9 +2,6 @@
 
 import { useEffect, useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
 
-/** Which of the two tabs is showing: the full catalogue or the active layers. */
-export type LayerSidebarView = 'catalogue' | 'active';
-
 const LAYERS_ICON = (
   <svg
     width="15"
@@ -23,12 +20,11 @@ const LAYERS_ICON = (
   </svg>
 );
 
-function tabClassName(selected: boolean): string {
-  return `rounded px-2 py-1.5 font-medium ${selected ? 'bg-[var(--background)] shadow-sm' : 'opacity-60'}`;
-}
-
 /**
- * Shell of the layer panel: header, layer search, tabs and scroll area. The
+ * Shell of the layer panel: header, layer search, «Solo activas» filter and
+ * scroll area. There are no tabs: each catalogue row unfolds its own legend
+ * and controls when switched on (`LayerRow`), so the old «Activas» tab only
+ * repeated them one click away. The
  * CONTENT (rows, legends, opacity sliders) is passed in as `children` by
  * `LayersControl`, which also owns every piece of layer state — this component
  * keeps no state beyond the imperative refs it needs to move focus.
@@ -58,8 +54,9 @@ export function LayerSidebar({
   badge,
   query,
   onQuery,
-  view,
-  onViewChange,
+  onlyActive,
+  activeCount,
+  onOnlyActive,
   matchCount,
   children,
 }: {
@@ -71,9 +68,13 @@ export function LayerSidebar({
   badge: number;
   query: string;
   onQuery: (value: string) => void;
-  view: LayerSidebarView;
-  onViewChange: (view: LayerSidebarView) => void;
-  /** Matching layers, or null when no search is in flight. */
+  /** «Solo activas» filter on the catalogue. */
+  onlyActive: boolean;
+  /** Layers the filter would show, Compraventas included (the badge leaves it
+   *  out), so the button never promises a number the list does not hold. */
+  activeCount: number;
+  onOnlyActive: (value: boolean) => void;
+  /** Matching layers, or null when no search or filter is in flight. */
   matchCount: number | null;
   children: ReactNode;
 }) {
@@ -182,55 +183,39 @@ export function LayerSidebar({
         </div>
 
         <div className="border-b border-border px-3 py-2 ">
-          <input
-            ref={inputRef}
-            id="layer-search"
-            type="search"
-            value={query}
-            onChange={(event) => onQuery(event.target.value)}
-            placeholder="Buscar capa…"
-            aria-label="Buscar capas"
-            className="w-full rounded-md border border-border bg-[var(--background)] px-2.5 py-1.5 text-xs text-[var(--foreground)] outline-none placeholder:opacity-50 focus:border-primary "
-          />
+          <div className="flex items-center gap-2">
+            <input
+              ref={inputRef}
+              id="layer-search"
+              type="search"
+              value={query}
+              onChange={(event) => onQuery(event.target.value)}
+              placeholder="Buscar capa…"
+              aria-label="Buscar capas"
+              className="min-w-0 flex-1 rounded-md border border-border bg-[var(--background)] px-2.5 py-1.5 text-xs text-[var(--foreground)] outline-none placeholder:opacity-50 focus:border-primary "
+            />
+            <button
+              type="button"
+              aria-pressed={onlyActive}
+              onClick={() => onOnlyActive(!onlyActive)}
+              title="Mostrar solo las capas encendidas en el mapa"
+              className={`shrink-0 whitespace-nowrap rounded-md border px-2 py-1.5 text-xs font-medium focus-visible:outline-2 ${onlyActive ? 'border-primary bg-primary text-primary-foreground' : 'border-border opacity-75 hover:opacity-100'}`}
+            >
+              Solo activas ({activeCount})
+            </button>
+          </div>
 
           {/* Single status region for count AND empty state: two regions would
               announce the same change twice to a screen reader. */}
           {matchCount !== null && (
             <p role="status" className="mt-1.5 text-[0.65rem] leading-snug opacity-60">
               {matchCount === 0
-                ? 'No se encontraron capas.'
-                : `${matchCount} ${matchCount === 1 ? 'capa coincide' : 'capas coinciden'}`}
+                ? onlyActive && query === ''
+                  ? 'Ninguna capa activa: enciende una en el catálogo.'
+                  : 'No se encontraron capas.'
+                : `${matchCount} ${matchCount === 1 ? 'capa' : 'capas'}${onlyActive ? ' activa' + (matchCount === 1 ? '' : 's') : ''}${query === '' ? '' : matchCount === 1 ? ' coincide' : ' coinciden'}`}
             </p>
           )}
-
-          <div
-            role="tablist"
-            aria-label="Inspector de capas"
-            className="mt-2 grid grid-cols-2 rounded-md bg-muted p-1 text-xs "
-          >
-            <button
-              id="layer-tab-catalogue"
-              type="button"
-              role="tab"
-              aria-selected={view === 'catalogue'}
-              aria-controls="layer-panel-catalogue"
-              onClick={() => onViewChange('catalogue')}
-              className={tabClassName(view === 'catalogue')}
-            >
-              Catálogo
-            </button>
-            <button
-              id="layer-tab-active"
-              type="button"
-              role="tab"
-              aria-selected={view === 'active'}
-              aria-controls="layer-panel-active"
-              onClick={() => onViewChange('active')}
-              className={tabClassName(view === 'active')}
-            >
-              Activas ({badge})
-            </button>
-          </div>
         </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-3 py-2.5">{children}</div>

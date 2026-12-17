@@ -64,7 +64,7 @@ import { useMeasureControl, type MedicionFijada } from '@/components/map/useMeas
 import { useFichaPredioLayer } from '@/components/map/useFichaPredioLayer';
 import { formatoEscala, type Punto } from '@/lib/medicion';
 import type { FichaPredio, PoligonoGeoJson } from '@/lib/analisis-predio';
-import type { RemoteRasterStatus } from '@/lib/remote-raster';
+import { RASTER_RETRY_EVENT, type RemoteRasterStatus } from '@/lib/remote-raster';
 import { useViewportRaster } from '@/components/map/useViewportRaster';
 import { usePointQuery, type PointQueryFlags } from '@/components/map/usePointQuery';
 import {
@@ -200,6 +200,7 @@ export default function MapView({
   selectedRuralFeature = null,
   onHexbinStatus,
   mapExportRef,
+  rasterRetryNonce = 0,
   onAnalizarPredio,
   predioGeometry = null,
   fichaPredio = null,
@@ -296,6 +297,9 @@ export default function MapView({
    *  la vista actual. Se re-bindea en cada cambio de flags para que la closure
    *  capture los toggles vigentes al momento del click. */
   mapExportRef?: MutableRefObject<MapExportHandle | null>;
+  /** Cada incremento es un clic en «Reintentar» de un aviso de capa: dispara
+   *  `RASTER_RETRY_EVENT` y vuelven a pedir solo las capas que fallaron. */
+  rasterRetryNonce?: number;
   /** «Analizar predio» de la herramienta Medir: vértices de la superficie elegida. */
   onAnalizarPredio?: (vertices: Punto[]) => void;
   /** Polígono de la ficha del predio abierta; MapView lo dibuja y lo encuadra. */
@@ -1207,6 +1211,10 @@ export default function MapView({
   });
 
   useNdviVisualLayer({ mapRef, ndviVisualRef, showNdviVisual, opacityRef, onNdviVisualStatusRef, reorderOverlays });
+
+  useEffect(() => {
+    if (rasterRetryNonce > 0) mapRef.current?.fire(RASTER_RETRY_EVENT);
+  }, [rasterRetryNonce]);
 
   useBioclimaLayer({ mapRef, bioclimaRef, showBioclima, bioclimaVariable, opacityRef, reorderOverlays });
 
