@@ -14,7 +14,11 @@
       "Bash(npm run agents:link)",
       "Bash(npx eslint *)",
       "Bash(npx tsc *)",
-      "Bash(npx vitest *)"
+      "Bash(npx vitest *)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(npm run data:check:ipt)"
     ],
     "ask": [
       "Bash(npm run build *)",
@@ -50,6 +54,37 @@
       "Bash(git * core.hooksPath*)",
       "mcp__Neon__delete_*",
       "mcp__Neon__reset_*"
+    ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/session-check.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/lint-on-edit.mjs\"",
+            "timeout": 30
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/aviso-publicador.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }

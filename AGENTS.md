@@ -66,20 +66,15 @@ Any client → src/proxy.ts (before CDN cache) on /api/{points,export} → api_*
 **Before touching a layer or map feature, read its section in
 [`docs/design-notes.md`](./docs/design-notes.md)** — it records the
 load-bearing decisions (and the bugs that already shipped once). The full
-key-files table lives there too. Invariants that are easy to break:
+key-files table lives there too.
 
-- Never use tiled WMS for the ArcGIS layers (~40 simultaneous GetMap collapse the state servers): one PNG per viewport.
-- Raster overlays must be produced linear in EPSG:3857, never in degrees (bioclima once landed 287 km off).
-- A 429 is OUR rate limit (60 req/min/IP, `enforce()`), never reported as the agency being down.
-- Shared ramps (`bioclima-ramp.json`, `ndvi-ramp.json`, `rampPosition`) are read by both painter and legend — never duplicate them.
-- The heat map always filters by a single `destino` and interpolates cell MEDIANS; the hex grid is never drawn.
-- Urban norms in `src/lib/ipt-normas/` are transcribed from the ordinance with page and review date; never infer or fill a value. Every zoning output carries the «no reemplaza el CIP» notice.
-- Transmission lines and the BCN railway are referential axes: never derive servidumbres or the faja vía with buffers; the railway's `Activ_2016` is the 2016 status, never the current one. Catastro frutícola `vintage` is the survey year, never the planting year. Relieve is a DSM and its Copernicus licence notice is mandatory.
-- Do NOT add CARTO or Stadia basemaps (they require API keys). The basemap preference is read via `useSyncExternalStore`, not `useState` + `useEffect`.
-- `/api/version` is the only route that skips `enforce()` and must stay `no-store`.
-- The CBR data routes are keyed by the dataset token: `useCbrData` resolves `/api/dataset` FIRST and attaches `?ds=<token>` to points, stats, facets and hexbins. Without it the CDN serves the pre-load copy for up to a day while any filter shows the new data — the bug that made the map look like it hid the old years. The param is `ds`, never `v` (`v` is the permalink viewport).
-- The unfiltered map load reads the static points file FIRST (`src/lib/points-snapshot.ts`) and falls back to `/api/points` only if it fails — never the other way round, or the database quota is spent anyway. `db/exportar-puntos.sql` must return exactly the `/api/points` columns (`MapPoint`), and `db/exportar-{csv,geojson}.sql` exactly the `/api/export` ones; change them together (a test enforces it) — and the reviewed copy that the publishing host runs must be updated too (location in `AGENTS.local.md`).
-- `/estado`, `/api/health` and `/api/estado/grilla` must never query Neon: a monitor polling every few minutes would keep its compute awake and burn the transfer quota.
+**Invariants that are easy to break live in [`.claude/rules/`](./.claude/rules/)**,
+one file per area: [`capas.md`](./.claude/rules/capas.md) (map layers, rasters,
+basemaps, point query, permalink), [`api.md`](./.claude/rules/api.md) (`/api/*`,
+`enforce()`, the `ds` token, `/estado`) and [`puntos.md`](./.claude/rules/puntos.md)
+(static points file, export SQL parity). Claude Code loads each one only when a
+matching file is touched; OpenCode loads them all via `opencode.json`. Any other
+agent: read the matching file before editing that area.
 
 ## Environment
 
@@ -160,6 +155,7 @@ instruction wiring only — no model, which stays a per-machine choice.
 so Claude Code and OpenCode read the same files:
 
 - `.claude/skills/<name>/SKILL.md` — read natively by both (no link needed).
+- `.claude/rules/*.md` — area invariants (see above); `paths:` scoping is Claude-only.
 - `.claude/commands/*.md` — `/slash` commands; OpenCode reaches them through
   the `.opencode/commands` junction. Run `npm run agents:link` once per clone
   (gitignored, idempotent).
@@ -172,6 +168,11 @@ so Claude Code and OpenCode read the same files:
   via `core.hooksPath`): runs lint → typecheck → test and cancels the push on
   failure, for humans and every agent alike. Agents are denied
   `--no-verify` and touching `core.hooksPath`.
+
+**Claude Code first.** Claude-only extras: read-only reviewer subagents in
+`.claude/agents/` (`revisor-api`, `revisor-gis`, `revisor-etl`, they preload the
+skills) and hooks in `.claude/settings.json` (`.claude/hooks/*.mjs`: setup check,
+ESLint on each edited file, publisher-copy reminder).
 
 `.opencode/agents/` stays OpenCode-only (its `permission:` frontmatter is not
 Claude's `tools:`): `orchestrator.md` (primary coordinator, deny-by-default

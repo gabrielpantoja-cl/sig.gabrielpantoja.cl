@@ -66,6 +66,8 @@ next-env.d.ts
 CLAUDE.local.md
 AGENTS.local.md
 .claude/settings.local.json
+# Worktrees de `claude --worktree` (se crean dentro del repo).
+.claude/worktrees/
 # Enlaces de la config dual Claude Code/OpenCode (junctions: git no los
 # versiona). Se crean con `npm run agents:link`; ver .claude/README.md.
 /.opencode/commands

@@ -1,6 +1,11 @@
 ---
 name: api-pii-review
 description: Privacy (Ley 19.628) and security checklist for the public read-only API over Neon — PII columns that must never leave the server, parameterized SQL, explicit column allowlists, enforce()/rate limit, CDN cache keys (`ds` token), error leakage and the analytics privacy contract. Invoke BEFORE editing or reviewing src/app/api/**, src/lib/{neon,security,filters,types,cbr-points,dataset,analytics-server}.ts, db/*.sql, or anything that adds a column, filter, export format or endpoint touching CBR data.
+paths:
+  - "src/app/api/**"
+  - "src/proxy.ts"
+  - "src/lib/{neon,security,filters,types,cbr-points,dataset,analytics-server}.ts"
+  - "db/*.sql"
 license: MIT
 compatibility: claude-code, opencode
 metadata:

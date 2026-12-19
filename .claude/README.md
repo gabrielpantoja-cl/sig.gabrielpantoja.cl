@@ -1,129 +1,186 @@
-# `.claude/` — shared agent config (Claude Code + OpenCode)
+# `.claude/` — config agéntica del repo (Claude Code primero, OpenCode compatible)
 
-This folder is the **canonical home** of the agent assets both tools can share.
-Edit here; never duplicate a file into `.opencode/`.
+Esta carpeta es la **fuente canónica** de todo lo que los agentes leen. Claude
+Code es la herramienta principal; OpenCode reutiliza lo que puede leer (skills,
+comandos, reglas) y tiene sus propios agentes. Edita aquí; nunca dupliques un
+archivo en `.opencode/`.
 
-| Path | Claude Code | OpenCode | How |
+| Ruta | Claude Code | OpenCode | Cómo |
 |---|---|---|---|
-| `skills/<name>/SKILL.md` | ✅ | ✅ | Both read `.claude/skills/` natively |
-| `commands/*.md` | ✅ `/name` | ✅ `/name` | OpenCode via the `.opencode/commands` junction |
-| `settings.json` (permissions) | ✅ | ✅ | Mirrored by hand in `../opencode.json` (different syntax) |
-| `settings.local.json` | ✅ | — | Personal, gitignored |
-| `../.opencode/agents/*.md` | — | ✅ | OpenCode-only format (`permission:`) |
-| `../.githooks/pre-push` | ✅ | ✅ | Git hook, tool-agnostic (also guards human pushes) |
+| `rules/*.md` | ✅ bajo demanda (`paths:`) | ✅ siempre | OpenCode vía `instructions` en `../opencode.json` |
+| `skills/<name>/SKILL.md` | ✅ | ✅ | Ambos leen `.claude/skills/` de forma nativa |
+| `commands/*.md` | ✅ `/name` | ✅ `/name` | OpenCode vía la junction `.opencode/commands` |
+| `agents/*.md` | ✅ subagentes | — | Formato Claude (`tools:`, `skills:`) |
+| `hooks/*.mjs` + `settings.json` › `hooks` | ✅ | — | Node sin dependencias |
+| `settings.json` (permisos) | ✅ | ✅ | Espejados a mano en `../opencode.json` |
+| `settings.local.json` | ✅ | — | Personal, gitignorado |
+| `../.opencode/agents/*.md` | — | ✅ | Formato OpenCode (`permission:`) |
+| `../.githooks/pre-push` | ✅ | ✅ | Hook de git: también protege los push humanos |
+| `../.mcp.json` | ✅ | — | Solo shadcn (ver abajo) |
 
-## Setup (once per clone)
+## Setup (una vez por clon)
 
 ```sh
 npm run agents:link
 ```
 
-Creates `.opencode/commands → .claude/commands` (a junction on Windows, no admin
-needed; a symlink elsewhere). Git does not track links, so the link is
-gitignored and the script is idempotent. Skills need no link: a link there would
-register every skill twice in OpenCode.
+Crea `.opencode/commands → .claude/commands` (junction en Windows, sin admin;
+symlink en el resto) y fija `core.hooksPath=.githooks`, que activa el `pre-push`
+(lint → typecheck → test, los pasos de CI salvo `build`). Es idempotente. El hook
+de Claude `session-check` avisa al abrir sesión si falta alguna de las dos cosas.
 
-It also sets `core.hooksPath=.githooks`, enabling the `pre-push` gate (lint →
-typecheck → test, the CI steps minus `build`; ~25 s). It won't overwrite a
-`core.hooksPath` you already set elsewhere.
+## Qué va dónde
 
-## Why a git hook and not a Claude/OpenCode hook
+| Necesidad | Mecanismo | Por qué |
+|---|---|---|
+| Hechos que valen en toda sesión (comandos, arquitectura, HARD RULES) | `../AGENTS.md` (importado por `../CLAUDE.md`) | Se carga siempre: mantenerlo < 200 líneas |
+| Invariantes de un área | `rules/<área>.md` con `paths:` | Claude las carga solo al tocar un archivo que coincide |
+| Conocimiento o checklist largo de un dominio | `skills/` | Solo la descripción ocupa contexto hasta que se usa |
+| Flujo que el usuario lanza (`/release`, `/nueva-capa`) | `skills/` (con `disable-model-invocation: true` si solo debe lanzarlo el usuario) | Las skills reemplazan a los comandos en Claude Code |
+| Revisión con contexto aislado | `agents/` | Solo vuelve el informe final al hilo principal |
+| Algo que debe pasar siempre, sin depender del modelo | hook (Claude) o `pre-push` (git) | Determinista |
 
-A tool hook (`PreToolUse` in Claude, a plugin in OpenCode) would need two
-implementations, and OpenCode's plugin API has no documented way to block a
-call. A git hook is one file, runs for every client, and its stderr reaches the
-agent as the failed command's output — enough for it to fix and retry.
+### Reglas (`rules/`)
 
-## Permissions (`settings.json` ↔ `opencode.json`)
+| Archivo | Se carga al tocar |
+|---|---|
+| `capas.md` | `MapView`, `src/components/map/**`, hooks, libs de capas, `scripts/build-*.mjs`, `public/data/**` |
+| `api.md` | `src/app/api/**`, `src/proxy.ts`, `neon`/`security`/`filters`/`types`/`dataset`…, OpenAPI |
+| `puntos.md` | `db/**`, `scripts/publicar-puntos.sh`, `points-snapshot`, `types.ts`, rutas points/export |
 
-Neither tool reads the other's permission file, so the rules live twice and
-must change together:
+Solo `paths:` se lee del frontmatter. Una regla no reemplaza a su skill: la regla
+es la lista corta de «no romper»; la skill, el procedimiento completo.
+
+### Skills
+
+| Skill | Cubre | Invocación |
+|---|---|---|
+| `api-pii-review` | PII (Ley 19.628), SQL, `enforce()`, claves de caché, analytics | auto (`paths:`) |
+| `leaflet-canvas-sync` | React ↔ Leaflet, limpieza, `reorderOverlays`, presupuestos | auto (`paths:`) |
+| `map-export` | Captura PNG, CORS/taint, cajetín, atribuciones | auto (`paths:`) |
+| `spatial-data-parsing` | KML/GeoJSON, topes, ETL de fuentes oficiales | auto (`paths:`) |
+| `nueva-capa` | Receta de capa nueva como plan de trabajo | `/nueva-capa <capa>` o auto |
+| `release` | Bump SemVer coordinado, CHANGELOG, tag (sin push) | solo `/release menor\|parche` |
+
+`paths:`, `allowed-tools`, `argument-hint` y `disable-model-invocation` son
+extensiones de Claude Code; OpenCode ignora las claves que no conoce.
+
+### Subagentes (`agents/`, solo Claude Code)
+
+Revisores de **solo lectura** (`disallowedTools: Edit, Write`), en `model: sonnet`
+para ahorrar cuota: el hilo principal razona, ellos revisan. Precargan la skill
+con `skills:`; nunca repiten sus reglas (se edita la skill, no el agente).
+
+| Agente | Skills | Delegar antes de commitear… |
+|---|---|---|
+| `revisor-api` | `api-pii-review` | `src/app/api/**`, `db/*.sql`, libs de datos |
+| `revisor-gis` | `leaflet-canvas-sync`, `map-export`, `spatial-data-parsing` | mapa, hooks de capas, export, KML |
+| `revisor-etl` | `spatial-data-parsing` | `scripts/build-*.mjs`, `public/data/` |
+
+Equivalentes OpenCode: `neon-data-engineer-agent`, `gis-architect-agent` +
+`canvas-export-agent`, `etl-pipeline-engineer-agent`. Para una revisión general
+del diff, `/code-review` (integrado en Claude Code).
+
+### Hooks de Claude Code (`hooks/`, cableados en `settings.json`)
+
+| Hook | Evento | Qué hace |
+|---|---|---|
+| `session-check.mjs` | `SessionStart` (startup) | Avisa si falta `npm run agents:link`; silencioso si todo está bien |
+| `lint-on-edit.mjs` | `PostToolUse` (`Edit\|Write`) | ESLint sobre el archivo editado de `src/`, `scripts/` o `test/`; si hay errores, exit 2 y Claude los ve al instante |
+| `aviso-publicador.mjs` | `PostToolUse` (`Edit\|Write`) | Al tocar SQL de exportación, `MapPoint` o las rutas points/export, recuerda la paridad y la copia del host publicador |
+
+Se ejecutan con `node "${CLAUDE_PROJECT_DIR}/…"`, así que en Windows necesitan
+Git Bash (el shell por defecto de Claude Code cuando está instalado). Un hook que
+falla por otra razón no bloquea nada. `/hooks` los lista.
+
+El `pre-push` sigue siendo un hook de **git** y no de Claude: es un solo archivo,
+corre para cualquier cliente (humano, Claude, OpenCode) y su stderr le llega al
+agente como salida del comando fallido.
+
+## Permisos (`settings.json` ↔ `opencode.json`)
+
+Ninguna herramienta lee el archivo de la otra: las reglas viven dos veces y
+cambian juntas.
 
 | Claude Code (`settings.json`) | OpenCode (`opencode.json`, V2 `permissions`) |
 |---|---|
-| `Bash(npm run build *)` in `ask` | `{ "action": "shell", "resource": "npm run build *", "effect": "ask" }` |
-| `Read(.env.*)` in `deny` | `{ "action": "read", "resource": "*.env.*", "effect": "deny" }` |
-| `Read(!.env.example)` in `deny` (carve-out) | a later `allow` rule for `*.env.example` |
+| `Bash(npm run build *)` en `ask` | `{ "action": "shell", "resource": "npm run build *", "effect": "ask" }` |
+| `Read(.env.*)` en `deny` | `{ "action": "read", "resource": "*.env.*", "effect": "deny" }` |
+| `Read(!.env.example)` en `deny` (excepción) | una regla `allow` posterior para `*.env.example` |
 
-Precedence differs: Claude evaluates deny → ask → allow across every settings
-scope (a project `ask` beats a personal `allow`); OpenCode applies the **last**
-matching rule, and project rules load after the global config. So in
-`opencode.json` keep broad rules first and exceptions after them.
+Precedencia: Claude evalúa deny → ask → allow en todos los ámbitos (un `ask` del
+proyecto gana a un `allow` personal); OpenCode aplica la **última** regla que
+coincide. En `opencode.json`, reglas amplias primero y excepciones después.
 
-Neon MCP rules (`mcp__Neon__*`) exist only on the Claude side: they deny the
-destructive tools and ask before `run_sql`.
+Las reglas de MCP de Neon (`mcp__Neon__*`) solo existen del lado Claude: niegan las
+herramientas destructivas y piden permiso antes de `run_sql`.
 
-## Writing a command that works in both
+## MCP: solo shadcn en `.mcp.json`
 
-Both tools accept the same body (`$ARGUMENTS`, `` !`shell` ``, `@file`) and
-ignore frontmatter keys they don't know, so put both dialects side by side:
-
-```markdown
----
-description: <required — shown in both pickers>
-agent: build                     # OpenCode
-allowed-tools: Bash(npx tsc:*)   # Claude Code: lets the `!` steps run unprompted
----
-```
-
-Don't put a `README.md` inside `commands/` — both tools would expose it as a
-`/README` command.
-
-## Skills (shared knowledge) vs agents (OpenCode wrappers)
-
-Domain knowledge lives in skills, which both tools load in the main session.
-The read-only OpenCode specialists in `../.opencode/agents/` only say "load
-skill X, review, report" — never restate a rule in an agent; edit the skill.
-
-| Skill | Covers | Used by agent |
-|---|---|---|
-| `api-pii-review` | PII (Ley 19.628), SQL, `enforce()`, cache keys, analytics | `neon-data-engineer-agent` |
-| `leaflet-canvas-sync` | React ↔ Leaflet, cleanup, `reorderOverlays`, perf budgets | `gis-architect-agent` |
-| `map-export` | PNG capture pipeline, CORS/taint, cajetín, attributions | `canvas-export-agent` |
-| `spatial-data-parsing` | KML/GeoJSON parsing, caps, Worker roadmap | `gis-architect-agent` |
-
-In Claude Code, a second opinion = the global `code-reviewer` agent told to use
-the relevant skill.
-
-Cite code by **symbol name** (`drawOverlayPaneToCanvas`, `reorderOverlays()`),
-never by line number: line refs were the first thing to rot in these files.
-
-## MCP servers: no `.mcp.json` on purpose
-
-A project `.mcp.json` would take precedence over each developer's own
-definition of the same server, and there is no portable way to write an `npx`
-server: native Windows needs `cmd /c npx …`, macOS/Linux need plain `npx …`.
-Whichever we committed would break the other half. OpenCode doesn't read
-`.mcp.json` anyway. Add the servers per machine instead:
+`../.mcp.json` declara únicamente el MCP de **shadcn** (lee el registro de
+componentes; sin credenciales ni acceso a datos). Claude Code lo resuelve en
+Windows, macOS y Linux. Todo lo demás se agrega por máquina, nunca al proyecto:
 
 ```sh
-# Claude Code — macOS/Linux (on native Windows prefix the command with: cmd /c)
 claude mcp add --scope user playwright -- npx -y @playwright/mcp@latest --headless
 claude mcp add --scope user context7 -- npx -y @upstash/context7-mcp
 ```
 
-OpenCode: the same commands under `mcp` in `~/.config/opencode/opencode.json`.
-Never add a database MCP (e.g. Neon) at project scope: it runs with write
-access.
+En Windows nativo, si un servidor `npx` no arranca, antepone `cmd /c`. **Nunca**
+agregues un MCP de base de datos (p. ej. Neon) a nivel de proyecto: corre con
+permisos de escritura.
 
-## Writing a skill
+## Escribir un comando que funcione en ambos
 
-One folder per skill; `name` must match the folder (kebab-case). Front-load
-trigger keywords in `description` (≤1024 chars) — it is the only text either
-tool sees before deciding to load the skill.
+Mismo cuerpo (`$ARGUMENTS`, `` !`shell` ``, `@archivo`); cada herramienta ignora
+el frontmatter que no conoce:
 
 ```markdown
 ---
-name: <folder-name>
-description: <what AND when to trigger>
+description: <obligatorio — se ve en ambos selectores>
+agent: build                     # OpenCode
+allowed-tools: Bash(npx tsc:*)   # Claude Code: los pasos `!` corren sin preguntar
+---
+```
+
+No pongas un `README.md` dentro de `commands/`: ambos lo expondrían como `/README`.
+Para flujos nuevos prefiere una skill (`skills/<name>/SKILL.md`): admite archivos
+de apoyo y `paths:`.
+
+## Escribir una skill
+
+Una carpeta por skill; `name` igual a la carpeta (kebab-case). Pon las palabras
+gatillo al principio de `description` (lo único que ven los agentes antes de
+cargarla). Cuerpo < 500 líneas; el detalle, en archivos de apoyo o en `docs/`.
+
+```markdown
+---
+name: <nombre-carpeta>
+description: <qué hace Y cuándo usarla>
+paths:                       # Claude: se activa al tocar estos archivos
+  - "src/lib/<algo>.ts"
 license: MIT
 compatibility: claude-code, opencode
 metadata:
-  category: <tool | doctrine | data-sensitivity>
+  category: <tool | doctrine | data-sensitivity | workflow>
   data-tier: <A | B | C | D>
 ---
 ```
 
-Docs: [Claude Code skills](https://code.claude.com/docs/en/skills) ·
+Cita código por **nombre de símbolo** (`drawOverlayPaneToCanvas`,
+`reorderOverlays()`), nunca por número de línea: es lo primero que se pudre.
+
+## Repo público
+
+Nada de lo que vive aquí puede contener credenciales, rutas de la máquina del
+mantenedor, identificadores de infraestructura ni contenido de peritajes. Lo
+personal va en `CLAUDE.local.md` / `AGENTS.local.md` / `settings.local.json`
+(gitignorados) o en `~/.claude/`.
+
+Docs: [Claude Code](https://code.claude.com/docs/en/overview) ·
+[skills](https://code.claude.com/docs/en/skills) ·
+[subagentes](https://code.claude.com/docs/en/sub-agents) ·
+[memoria y reglas](https://code.claude.com/docs/en/memory) ·
+[hooks](https://code.claude.com/docs/en/hooks) ·
 [OpenCode skills](https://opencode.ai/docs/skills/) ·
 [OpenCode commands](https://opencode.ai/docs/commands/).

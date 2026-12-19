@@ -150,17 +150,21 @@ Estas nunca se negocian en un PR:
   [`src/lib/version.ts`](./src/lib/version.ts) y en
   [AGENTS.md § Versioning](./AGENTS.md); el historial, en
   [`CHANGELOG.md`](./CHANGELOG.md).
-- El `0.` mayor es una afirmación concreta, no modestia: **el contrato público
-  de `/api/*` todavía no está documentado ni congelado**. `1.0.0` llega el día
-  que lo esté.
-- Si tu PR cambia el número, tiene que moverlo en los **dos** sitios que deben
-  coincidir — `package.json` y `src/lib/version.ts` — y añadir su entrada en
-  `CHANGELOG.md`.
+- Desde la `1.0.0` **el contrato público de `/api/*` está congelado**
+  ([`docs/api-contrato.md`](./docs/api-contrato.md)): un cambio incompatible solo
+  sale en una versión MAYOR, tras 90 días de aviso.
+- Los releases los publica el maintainer. El número vive en `package.json`,
+  `src/lib/version.ts`, `docs/openapi.yaml` y `CITATION.cff`, que deben
+  coincidir; con Claude Code, `/release menor|parche` hace el bump completo.
+  En tu PR basta la entrada en `CHANGELOG.md` § «No publicado».
 
 ## Recursos
 
 - [AGENTS.md](./AGENTS.md) — instrucciones para agentes AI y humanos (arquitectura,
   comandos, hard rules).
+- [.claude/README.md](./.claude/README.md) — config agéntica del repo (Claude Code
+  primero; OpenCode comparte skills, comandos y reglas): reglas por área,
+  subagentes revisores, skills como `/nueva-capa` y hooks.
 - [docs/arquitectura-capas.md](./docs/arquitectura-capas.md) — catálogo de capas
   + receta para agregar una capa nueva.
 - [docs/fuentes-gis-chile.md](./docs/fuentes-gis-chile.md) — fuentes oficiales

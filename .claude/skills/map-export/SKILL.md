@@ -1,6 +1,9 @@
 ---
 name: map-export
 description: Rules for the PNG map export (anexo de peritaje) in src/lib/map-export.ts — capture pipeline (tiles → overlayPane → CBR markers → frame), tainted-canvas/CORS handling, the 8 s Promise.race timeout, per-layer metadata card (cajetín) built in src/lib/export-metadata.ts, mandatory attributions and licence notices. Invoke BEFORE editing map-export.ts, export-metadata.ts, the export button/handler, or when a new layer must show up correctly in the exported PNG.
+paths:
+  - "src/lib/map-export.ts"
+  - "src/lib/export-metadata.ts"
 license: MIT
 compatibility: claude-code, opencode
 metadata:
