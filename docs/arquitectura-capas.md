@@ -40,7 +40,7 @@ atribución visible y cita en el popup.
 | Red ferroviaria | BCN · SIIT · Mapas vectoriales (zip shapefile, UTM 19S; libre uso con atribución) | edición 2019; actividad 2016 | 1.244 tramos, Arica a Chiloé (`Activ_2016`: 890 SI, 37 NO, 317 sin dato) | 2,6 MB | `scripts/build-red-ferroviaria.mjs` |
 | Bioclima (WorldClim 2.1) | WorldClim 2.1 · BIO1 y BIO12 (CC BY 4.0) | climatología 1970–2000 | Dos PNG reproyectados a Web Mercator (temperatura, precipitación) | 75 KB | `scripts/build-bioclima.mjs` |
 | Suelos agrológicos (CIREN) | CIREN · Estudios Agrológicos · esri.ciren.cl (MapServer, 12 regiones) | 2010–2024 según región | Clases I–VIII + N.C. | **0 MB (capa dinámica remota)** | — (sin ETL; ver sección siguiente) |
-| Catastro frutícola (CIREN) | CIREN · IDE Minagri · esri.ciren.cl (MapServer `IDEMINAGRI/CATASTRO_FRUTICOLA`, 14 sublayers) | 2019–2025 según región | ~95k productores (especie_01 + ROL + códigos SUBDERE) | **31,4 MB** ⚠ | `scripts/build-catastro-fruticola.mjs` |
+| Catastro frutícola (CIREN) | CIREN · IDE Minagri · esri.ciren.cl (MapServer `IDEMINAGRI/CATASTRO_FRUTICOLA`, 14 sublayers) | 2019–2025 según región | ~95k productores (especie_01 + ROL + códigos SUBDERE) | **41,5 MB** ⚠ (5,3 MB gzip) | `scripts/build-catastro-fruticola.mjs` |
 | Recursos vegetacionales (CONAF) | CONAF · IDE Minagri · ArcGIS MapServer | 2014–2024 según región | Render oficial + consulta puntual de uso, subuso, estructura, cobertura y especies dominantes | **0 MB (capa dinámica remota)** | — (sin ETL; ver sección siguiente) |
 | Zonificación IPT (PRC · PRI/PRM) | MINVU · `geoide.minvu.cl/server/rest/services/IPT` | sin fecha de corte declarada | 518 subcapas (índice 2026-12-03) | **0 MB (remota)**; índice 90 KB | `scripts/build-ipt-indice.mjs` |
 | Humedales (MMA) | Ministerio del Medio Ambiente · SIMBIO · `SIMBIO/SIMBIO_HUMEDALES` MapServer (arcgis.mma.gob.cl), CC0 | inventario sin fecha de corte declarada; urbanos declarados con su resolución (2021→) | ~118k polígonos del Inventario Nacional + 137 humedales urbanos (Ley 21.202) | **0 MB (capa dinámica remota)** | — (sin ETL; `/api/humedales/*`) |
@@ -253,6 +253,11 @@ el ejemplo más reciente y completo de cada paso.
    - Elegir `N%` según el zoom de consumo: 1,5 % para capas de contexto
      nacional (áreas protegidas, comunas), 5 % para líneas que se miran a zoom
      alto (límite urbano). Presupuesto de peso: **< 3 MB ideal, < 6 MB máximo**.
+   - Para MUCHOS polígonos chicos (catastros prediales, cuarteles) NO usar un
+     porcentaje global: reparte el presupuesto de vértices entre todo el país y
+     los polígonos simples quedan en los 3 vértices de `keep-shapes` (el
+     catastro frutícola al 3 % mostraba un 25 % de triángulos falsos). Usar una
+     tolerancia fija en metros, `-simplify dp interval=<m> keep-shapes`.
    - Si la fuente es ArcGIS REST, pedir GeoJSON reproyectado server-side
      (`outSR=4326&f=geojson`) y abortar si `exceededTransferLimit`.
    - Si la fuente es zip/shapefile, reproyectar con `-proj wgs84` y localizar

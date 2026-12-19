@@ -92,6 +92,12 @@ versionado.
 
 ### Corregido
 
+- **Los cuarteles del catastro frutícola ya no salen como triángulos**: el ETL
+  simplificaba conservando el 3 % de los vértices de todo el país, y uno de
+  cada cuatro polígonos (23.854 de 94.722) quedaba con 3 vértices aunque en
+  terreno es un cuadrilátero. Ahora se simplifica con una tolerancia fija de
+  3 m: quedan 311 triángulos (la fuente CIREN tiene 123). El archivo sube de
+  2,6 a 5,3 MB con gzip (41,5 MB sin comprimir).
 - **Un enlace con «Compraventas» apagada ya no congela el navegador** (~35 s
   con la barra en 3 %): con el grupo de marcadores fuera del mapa,
   markercluster los agregaba sin dividir el trabajo y comparando cada uno

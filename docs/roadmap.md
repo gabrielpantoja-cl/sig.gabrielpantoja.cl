@@ -182,6 +182,18 @@ y un respaldo a la ruta local. Se hace junto con la próxima capa estática gran
 atípicos, duplicados, georreferenciación), LISA del $/m², escala precio versus
 superficie, servicios ecosistémicos, multicriterio y cuentas de extensión SEEA EA.
 
+**Catastro frutícola a PMTiles** (H2): con la simplificación a 3 m (sin
+triángulos falsos) el GeoJSON pesa 41,5 MB (5,3 MB gzip), sobre el techo de
+6 MB sin comprimir. Teselas vectoriales: geometría completa a zoom alto y solo
+lo visible por vista.
+Pendiente evaluar el rendimiento antes de decidir:
+- Tiempo de descarga y de parseo del GeoJSON al encender la capa (escritorio y
+  celular de gama media, con red 4G simulada), comparado con el archivo anterior al 3 %.
+- Fluidez de Leaflet a zoom regional (~10) con los ~95k polígonos: FPS al
+  desplazarse y memoria de la pestaña.
+- Si la tolerancia de 5 m (4,9 MB gzip) o recortar decimales cambia algo perceptible.
+- Con esas cifras, decidir si PMTiles va antes que la migración de GeoJSON a un bucket.
+
 ## Por verificar antes de actuar
 
 - [ ] Licencia de redistribución de suelos CIREN y catastro CONAF.

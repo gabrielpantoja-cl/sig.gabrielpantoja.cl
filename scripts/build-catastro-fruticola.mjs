@@ -82,13 +82,17 @@ const KEEP_FIELDS_OPTIONAL = ['especie_02', 'especie_03', 'especie_04'];
 // capa los trae — la intersección la hace discoverLayers() por capa.
 const KEEP_FIELDS = KEEP_FIELDS_BASE;
 
-// Cada productor es un potrero o grupo de potreros — los polígonos pueden
-// ser pequeños (huertos de pocos ha con curvas suaves). Con ~95k features
-// nacionales el 1.5% queda en ~30 MB (sobre el techo del proyecto); 3%
-// preservando topología cabe en ~10–15 MB manteniendo formas reconocibles
-// a los zooms de uso (~10–16). Si se quiere aún más compacto, evaluar
-// partición regional (cargar por viewport como CIREN-Suelos).
-const SIMPLIFY = 'visvalingam weighted 3% keep-shapes';
+// Tolerancia FIJA en metros (Douglas-Peucker), nunca un porcentaje global.
+// Un porcentaje (antes `visvalingam weighted 3%`) reparte el presupuesto de
+// vértices entre los ~95k polígonos del país: los cuarteles simples se quedan
+// sin vértices y `keep-shapes` solo garantiza 3, así que el 25 % (23.854)
+// salía como triángulo aunque en terreno son cuadriláteros. Con interval=3 m
+// quedan 311 polígonos de 3 vértices (la fuente tiene 123) y el desvío es
+// ~2–3 px a zoom 17. Calibración 2026-12-19 sobre el crudo (gzip):
+// 1 m → 6,0 MB · 3 m → 5,3 MB · 5 m → 4,9 MB · 3 % antiguo → 2,6 MB.
+// El peso sigue sobre el techo del proyecto: el paso siguiente son teselas
+// vectoriales (PMTiles), ver docs/roadmap.md.
+const SIMPLIFY = 'dp interval=3 keep-shapes';
 const PRECISION = 0.00001;
 
 // El servicio limita a 2000 features por consulta; se pagina con este offset.
