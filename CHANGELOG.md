@@ -25,6 +25,10 @@ versionado.
 
 ### Añadido
 
+- **Arrastrar y soltar KML/KMZ sobre el mapa.** Basta con soltar uno o varios archivos desde el equipo en
+  cualquier parte del SIG: se marca la zona de soltar, se importan en el navegador (no se suben a ningún
+  servidor), el mapa vuela a la capa nueva y un aviso dice qué entró (con su número de entidades) y qué archivos
+  se rechazaron. El botón «+ Subir archivo KML / KMZ» sigue igual.
 - **Capa «Red ferroviaria (BCN)»**: las vías férreas de Arica a Chiloé según la Biblioteca del Congreso Nacional
   (edición 2019), con trazo continuo si el tramo estaba activo en 2016 y discontinuo si no. Ejes referenciales:
   no representan la faja vía ni el dominio de EFE. Va en el panel de capas, el enlace compartido

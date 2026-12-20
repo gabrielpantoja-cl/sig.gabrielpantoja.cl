@@ -1,12 +1,15 @@
 import { strToU8, zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import {
+  arrastraArchivos,
+  esArchivoKml,
   extractKmlFromKmz,
   hslToHex,
   kmlFeatureColor,
   kmlFeatureStyle,
   kmlFileStyle,
   restoreKmlLayer,
+  separarArchivosKml,
 } from './kml';
 
 const KML = '<?xml version="1.0"?><kml><Document><name>Predio</name></Document></kml>';
@@ -183,5 +186,28 @@ describe('kmlFileStyle / kmlFeatureStyle (colores de Google Earth)', () => {
       geojson: { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: geom }] },
     });
     expect(sin).toMatchObject({ tieneEstilo: false, colorMode: 'unico' });
+  });
+});
+
+describe('arrastrar y soltar archivos', () => {
+  it('reconoce .kml y .kmz sin importar mayúsculas', () => {
+    expect(esArchivoKml('Lotes.KML')).toBe(true);
+    expect(esArchivoKml('loteo final.kmz')).toBe(true);
+    expect(esArchivoKml('plano.kml.pdf')).toBe(false);
+    expect(esArchivoKml('kml')).toBe(false);
+    expect(esArchivoKml('datos.geojson')).toBe(false);
+  });
+
+  it('solo reacciona a archivos, no a texto arrastrado desde la página', () => {
+    expect(arrastraArchivos(['Files'])).toBe(true);
+    expect(arrastraArchivos(['text/plain', 'text/html'])).toBe(false);
+    expect(arrastraArchivos(undefined)).toBe(false);
+  });
+
+  it('separa los KML de los demás archivos y conserva el orden', () => {
+    const f = (name: string) => new File(['x'], name);
+    const { kml, otros } = separarArchivosKml([f('a.kml'), f('foto.jpg'), f('b.KMZ'), f('nota.txt')]);
+    expect(kml.map((x) => x.name)).toEqual(['a.kml', 'b.KMZ']);
+    expect(otros).toEqual(['foto.jpg', 'nota.txt']);
   });
 });

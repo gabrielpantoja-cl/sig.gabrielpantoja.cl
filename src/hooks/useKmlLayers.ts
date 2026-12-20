@@ -1,13 +1,35 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { isHexColor, kmlColorFor, parseKmlFile, randomKmlSeed, type KmlLayer } from '@/lib/kml';
+import {
+  isHexColor,
+  kmlColorFor,
+  kmlDisplayName,
+  parseKmlFile,
+  randomKmlSeed,
+  separarArchivosKml,
+  type KmlLayer,
+} from '@/lib/kml';
 import { deleteStoredKml, loadStoredKml, putStoredKml } from '@/lib/kml-store';
 import { track } from '@/lib/analytics';
 
 /** Espera tras el último cambio antes de escribir en IndexedDB: el selector
  *  de color dispara un cambio por cada movimiento del cursor. */
 const SAVE_DEBOUNCE_MS = 400;
+
+/** Cuánto queda a la vista el aviso «Importada…» sobre el mapa. */
+const AVISO_MS = 6000;
+
+/** Resultado de una importación, para el aviso sobre el mapa: los nombres
+ *  de las capas agregadas y un mensaje por archivo que no se pudo leer. */
+export interface KmlImportAviso {
+  key: number;
+  importadas: { nombre: string; entidades: number }[];
+  errores: string[];
+}
+
+/** De dónde vino el archivo; solo para la analítica (nunca el nombre). */
+export type KmlOrigen = 'boton' | 'arrastre';
 
 /**
  * Capas KML subidas por el usuario: parseo 100% en el navegador (lib/kml),
@@ -73,19 +95,47 @@ export function useKmlLayers() {
     return () => clearTimeout(timer);
   }, [kmlLayers, hydrated]);
 
-  const addKmlFiles = async (files: FileList) => {
+  const [kmlImportando, setKmlImportando] = useState(0);
+  const [kmlAviso, setKmlAviso] = useState<KmlImportAviso | null>(null);
+  const avisoKey = useRef(0);
+
+  useEffect(() => {
+    if (!kmlAviso) return;
+    const timer = setTimeout(() => setKmlAviso(null), AVISO_MS);
+    return () => clearTimeout(timer);
+  }, [kmlAviso]);
+
+  const descartarKmlAviso = () => setKmlAviso(null);
+
+  /**
+   * Importa los archivos del botón o soltados sobre el mapa. Lo que no es
+   * .kml/.kmz se rechaza con su nombre sin intentar leerlo; cada archivo
+   * válido entra apenas termina de procesarse (MapView encuadra la nueva).
+   */
+  const addKmlFiles = async (files: Iterable<File>, origen: KmlOrigen = 'boton') => {
     setKmlError(null);
-    const errors: string[] = [];
-    for (const file of Array.from(files)) {
+    // Síncrono y ANTES de cualquier await: el botón pasa un FileList vivo y
+    // lo vacía (`value = ''`) apenas vuelve esta llamada.
+    const { kml, otros } = separarArchivosKml(files);
+    const errors = otros.map((n) => `«${n}»: solo se aceptan archivos .kml o .kmz.`);
+    const importadas: KmlImportAviso['importadas'] = [];
+    setKmlImportando((n) => n + kml.length);
+    for (const file of kml) {
       try {
         const layer = await parseKmlFile(file, kmlColorFor(kmlColorCount.current++));
         setKmlLayers((prev) => [...prev, layer]);
-        track('kml_upload', { features: layer.featureCount });
+        importadas.push({ nombre: kmlDisplayName(layer), entidades: layer.featureCount });
+        track('kml_upload', { features: layer.featureCount, origen });
       } catch (e) {
         errors.push(e instanceof Error ? e.message : `No se pudo leer «${file.name}».`);
+      } finally {
+        setKmlImportando((n) => Math.max(0, n - 1));
       }
     }
     if (errors.length) setKmlError(errors.join(' '));
+    if (importadas.length || errors.length) {
+      setKmlAviso({ key: ++avisoKey.current, importadas, errores: errors });
+    }
   };
 
   const patch = (id: string, change: Partial<KmlLayer>) =>
@@ -118,6 +168,9 @@ export function useKmlLayers() {
   return {
     kmlLayers,
     kmlError,
+    kmlImportando,
+    kmlAviso,
+    descartarKmlAviso,
     addKmlFiles,
     toggleKml,
     removeKml,

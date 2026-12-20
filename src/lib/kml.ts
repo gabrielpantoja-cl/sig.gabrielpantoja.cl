@@ -76,6 +76,31 @@ export function kmlPropText(value: unknown): string {
 /** Límites defensivos: un KML de Google Earth rara vez supera estos umbrales. */
 export const KML_MAX_FILE_MB = 15;
 export const KML_MAX_FEATURES = 5000;
+/** ¿El nombre es de un archivo que el SIG sabe importar? (.kml o .kmz,
+ *  sin importar mayúsculas). Lo usan el botón y el arrastrar y soltar. */
+export const esArchivoKml = (nombre: string): boolean => /\.km[lz]$/i.test(nombre.trim());
+
+/**
+ * ¿Lo que se arrastra sobre la página son archivos del equipo? Durante el
+ * arrastre el navegador solo expone los TIPOS (no los nombres, por
+ * privacidad), así que no se puede saber aún si son KML: eso se valida al
+ * soltar. Un texto o una imagen arrastrados desde la propia página traen
+ * otros tipos y no deben abrir el aviso de «Suelta aquí».
+ */
+export const arrastraArchivos = (tipos: ReadonlyArray<string> | null | undefined): boolean =>
+  !!tipos && Array.from(tipos).includes('Files');
+
+/** Separa lo soltado en archivos importables y nombres rechazados. */
+export function separarArchivosKml(archivos: Iterable<File>): { kml: File[]; otros: string[] } {
+  const kml: File[] = [];
+  const otros: string[] = [];
+  for (const f of archivos) {
+    if (esArchivoKml(f.name)) kml.push(f);
+    else otros.push(f.name);
+  }
+  return { kml, otros };
+}
+
 /** Tope del KML ya descomprimido dentro de un KMZ: el ZIP comprime ~10×,
  *  así que un KMZ de 15 MB legítimo cabe, y una bomba ZIP no. */
 export const KMZ_MAX_UNCOMPRESSED_MB = 150;

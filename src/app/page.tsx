@@ -53,6 +53,8 @@ import { useCbrData } from '@/hooks/useCbrData';
 import { useFullExport } from '@/hooks/useFullExport';
 import { useCloseOnBack } from '@/hooks/useCloseOnBack';
 import { useKmlLayers } from '@/hooks/useKmlLayers';
+import { useFileDrop } from '@/hooks/useFileDrop';
+import { KmlDropOverlay } from '@/components/KmlDropOverlay';
 import { useRuralRolSearch } from '@/hooks/useRuralRolSearch';
 import { PERMALINK_DEFAULTS, usePermalinkSync } from '@/hooks/usePermalink';
 import { montoParams, parsePermalink, type MontoUnidad, type PermalinkLayer, type PermalinkState } from '@/lib/permalink';
@@ -655,6 +657,9 @@ function SigApp({ initial }: { initial: PermalinkState }) {
   const {
     kmlLayers,
     kmlError,
+    kmlImportando,
+    kmlAviso,
+    descartarKmlAviso,
     addKmlFiles,
     toggleKml,
     removeKml,
@@ -663,6 +668,10 @@ function SigApp({ initial }: { initial: PermalinkState }) {
     shuffleKmlColors,
     applyFileKmlColors,
   } = useKmlLayers();
+  // Arrastrar KML/KMZ desde el equipo a cualquier parte de la página.
+  const arrastrandoArchivos = useFileDrop((files) => {
+    void addKmlFiles(files, 'arrastre');
+  });
   const handleAnalizarKml = useCallback((id: string) => {
     const layer = kmlLayers.find((l) => l.id === id);
     const geometry = layer ? poligonoDeFeatures(layer.geojson) : null;
@@ -1175,6 +1184,13 @@ function SigApp({ initial }: { initial: PermalinkState }) {
               </div>
             </div>
           )}
+
+          <KmlDropOverlay
+            arrastrando={arrastrandoArchivos}
+            importando={kmlImportando}
+            aviso={kmlAviso}
+            onDescartar={descartarKmlAviso}
+          />
 
           {/* Estado de las capas remotas encendidas: carga, zoom, pausa y caídas
               del servicio, con «Reintentar». Reemplaza los avisos de error

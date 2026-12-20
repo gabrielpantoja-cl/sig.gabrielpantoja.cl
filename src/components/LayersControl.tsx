@@ -759,7 +759,7 @@ export function LayersControl({
   ndviVisualStatus: NdviVisualEstado;
   kmlLayers: KmlLayer[];
   kmlError: string | null;
-  onAddKmlFiles: (files: FileList) => void;
+  onAddKmlFiles: (files: Iterable<File>) => void;
   onToggleKml: (id: string) => void;
   onRemoveKml: (id: string) => void;
   /** Abre la ficha del predio sobre los polígonos de esa capa KML. */
@@ -1810,7 +1810,7 @@ export function LayersControl({
         )}
 
         <p className="mt-1.5 text-[0.6rem] leading-snug opacity-50">
-          Solo .kml o .kmz, máx. {KML_MAX_FILE_MB} MB. Se procesa y se guarda en tu navegador (no se
+          También puedes arrastrarlos sobre el mapa. Solo .kml o .kmz, máx. {KML_MAX_FILE_MB} MB. Se procesa y se guarda en tu navegador (no se
           sube a ningún servidor) hasta que la quites con ✕.
         </p>
       </div>
