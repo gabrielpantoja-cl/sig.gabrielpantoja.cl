@@ -42,6 +42,7 @@ const kml = (over: Partial<KmlLayer>): KmlLayer => ({
   color: '#123456',
   colorMode: 'unico',
   tieneEstilo: false,
+  etiquetas: true,
   colorSeed: 0,
   subidaEn: 0,
   visible: true,

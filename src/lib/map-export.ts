@@ -44,6 +44,7 @@
  * que si algo se cuelga a mitad de captura, el botón se libere en vez de
  * quedar para siempre como "Generando PNG…".
  */
+import { etiquetaFont } from '@/lib/kml-etiquetas';
 import L from 'leaflet';
 import 'leaflet.markercluster';
 import { NDVI_VISUAL_ATTRIBUTION } from '@/lib/ndvi-visual';
@@ -565,6 +566,27 @@ function drawMeasurementLabels(ctx: CanvasRenderingContext2D, map: L.Map, medici
   ctx.restore();
 }
 
+/**
+ * Etiquetas KML que están en pantalla (`useKmlEtiquetas`), con su mismo tamaño,
+ * posición y halo: el anexo tiene que decir qué lote es cada uno.
+ */
+function drawKmlLabels(ctx: CanvasRenderingContext2D, map: L.Map, etiquetas: readonly EtiquetaExport[]): void {
+  ctx.save();
+  ctx.textBaseline = 'middle';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(0,0,0,0.9)';
+  ctx.fillStyle = '#ffffff';
+  for (const { lat, lng, texto, dx, dy, centrada, px } of etiquetas) {
+    const p = map.latLngToContainerPoint([lat, lng]);
+    ctx.font = etiquetaFont(px);
+    ctx.textAlign = centrada ? 'center' : 'left';
+    ctx.lineWidth = 3.5;
+    ctx.strokeText(texto, p.x + dx, p.y + dy);
+    ctx.fillText(texto, p.x + dx, p.y + dy);
+  }
+  ctx.restore();
+}
+
 function drawCompass(
   ctx: CanvasRenderingContext2D,
   cx: number,
@@ -882,6 +904,9 @@ function drawFrame(
   const margin = 18;
   const compassR = 30;
 
+  const kml = opts.kmlEtiquetas;
+  if (kml && kml.etiquetas.length > 0) drawKmlLabels(ctx, map, kml.etiquetas);
+
   // Brújula en la esquina superior derecha (centro de la rosa a
   // `width-margin-r` píxeles del borde derecho).
   drawCompass(ctx, canvas.width - margin - compassR, margin + compassR, compassR);
@@ -890,9 +915,16 @@ function drawFrame(
 
   // Cajetín de trazabilidad legal — encima de la barra de escala para no
   // robarnos el bottom-left tradicional. El ancho se adapta al contenido.
-  if (opts.metadata && opts.metadata.length > 0) {
-    drawMetadataCard(ctx, opts.metadata, canvas);
+  // Si el solape (o el tope) dejó nombres fuera, el anexo lo dice: al alejarse
+  // para incluir los comparables, los lotes chicos pierden su etiqueta.
+  const metadata = [...(opts.metadata ?? [])];
+  if (kml && kml.etiquetas.length < kml.enVista) {
+    metadata.push({
+      title: 'Etiquetas KML',
+      details: `Se muestran ${kml.etiquetas.length} de ${kml.enVista} nombres en esta escala`,
+    });
   }
+  if (metadata.length > 0) drawMetadataCard(ctx, metadata, canvas);
 
   drawScaleBar(ctx, map, { x: margin, y: canvas.height - margin - 6 });
 
@@ -1003,6 +1035,8 @@ export type MapExportOptions = LayerExportFlags & {
   /** Mediciones fijadas con «Medir»: sus etiquetas (las líneas ya están en el
    *  canvas vectorial). */
   mediciones?: readonly MedicionExport[];
+  /** Etiquetas KML a la vista (los pines y polígonos ya están en el canvas). */
+  kmlEtiquetas?: EtiquetasExport;
   /** La captura base venció `EXPORT_TIMEOUT_MS`: el canvas solo trae el marco.
    *  El anexo PDF lo usa para decir «mapa no disponible». */
   onTimeout?: () => void;
@@ -1067,6 +1101,20 @@ export async function conEncuadre<T>(
     map.setView(centro, zoom, { animate: false });
   }
 }
+
+/** Una etiqueta KML dibujada: ancla, desfase en px y si va centrada en él. */
+export type EtiquetaExport = {
+  lat: number;
+  lng: number;
+  texto: string;
+  dx: number;
+  dy: number;
+  centrada: boolean;
+  px: number;
+};
+
+/** `enVista`: cuántas había en el encuadre antes de descartar solapes. */
+export type EtiquetasExport = { etiquetas: readonly EtiquetaExport[]; enVista: number };
 
 export type MedicionExport = { anchor: L.LatLngExpression; texto: string };
 

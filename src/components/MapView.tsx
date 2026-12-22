@@ -9,6 +9,9 @@ import 'leaflet.markercluster/dist/MarkerCluster.css';
 // con conteo quedaron reemplazadas por los anillos de `cbrClusterSvg()`. Sin
 // ese CSS, markercluster usa nuestras clases `.cbr-cluster-icon` y el resto de
 // MarkerCluster.css (animaciones, spiderfy) sigue funcionando.
+import { PinCanvas } from '@/components/map/pin-canvas';
+import { useKmlEtiquetas } from '@/components/map/useKmlEtiquetas';
+import { PREFERENCIAS_DEFECTO, type PreferenciasMapa } from '@/lib/preferencias-mapa';
 import type { GeocodeResult, MapPoint } from '@/lib/types';
 import { lecturaCursor } from '@/lib/coordenadas';
 import {
@@ -28,6 +31,7 @@ import {
   downloadCanvas,
   exportFilename,
   exportMapToPng,
+  type EtiquetasExport,
   type MapExportHandle,
 } from '@/lib/map-export';
 import { type NdviVisualEstado } from '@/lib/ndvi-visual';
@@ -187,6 +191,7 @@ export default function MapView({
   hexbinFiltersQs = '',
   kmlLayers = [],
   basemap = DEFAULT_BASEMAP_ID,
+  preferencias = PREFERENCIAS_DEFECTO,
   focus = null,
   encuadre = null,
   initialView = null,
@@ -265,6 +270,8 @@ export default function MapView({
   /** Mapa base elegido en el selector (`BasemapSwitcher`). El estado vive en
    *  page.tsx para que el selector y el mapa no puedan desincronizarse. */
   basemap?: BasemapId;
+  /** Etiquetas y símbolo KML, rótulos del satélite y lectura de coordenadas. */
+  preferencias?: PreferenciasMapa;
   /** Resultado del geocoder: el mapa vuela ahí y deja un marcador pulsante. */
   focus?: GeocodeResult | null;
   /** Extensión a la que volar una vez por `key` (al elegir una comuna en el
@@ -383,6 +390,12 @@ export default function MapView({
   /** Firma de estilo con que se dibujó cada capa KML: si cambia (color,
    *  modo, semilla, alias del popup) la capa se reconstruye. */
   const kmlStyleKeys = useRef<Map<string, string>>(new Map());
+  /** Etiquetas KML en pantalla; el export las lee al momento de capturar. */
+  const kmlEtiquetasRef = useRef<EtiquetasExport>({ etiquetas: [], enVista: 0 });
+  const coordenadasPrefRef = useRef(preferencias.coordenadas);
+  useEffect(() => {
+    coordenadasPrefRef.current = preferencias.coordenadas;
+  }, [preferencias.coordenadas]);
 
   // Callbacks de progreso en refs: el efecto del clúster no debe re-ejecutarse
   // (y reconstruir 85k marcadores) porque el padre re-creó una función.
@@ -465,6 +478,7 @@ export default function MapView({
         cluster: clusterRef.current,
         metadata: args?.metadata,
         mediciones: measureFixedRef.current,
+        kmlEtiquetas: kmlEtiquetasRef.current,
       });
       if (args?.encuadre) {
         const canvas = await conEncuadre(map, args.encuadre, capturar);
@@ -621,10 +635,15 @@ export default function MapView({
       // cada pintado para que la lectura nunca se le monte encima.
       const atribucion = container.querySelector<HTMLElement>('.leaflet-control-attribution');
       coordenadas.style.right = `${(atribucion?.offsetWidth ?? 0) + 12}px`;
-      coordenadas.innerHTML =
-        `<span><i>lat</i> ${l.latitud}</span><span><i>long</i> ${l.longitud}</span>` +
-        `<span class="sig-coordenadas-gms">${l.gms}</span>` +
-        `<span class="sig-coordenadas-utm">${l.utm}</span>`;
+      const modo = coordenadasPrefRef.current;
+      const decimales = `<span><i>lat</i> ${l.latitud}</span><span><i>long</i> ${l.longitud}</span>`;
+      // La clase `-gms` la esconde en pantallas angostas; elegida sola, no.
+      coordenadas.innerHTML = {
+        todas: `${decimales}<span class="sig-coordenadas-gms">${l.gms}</span><span>${l.utm}</span>`,
+        decimales,
+        sexagesimales: `<span>${l.gms}</span>`,
+        utm: `<span>${l.utm}</span>`,
+      }[modo];
       coordenadas.hidden = false;
     };
     map.on('mousemove', (e: L.LeafletMouseEvent) => {
@@ -723,10 +742,6 @@ export default function MapView({
       map.removeLayer(basemapRef.current);
       basemapRef.current = null;
     }
-    if (basemapLabelsRef.current) {
-      map.removeLayer(basemapLabelsRef.current);
-      basemapLabelsRef.current = null;
-    }
 
     if (def.url) {
       const opciones: L.TileLayerOptions = {
@@ -742,14 +757,25 @@ export default function MapView({
         def.fallback ? new FallbackTileLayer(def.url, opciones) : L.tileLayer(def.url, opciones)
       ).addTo(map);
     }
-    if (def.overlayUrl) {
-      basemapLabelsRef.current = L.tileLayer(def.overlayUrl, {
-        maxZoom: MAP_MAX_ZOOM,
-        maxNativeZoom: def.maxNativeZoom,
-        crossOrigin: 'anonymous',
-      }).addTo(map);
-    }
   }, [basemap]);
+
+  // Rótulos y límites sobre la ortoimagen. Efecto aparte y posterior al del
+  // fondo: apagarlos no vuelve a pedir la imagen, y quedan siempre encima.
+  useEffect(() => {
+    const map = mapRef.current;
+    const def = getBasemap(basemap);
+    if (!map || !def.overlayUrl || !preferencias.rotulosSatelite) return;
+    const rotulos = L.tileLayer(def.overlayUrl, {
+      maxZoom: MAP_MAX_ZOOM,
+      maxNativeZoom: def.maxNativeZoom,
+      crossOrigin: 'anonymous',
+    }).addTo(map);
+    basemapLabelsRef.current = rotulos;
+    return () => {
+      rotulos.remove();
+      if (basemapLabelsRef.current === rotulos) basemapLabelsRef.current = null;
+    };
+  }, [basemap, preferencias.rotulosSatelite]);
 
   // El tema del mapa base sigue al del sistema en vivo. No se recrea la capa
   // de tiles: el look lo da un filtro CSS sobre `.leaflet-tile-pane` (ver
@@ -1368,12 +1394,13 @@ export default function MapView({
   // y al aparecer una capa recién subida el mapa vuela a su extensión para
   // confirmar visualmente la carga (no las restauradas del navegador: ahí
   // manda el encuadre del enlace).
+  const { simboloKml } = preferencias;
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
 
     const styleKey = (k: KmlLayer): string =>
-      `${k.colorMode}|${k.color}|${k.colorSeed}|${kmlDisplayName(k)}`;
+      `${simboloKml}|${k.colorMode}|${k.color}|${k.colorSeed}|${kmlDisplayName(k)}`;
     const wanted = new Map(kmlLayers.filter((k) => k.visible).map((k) => [k.id, k]));
 
     for (const [id, layer] of kmlRef.current) {
@@ -1401,6 +1428,9 @@ export default function MapView({
         style: (feature) => styleOf(feature),
         pointToLayer(feature, latlng) {
           const s = styleOf(feature);
+          if (simboloKml === 'pin') {
+            return new PinCanvas(latlng, { fillColor: s.fillColor });
+          }
           return L.circleMarker(latlng, {
             radius: 6,
             color: s.color,
@@ -1426,10 +1456,23 @@ export default function MapView({
 
     if (added) {
       const bounds = added.getBounds();
-      if (bounds.isValid()) map.flyToBounds(bounds, { padding: [40, 40], maxZoom: 15 });
+      // z18 y no z15: un par de lotes urbanos a z15 mide pocos píxeles y sus
+      // etiquetas se pisarían.
+      if (bounds.isValid()) map.flyToBounds(bounds, { padding: [40, 40], maxZoom: 18 });
     }
     reorderOverlays();
-  }, [kmlLayers, reorderOverlays]);
+  }, [kmlLayers, simboloKml, reorderOverlays]);
+
+  useKmlEtiquetas({
+    mapRef,
+    kmlRef,
+    visiblesRef: kmlEtiquetasRef,
+    kmlLayers,
+    texto: preferencias.etiquetaTexto,
+    tamano: preferencias.etiquetaTamano,
+    todas: preferencias.etiquetaTodas,
+    simbolo: simboloKml,
+  });
 
   // Resultado del geocoder: vuela a la zona (bbox si existe, si no zoom 15) y
   // deja un marcador pulsante con el nombre del lugar. El marcador anterior se

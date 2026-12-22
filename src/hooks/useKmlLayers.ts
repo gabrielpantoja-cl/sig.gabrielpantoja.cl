@@ -146,6 +146,12 @@ export function useKmlLayers() {
       prev.map((l) => (l.id === id ? { ...l, visible: !l.visible } : l)),
     );
 
+  /** Muestra u oculta los nombres de la capa sobre el mapa. */
+  const toggleKmlEtiquetas = (id: string) =>
+    setKmlLayers((prev) =>
+      prev.map((l) => (l.id === id ? { ...l, etiquetas: !l.etiquetas } : l)),
+    );
+
   const removeKml = (id: string) => setKmlLayers((prev) => prev.filter((l) => l.id !== id));
 
   /** Renombra el alias del perito para una capa KML. Acepta string vacío
@@ -173,6 +179,7 @@ export function useKmlLayers() {
     descartarKmlAviso,
     addKmlFiles,
     toggleKml,
+    toggleKmlEtiquetas,
     removeKml,
     renameKml,
     setKmlColor,

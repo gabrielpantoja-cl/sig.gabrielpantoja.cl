@@ -41,6 +41,8 @@ export interface KmlLayer {
    *  mapa no vuela a ella (respeta el encuadre del enlace). */
   restaurada?: boolean;
   visible: boolean;
+  /** Escribir el nombre de sus pines y polígonos sobre el mapa. */
+  etiquetas: boolean;
   featureCount: number;
   geojson: FeatureCollection<Geometry, KmlFeatureProps>;
 }
@@ -331,6 +333,8 @@ export function restoreKmlLayer(raw: unknown): KmlLayer | null {
     subidaEn: typeof r.subidaEn === 'number' && Number.isFinite(r.subidaEn) ? r.subidaEn : 0,
     restaurada: true,
     visible: r.visible !== false,
+    // Las capas guardadas antes de existir las etiquetas las muestran.
+    etiquetas: r.etiquetas !== false,
     featureCount: features.length,
     geojson: { type: 'FeatureCollection', features },
   };
@@ -394,6 +398,7 @@ export async function parseKmlFile(file: File, color: string): Promise<KmlLayer>
     colorSeed: randomKmlSeed(),
     subidaEn: Date.now(),
     visible: true,
+    etiquetas: true,
     featureCount: features.length,
     geojson: { type: 'FeatureCollection', features },
   };

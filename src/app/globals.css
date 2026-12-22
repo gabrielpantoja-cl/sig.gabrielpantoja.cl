@@ -479,6 +479,27 @@ body {
   }
 }
 
+/* Nombre de los pines y polígonos KML (useKmlEtiquetas): sin globo, blanco con
+   halo oscuro para leerse sobre satélite y sobre fondos claros. La familia y el
+   grosor repiten `etiquetaFont()`, con que se mide y se dibuja en el PNG. */
+.leaflet-tooltip.sig-kml-etiqueta {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: #ffffff;
+  font-family: Arial, Helvetica, sans-serif;
+  font-weight: 700;
+  line-height: 1.2;
+  text-shadow:
+    1px 0 1px #000, -1px 0 1px #000, 0 1px 1px #000, 0 -1px 1px #000,
+    1px 1px 1px #000, -1px -1px 1px #000, 0 0 4px #000;
+}
+.leaflet-tooltip.sig-kml-etiqueta::before {
+  display: none;
+}
+
 /* Lectura de coordenadas del cursor (MapView), al estilo de la barra de
    estado de Google Earth Pro: un renglón al pie del mapa, sin tarjeta, a la
    izquierda de la atribución (MapView fija `right` según su ancho). El halo de

@@ -85,6 +85,7 @@ import {
   type NdviVisualEstado,
 } from '@/lib/ndvi-visual';
 import { KML_MAX_FILE_MB, KML_MULTI_SWATCH, kmlDisplayName, kmlFeatureStyle, type KmlLayer } from '@/lib/kml';
+import { kmlTieneEtiquetas } from '@/lib/kml-etiquetas';
 import { poligonoDeFeatures } from '@/lib/analisis-predio';
 import { PROPIEDADES_RURALES_ATTRIBUTION, PROPIEDADES_RURALES_COLOR, PROPIEDADES_RURALES_DISCLAIMER, PROPIEDADES_RURALES_MIN_ZOOM, PROPIEDADES_RURALES_REGIONS, PROPIEDADES_RURALES_SOURCE_URL, type PropiedadesRuralesStatus } from '@/lib/propiedades-rurales';
 import {
@@ -679,6 +680,7 @@ export function LayersControl({
   kmlError,
   onAddKmlFiles,
   onToggleKml,
+  onToggleKmlEtiquetas,
   onRemoveKml,
   onAnalizarKml,
   onRenameKml,
@@ -761,6 +763,8 @@ export function LayersControl({
   kmlError: string | null;
   onAddKmlFiles: (files: Iterable<File>) => void;
   onToggleKml: (id: string) => void;
+  /** Muestra u oculta los nombres de esa capa sobre el mapa. */
+  onToggleKmlEtiquetas: (id: string) => void;
   onRemoveKml: (id: string) => void;
   /** Abre la ficha del predio sobre los polígonos de esa capa KML. */
   onAnalizarKml?: (id: string) => void;
@@ -1713,6 +1717,20 @@ export function LayersControl({
                       onSave={(v) => onRenameKml(layer.id, v)}
                     />
                     <span className="opacity-50 no-shrink-0">({layer.featureCount})</span>
+                    {kmlTieneEtiquetas(layer.geojson) && (
+                      <button
+                        type="button"
+                        onClick={() => onToggleKmlEtiquetas(layer.id)}
+                        aria-pressed={layer.etiquetas}
+                        aria-label={`Etiquetas de ${label} en el mapa`}
+                        title={layer.etiquetas ? 'Ocultar los nombres en el mapa' : 'Mostrar los nombres en el mapa'}
+                        className={`shrink-0 rounded border px-1 text-[0.65rem] font-semibold leading-tight ${
+                          layer.etiquetas ? 'border-primary text-primary' : 'border-current opacity-40 hover:opacity-100'
+                        }`}
+                      >
+                        Aa
+                      </button>
+                    )}
                     {layer.tieneEstilo && layer.colorMode !== 'archivo' && (
                       <button
                         type="button"

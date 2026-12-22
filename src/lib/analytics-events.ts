@@ -30,6 +30,7 @@ export const ANALYTICS_EVENTS = [
   'geocode', // se eligió un resultado del buscador de direcciones
   'rol_search', // búsqueda de ROL rural en CIREN
   'basemap', // cambio de mapa base (prop `basemap`)
+  'map_pref', // preferencia del mapa (props `pref`, `valor`, ambos de un catálogo cerrado)
   'export_png', // exportación del mapa a PNG (prop `ok`)
   'export_data', // descarga CSV/GeoJSON (prop `format`)
   'kml_upload', // el usuario cargó un KML propio

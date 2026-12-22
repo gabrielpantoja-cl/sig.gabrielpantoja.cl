@@ -139,7 +139,8 @@ export default function PrivacidadPage() {
           Para no volver a descargar el mapa en cada visita, tu navegador guarda una copia de las
           compraventas publicadas (los mismos datos públicos del mapa, nada tuyo) y la última vista
           del mapa en esta pestaña. No se envían a ningún lado; la copia se reemplaza con cada
-          publicación nueva y se borra al borrar los datos del sitio.
+          publicación nueva y se borra al borrar los datos del sitio. También guarda ahí el mapa
+          base y las preferencias de visualización que elijas.
         </p>
       </Seccion>
 

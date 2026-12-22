@@ -23,6 +23,12 @@ import { LayersControl } from '@/components/LayersControl';
 import { DEFAULT_LAYER_OPACITY } from '@/lib/layer-opacity';
 import { MapPanel, type PanelId } from '@/components/MapPanel';
 import { BasemapSwitcher } from '@/components/BasemapSwitcher';
+import { PreferenciasMapa } from '@/components/PreferenciasMapa';
+import {
+  getPreferenciasServerSnapshot,
+  getPreferenciasSnapshot,
+  subscribePreferencias,
+} from '@/lib/preferencias-store';
 import {
   getBasemapServerSnapshot,
   getBasemapSnapshot,
@@ -553,6 +559,12 @@ function SigApp({ initial }: { initial: PermalinkState }) {
   // En cuanto elige otro fondo, vuelve a mandar su preferencia.
   const [linkBasemap, setLinkBasemap] = useState(initial.basemap);
   const basemap = linkBasemap ?? storedBasemap;
+  // Preferencias de visualización: del dispositivo, fuera del permalink.
+  const preferencias = useSyncExternalStore(
+    subscribePreferencias,
+    getPreferenciasSnapshot,
+    getPreferenciasServerSnapshot,
+  );
   const handleBasemap = useCallback((id: Parameters<typeof setBasemapPreference>[0]) => {
     track('basemap', { basemap: id });
     setLinkBasemap(null);
@@ -662,6 +674,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
     descartarKmlAviso,
     addKmlFiles,
     toggleKml,
+    toggleKmlEtiquetas,
     removeKml,
     renameKml,
     setKmlColor,
@@ -1057,6 +1070,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
           kmlError={kmlError}
           onAddKmlFiles={addKmlFiles}
           onToggleKml={toggleKml}
+          onToggleKmlEtiquetas={toggleKmlEtiquetas}
           onRemoveKml={removeKml}
           onAnalizarKml={handleAnalizarKml}
           onRenameKml={renameKml}
@@ -1127,6 +1141,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
               onHexbinStatus={setHexbinStatus}
               kmlLayers={kmlLayers}
               basemap={basemap}
+              preferencias={preferencias}
               focus={focus}
               encuadre={encuadre}
               initialView={initial.view}
@@ -1305,8 +1320,9 @@ function SigApp({ initial }: { initial: PermalinkState }) {
           {/* Selector de mapa base: esquina inferior izquierda, sobre la barra
               de escala de Leaflet — el lugar donde Google Maps y los visores SIG
               ponen este control. En mobile sube para no chocar con el FAB. */}
-          <div className="absolute bottom-20 left-3 z-(--z-map-ui) md:bottom-9">
+          <div className="absolute bottom-20 left-3 z-(--z-map-ui) flex items-end gap-2 md:bottom-9">
             <BasemapSwitcher value={basemap} onChange={handleBasemap} />
+            <PreferenciasMapa value={preferencias} />
           </div>
 
           {/* Mobile FAB: opens the consolidated drawer. Any floating panel is

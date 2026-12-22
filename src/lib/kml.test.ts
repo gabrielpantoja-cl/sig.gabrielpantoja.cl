@@ -100,6 +100,7 @@ describe('restoreKmlLayer', () => {
       colorMode: 'unico',
       colorSeed: 0,
       restaurada: true,
+      etiquetas: true,
       featureCount: 1,
     });
   });
