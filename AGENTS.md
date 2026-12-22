@@ -128,7 +128,7 @@ The update monitor triggers on `BUILD_ID`, so un-bumped deploys still notify.
 - `docs/teselas-transacciones.md` — `.pmtiles` contract with the publisher (`grupos` z4–11, `alta` z12–14, validation)
 - `docs/fuentes-gis-chile.md` — catalog of official Chilean GIS sources and verified endpoints
 - `docs/roadmap.md` — current state and prioritized backlog (board, under 400 lines; done work goes to `CHANGELOG.md`)
-- `docs/planes/` — plans in progress (heat map, IPT zoning, report sheets, KML labels); once done, summarise in `design-notes.md` and delete
+- `docs/planes/` — plans in progress (heat map, IPT zoning, report sheets); once done, summarise in `design-notes.md` and delete
 - `docs/investigacion/` — per-source research (IGM chart, DGA water rights, SERNAGEOMIN, SII cadastre)
 - `docs/preservacion-datos.md` — data preservation and verifiable public cut
 - `docs/codigos-destino-sii.md` — SII destino codes (the heat map's single-destino filter)

@@ -75,6 +75,14 @@ Palette (used for `color` on upload, round-robin per file):
 const KML_COLORS = ['#7c3aed', '#0ea5e9', '#db2777', '#b45309', '#0d9488', '#dc2626'];
 ```
 
+## Labels on the map (`KmlLayer.etiquetas`)
+
+Text and anchors come from `src/lib/kml-etiquetas.ts` (pure, tested); never
+read `properties.name` directly to label. `etiquetaCorta` shortens only names
+that START with «Lote»/«Lt» and name a single lot: anything ambiguous stays
+whole, because a wrong lot number misleads an appraisal. `label-scale: 0`
+hides the label. The text is untrusted: text node or canvas, never HTML.
+
 ## `displayName` convention (renombrable por el perito)
 
 `KmlLayer.displayName` initializes to the cleaned filename (`file.name.replace(/\.kml$/i, '')`). The perito can rename in the sidebar via `InlineEditableKmlName` (defined in `src/components/LayersControl.tsx`).

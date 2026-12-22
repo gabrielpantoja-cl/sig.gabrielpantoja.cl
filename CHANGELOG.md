@@ -25,6 +25,13 @@ versionado.
 
 ### Añadido
 
+- **Los lotes de un KML se leen en el mapa.** El nombre de cada pin aparece a su lado, como en Google Earth, y por
+  defecto reducido al número del lote: «Lote 53-B (84 m²)» se ve «53-B». Los nombres que no identifican un solo lote
+  («Lote 4 y 5», «Servidumbre Lote 4») se muestran completos. Un polígono con nombre se rotula si no tiene un pin
+  dentro. Las etiquetas que se pisan se ocultan hasta acercarse, salen en el PNG y en el anexo PDF, y se apagan por
+  capa con «Aa» en «Mis capas». Los puntos KML pasan a dibujarse como pines y el mapa se acerca más al cargar un archivo.
+- **Preferencias del mapa**, junto al selector de mapa base: texto, tamaño y solape de las etiquetas, símbolo de los
+  puntos KML, nombres de lugares sobre el satélite y formato de las coordenadas del cursor. Quedan en el navegador.
 - **Arrastrar y soltar KML/KMZ sobre el mapa.** Basta con soltar uno o varios archivos desde el equipo en
   cualquier parte del SIG: se marca la zona de soltar, se importan en el navegador (no se suben a ningún
   servidor), el mapa vuela a la capa nueva y un aviso dice qué entró (con su número de entidades) y qué archivos

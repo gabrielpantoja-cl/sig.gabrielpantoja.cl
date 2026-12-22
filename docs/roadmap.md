@@ -20,7 +20,7 @@ comparables.
 | Suelo y coberturas | Suelos CIREN, catastro frutícola, recursos vegetacionales CONAF, NDVI Sentinel-2 |
 | Agua y conservación | Áreas protegidas, humedales MMA, red de drenaje DGA |
 | Territorio | Relieve Copernicus, bioclima WorldClim, red caminera, líneas de transmisión |
-| Herramientas | Ficha del predio (con anexo PDF), «¿Qué hay aquí?», medición, capas KML/KMZ propias, permalink, export PNG/CSV/GeoJSON |
+| Herramientas | Ficha del predio (con anexo PDF), «¿Qué hay aquí?», medición, capas KML/KMZ propias con etiquetas, preferencias del mapa, permalink, export PNG/CSV/GeoJSON |
 
 Catálogo técnico: [`arquitectura-capas.md`](./arquitectura-capas.md). Estado del
 dato en vivo: [`estado.md`](./estado.md).
@@ -87,14 +87,13 @@ Planes en curso:
 - [Mapa de calor](./planes/plan-mapa-de-calor.md): fases pendientes.
 - [Zonificación IPT](./planes/plan-ipt.md): resto de comunas y mantenimiento.
 - [Láminas de informe y control automatizado](./planes/laminas.md).
-- [Etiquetas de los Placemark KML](./planes/etiquetas-kml.md).
 - [Rediseño UX/UI con shadcn/ui](./planes/ux-ui-shadcn.md): cimientos (tokens,
   tipografía, z-index), panel de capas, barra superior, ficha e identidad.
 
 Pendientes sueltos:
 
-- [ ] Capas KML: categorizar por atributo, color por entidad, descargar e importar
-      «mis capas», aviso de espacio.
+- [ ] Capas KML: tabla de atributos, categorizar por atributo, íconos propios del KMZ,
+      descargar e importar «mis capas», aviso de espacio.
 - [ ] Copiar coordenadas del cursor y verlas en pantallas táctiles; ir a una
       coordenada pegada.
 - [ ] Reordenar capas; advertir sobre el mapa cuando el `n` del calor es bajo.
