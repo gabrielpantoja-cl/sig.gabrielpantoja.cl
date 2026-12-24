@@ -36,6 +36,11 @@
   --chart-3: hsl(38 55% 45%);
   --chart-4: hsl(200 35% 42%);
   --chart-5: hsl(20 45% 42%);
+  /* Un año en foco contra otro, con el resto en gris (página del Mapocho).
+     Par validado para daltonismo; los tonos de arriba se confunden con el gris. */
+  --chart-foco: #2a78d6;
+  --chart-comparado: #eb6834;
+  --chart-contexto: rgb(0 0 0 / 0.22);
 
   /* Escala de capas (z-index). Los panes de Leaflet ocupan 200–700 y sus
      controles 800–1000; todo lo de Radix se monta en un portal en <body> y debe
@@ -114,6 +119,9 @@
     --chart-3: hsl(38 65% 62%);
     --chart-4: hsl(200 45% 65%);
     --chart-5: hsl(20 55% 65%);
+    --chart-foco: #3987e5;
+    --chart-comparado: #d95926;
+    --chart-contexto: rgb(255 255 255 / 0.26);
   }
 }
 

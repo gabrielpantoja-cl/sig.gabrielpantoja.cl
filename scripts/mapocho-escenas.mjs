@@ -47,6 +47,33 @@ export function unirFranjas(franjas) {
   return salida;
 }
 
+/**
+ * Fecha que representa a cada año en el comparador: la más cercana al día
+ * pedido (`MM-DD`), a lo más a `maxDias` y con el recuadro casi despejado.
+ */
+export function fechaPorAnio(serie, mesDia, maxDias = 15, validoMinimo = 90) {
+  const elegidas = new Map();
+  for (const p of serie) {
+    const anio = p.fecha.slice(0, 4);
+    const dias = Math.abs(Date.parse(p.fecha) - Date.parse(`${anio}-${mesDia}`)) / 86_400_000;
+    if (dias > maxDias || p.valido < validoMinimo) continue;
+    const actual = elegidas.get(anio);
+    if (!actual || dias < actual.dias || (dias === actual.dias && p.valido > actual.punto.valido)) {
+      elegidas.set(anio, { dias, punto: p });
+    }
+  }
+  return [...elegidas.values()].map((e) => e.punto).sort((a, b) => a.fecha.localeCompare(b.fecha));
+}
+
+/**
+ * Curva de color, UNA para todos los cuadros: DN de reflectancia → 0-255. Llega
+ * a blanco en 1,2 de reflectancia para que la nieve conserve relieve; el asset
+ * `visual` la quema. Un ajuste por cuadro inventaría cambios entre fechas.
+ */
+export function curvaColor(dn) {
+  return Math.round(255 * Math.min(1, Math.max(0, dn * 1e-4) / 1.2) ** 0.5);
+}
+
 const redondear = (x) => Math.round(x * 10) / 10;
 
 /** % del recuadro visto y, de lo visto, % que SCL clasifica como nieve. */

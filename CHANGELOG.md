@@ -31,6 +31,9 @@ versionado.
 
 ### Añadido
 
+- **Página «¿Cuánta nieve cubría la cuenca alta?»** (`/ecoinformatica/mapocho`): comparador con cortina de fines de
+  noviembre, 2019 a 2026, y curva del año completo en 400 fechas despejadas de Sentinel-2, con CSV, método y límites
+  del dato. Aún no se enlaza desde el mapa. No consulta la base ni Copernicus al abrirse.
 - **Los lotes de un KML se leen en el mapa.** El nombre de cada pin aparece a su lado, como en Google Earth, y por
   defecto reducido al número del lote: «Lote 53-B (84 m²)» se ve «53-B». Los nombres que no identifican un solo lote
   («Lote 4 y 5», «Servidumbre Lote 4») se muestran completos. Un polígono con nombre se rotula si no tiene un pin

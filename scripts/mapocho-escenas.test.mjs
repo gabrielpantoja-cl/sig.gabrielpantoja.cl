@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agruparPasadas, medirNdsi, medirScl, unirFranjas } from './mapocho-escenas.mjs';
+import { agruparPasadas, curvaColor, fechaPorAnio, medirNdsi, medirScl, unirFranjas } from './mapocho-escenas.mjs';
 
 const escena = (id, version) => {
   const f = id.split('_')[2];
@@ -45,5 +45,22 @@ describe('medición', () => {
     const swir = [800, 2500, 100, 3000];
     expect(medirNdsi(scl, green, nir, swir)).toBe(33.3);
     expect(medirNdsi([9], [1], [1], [1])).toBeNull();
+  });
+});
+
+describe('cuadros del comparador', () => {
+  it('toma por año la fecha despejada más cercana y omite años sin ninguna', () => {
+    const p = (fecha, valido = 99) => ({ fecha, valido });
+    expect(
+      fechaPorAnio([p('2025-11-20'), p('2025-11-28', 60), p('2025-12-01'), p('2026-11-28'), p('2024-09-01')], '11-28')
+        .map((x) => x.fecha),
+    ).toEqual(['2025-12-01', '2026-11-28']);
+  });
+
+  it('la curva es monótona y deja margen sobre la nieve brillante', () => {
+    expect(curvaColor(0)).toBe(0);
+    expect(curvaColor(9000)).toBeLessThan(curvaColor(11000));
+    expect(curvaColor(11000)).toBeLessThan(255);
+    expect(curvaColor(30000)).toBe(255);
   });
 });

@@ -1,6 +1,64 @@
 {
  "tramo": "cuenca-alta",
  "nombre": "Cuenca alta: Yerba Loca y Los Bronces",
+ "cuadros": [
+  {
+   "fecha": "2019-11-30",
+   "nieveNdsi": 12.5,
+   "archivo": "mapocho/nieve-2019.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2020-11-29",
+   "nieveNdsi": 21.3,
+   "archivo": "mapocho/nieve-2020.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2021-11-29",
+   "nieveNdsi": 13.3,
+   "archivo": "mapocho/nieve-2021.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2022-11-29",
+   "nieveNdsi": 16.2,
+   "archivo": "mapocho/nieve-2022.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2023-11-29",
+   "nieveNdsi": 58.8,
+   "archivo": "mapocho/nieve-2023.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2024-11-23",
+   "nieveNdsi": 42.6,
+   "archivo": "mapocho/nieve-2024.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2025-11-28",
+   "nieveNdsi": 21.5,
+   "archivo": "mapocho/nieve-2025.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-11-28",
+   "nieveNdsi": 75.2,
+   "archivo": "mapocho/nieve-2026.webp",
+   "width": 748,
+   "height": 1000
+  }
+ ],
  "serie": [
   {
    "fecha": "2019-01-04",

@@ -19,10 +19,13 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fromUrl } from 'geotiff';
+import sharp from 'sharp';
 import {
   NDSI_UMBRAL,
   NIR_MINIMO,
   agruparPasadas,
+  curvaColor,
+  fechaPorAnio,
   medirNdsi,
   medirScl,
   unirFranjas,
@@ -45,6 +48,9 @@ const DESDE = 2019;
 const VALIDO_MINIMO = 80;
 const PIXEL_M = 80;
 const PARALELO = 32;
+/** Cuadros del comparador: la misma época de cada año, a 20 m. */
+const DIA_CUADRO = '11-28';
+const PIXEL_CUADRO_M = 20;
 
 const log = (...a) => console.log('[mapocho]', ...a);
 
@@ -105,8 +111,8 @@ async function buscar(desde, hasta) {
   }
 }
 
-/** Recuadro del tramo en el nivel de 80 m de la pirámide del COG. */
-async function leer(href) {
+/** Recuadro del tramo en el nivel de `pixel` metros de la pirámide del COG. */
+async function leer(href, pixel = PIXEL_M) {
   return reintentar(async () => {
     const tiff = await fromUrl(href, { blockSize: 1 << 16 }, AbortSignal.timeout(45_000));
     const base = await tiff.getImage(0);
@@ -114,19 +120,19 @@ async function leer(href) {
     const lado = Math.abs(base.getResolution()[0]) * base.getWidth();
     for (let k = 0; k < (await tiff.getImageCount()); k++) {
       const img = await tiff.getImage(k);
-      if (Math.round(lado / img.getWidth() / 10) * 10 !== PIXEL_M) continue;
+      if (Math.round(lado / img.getWidth() / 10) * 10 !== pixel) continue;
       const [oeste, sur, este, norte] = TRAMO.recuadro;
-      const c0 = Math.round((oeste - x0) / PIXEL_M);
-      const r0 = Math.round((y0 - norte) / PIXEL_M);
-      const window = [c0, r0, c0 + (este - oeste) / PIXEL_M, r0 + (norte - sur) / PIXEL_M];
+      const c0 = Math.round((oeste - x0) / pixel);
+      const r0 = Math.round((y0 - norte) / pixel);
+      const window = [c0, r0, c0 + (este - oeste) / pixel, r0 + (norte - sur) / pixel];
       return (await img.readRasters({ window }))[0];
     }
-    throw new Error(`Sin nivel de ${PIXEL_M} m: ${href}`);
+    throw new Error(`Sin nivel de ${pixel} m: ${href}`);
   });
 }
 
-const banda = async (pasada, nombre) =>
-  unirFranjas(await Promise.all(pasada.escenas.map((e) => leer(e.assets[nombre]))));
+const banda = async (pasada, nombre, pixel) =>
+  unirFranjas(await Promise.all(pasada.escenas.map((e) => leer(e.assets[nombre], pixel))));
 
 async function medir(pasada) {
   const archivo = join(CACHE, `${pasada.escenas.map((e) => e.id).join('+')}.json`);
@@ -155,8 +161,24 @@ async function medir(pasada) {
   return punto;
 }
 
+/** Color real del recuadro (norte arriba, UTM 19S) en WebP. */
+async function dibujar(pasada) {
+  const bandas = await Promise.all(['red', 'green', 'blue'].map((b) => banda(pasada, b, PIXEL_CUADRO_M)));
+  const [oeste, sur, este, norte] = TRAMO.recuadro;
+  const width = (este - oeste) / PIXEL_CUADRO_M;
+  const height = (norte - sur) / PIXEL_CUADRO_M;
+  const rgb = Buffer.alloc(width * height * 3);
+  bandas.forEach((datos, c) => {
+    for (let i = 0; i < datos.length; i++) rgb[i * 3 + c] = curvaColor(datos[i]);
+  });
+  const archivo = `mapocho/nieve-${pasada.fecha.slice(0, 4)}.webp`;
+  await sharp(rgb, { raw: { width, height, channels: 3 } }).webp({ quality: 78 }).toFile(join(OUT, archivo));
+  return { archivo, width, height };
+}
+
 async function main() {
   await mkdir(CACHE, { recursive: true });
+  await mkdir(join(OUT, 'mapocho'), { recursive: true });
   const hoy = new Date().toISOString().slice(0, 10);
   const semestres = [];
   for (let a = DESDE; a <= Number(hoy.slice(0, 4)); a++) {
@@ -184,9 +206,19 @@ async function main() {
   if (fallidas > pasadas.length * 0.02) throw new Error(`${fallidas} pasadas ilegibles; no se escribe la serie`);
   const serie = puntos.filter((p) => p && p.valido >= VALIDO_MINIMO);
 
+  const porEscena = new Map(pasadas.map((p) => [p.escenas[0].id, p]));
+  const cuadros = await Promise.all(
+    fechaPorAnio(serie, DIA_CUADRO).map(async (punto) => ({
+      fecha: punto.fecha,
+      nieveNdsi: punto.nieveNdsi,
+      ...(await dibujar(porEscena.get(punto.escenas[0]))),
+    })),
+  );
+  log(`${cuadros.length} cuadros: ${cuadros.map((c) => c.fecha).join(', ')}`);
+
   await writeFile(
     join(OUT, 'mapocho-nieve.json'),
-    `${JSON.stringify({ tramo: TRAMO.id, nombre: TRAMO.nombre, serie }, null, 1)}\n`,
+    `${JSON.stringify({ tramo: TRAMO.id, nombre: TRAMO.nombre, cuadros, serie }, null, 1)}\n`,
   );
   await writeFile(
     join(OUT, 'mapocho-nieve.meta.json'),
@@ -205,7 +237,8 @@ async function main() {
         pasadas_ilegibles: fallidas,
         processing:
           `nieveNdsi: % de píxeles vistos con (green - swir16) / (green + swir16) > ${NDSI_UMBRAL} y nir > ${NIR_MINIMO}; ` +
-          'nieveScl: % de píxeles vistos con SCL = 11. Vistos: SCL distinto de 0, 1, 3, 8, 9 y 10.',
+          'nieveScl: % de píxeles vistos con SCL = 11. Vistos: SCL distinto de 0, 1, 3, 8, 9 y 10. ' +
+          `Cuadros: fecha más cercana al ${DIA_CUADRO} con ≥ 90 % visto, a ${PIXEL_CUADRO_M} m, red/green/blue con una sola curva (DN/12000)^0,5.`,
         note:
           'Superficie cubierta de nieve o hielo, no profundidad ni agua acumulada. Usar nieveNdsi; ' +
           'nieveScl es solo control (sobrestima en primavera y omite nieve en sombra en invierno).',
