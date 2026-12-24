@@ -103,6 +103,15 @@ versionado.
 
 ### Corregido
 
+- **El NDVI ya no deja grandes zonas en blanco**: las escenas del satélite
+  Sentinel-2C no se reconocían, cada una contaba como una cuadrícula aparte y
+  llenaban el cupo de la vista. En una vista de Santiago se pintaba el 13 % y
+  ahora el 70 % (el resto es sobre todo nieve, que la capa no pinta); en
+  Antofagasta, del 22 % al 98 %. Además se prefiere la pasada que cubre la
+  cuadrícula completa y, si no hay, se rellena con la de la órbita vecina.
+- **Superficie de las áreas protegidas**: 574 de 583 registros mostraban km²
+  rotulados como hectáreas (Yerba Loca decía 438,7 ha y son unas 43.873). El
+  registro oficial mezcla ambas unidades; ahora todo queda en hectáreas.
 - **Los cuarteles del catastro frutícola ya no salen como triángulos**: el ETL
   simplificaba conservando el 3 % de los vértices de todo el país, y uno de
   cada cuatro polígonos (23.854 de 94.722) quedaba con 3 vértices aunque en

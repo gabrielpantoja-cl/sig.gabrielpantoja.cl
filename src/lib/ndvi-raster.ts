@@ -42,7 +42,7 @@ import { ndviRampRgb } from './ndvi-visual';
 
 /** Días hacia atrás que mira el catálogo: frescura de la capa visual. */
 const DIAS_VENTANA = 45;
-/** Nubes sobre las que la escena ni se considera para una grilla. */
+/** Nubes sobre las que una pasada no sirve de relleno. */
 const NUBES_ACEPTABLES = 40;
 /** Dentro de lo aceptable, las ≤ 15 % son "despejadas": entre ellas gana la
  *  más reciente. La neblina entre nubes NO la marca SCL (cubre 10 km con 4 %
@@ -50,9 +50,11 @@ const NUBES_ACEPTABLES = 40;
  *  las grillas del viewport caigan en el mismo día deja la costura de huella
  *  casi invisible — misma fecha = misma iluminación y mismo verde. */
 const NUBES_DESPEJADAS = 15;
-/** Tope de cuadrículas MGRS pintadas por viewport (defensa contra spans
- *  extremos; el zoom mínimo del cliente mantiene el caso normal en ≤ 6). */
-const MAX_ESCENAS = 8;
+/** Hasta este % sin dato la pasada cuenta como cuadrícula completa. */
+const SIN_DATO_COMPLETA = 5;
+/** Tope de escenas leídas por viewport (defensa contra spans extremos). Las
+ *  principales entran antes que los rellenos. */
+const MAX_ESCENAS = 12;
 /** Margen en píxeles de nivel al recortar la ventana de cada banda. */
 const MARGEN_PX = 3;
 /** Techo de muestras nativas leídas por escena (~80 MB en Uint16). */
@@ -78,35 +80,109 @@ export interface NdviRasterResultado {
 }
 
 const nubes = (item: StacItem): number => Number(item.properties['eo:cloud_cover'] ?? 100);
+const sinDato = (item: StacItem): number =>
+  Number(item.properties['s2:nodata_pixel_percentage'] ?? 0);
+const version = (item: StacItem): number =>
+  Number(item.properties['s2:processing_baseline'] ?? 0);
 
-/** Cuadrícula MGRS del id de la escena (`S2B_18HXB_20260914_0_L2A` → `18HXB`). */
-function grillaDe(id: string): string {
-  return /^S2[AB]_([0-9]{2}[A-Z]{3})_/.exec(id)?.[1] ?? id;
+/** Una pasada del satélite sobre una cuadrícula: normalmente una escena, dos
+ *  si la ESA la partió en franjas complementarias. */
+interface Pasada {
+  escenas: StacItem[];
+  /** Nube (%) ponderada por el área con dato de cada franja. */
+  nube: number;
+  /** Parte de la cuadrícula (%) que la pasada no cubre. */
+  sinDato: number;
+  datetime: string;
 }
 
-/** Por cuadrícula, en dos niveles: primero las despejadas (≤ 15 %) — de ahí
- *  la más reciente; si ninguna lo está, la de menos nube de las aceptables
- *  (≤ 40 %, o de todo el lote si ninguna pasa ese filtro). Medicido con datos
- *  reales de la ventana 2026-08/09 sobre Valdivia: elegir "más reciente" a
- *  secas escogió una escena de 39 % de nube para una grilla y otra de 3 % para
- *  la vecina, y la banda quedó amarilla por neblina contra la verde del día
- *  claro. */
-function elegirEscena(lista: StacItem[]): StacItem {
-  const aceptables = lista.filter((item) => nubes(item) <= NUBES_ACEPTABLES);
-  const base = aceptables.length ? aceptables : lista;
-  const despejadas = base.filter((item) => nubes(item) <= NUBES_DESPEJADAS);
-  const candidatas = despejadas.length ? despejadas : base;
-  if (despejadas.length) {
-    return candidatas.reduce((mejor, item) =>
-      item.properties.datetime > mejor.properties.datetime ? item : mejor,
-    );
+export interface EscenaElegida {
+  item: StacItem;
+  nube: number;
+  /** Va debajo: solo aparece donde la pasada principal no tiene dato. */
+  relleno: boolean;
+}
+
+/** Cuadrícula MGRS del id de la escena (`S2C_18HXB_20261218_0_L2A` → `18HXB`). */
+export function grillaDe(id: string): string {
+  return /^S2[A-Z]_([0-9]{2}[A-Z]{3})_/.exec(id)?.[1] ?? id;
+}
+
+/** Agrupa las escenas de UNA cuadrícula por pasada (satélite + día). El sufijo
+ *  `_0`/`_1` del id tiene dos significados: la misma imagen reprocesada (otra
+ *  `processing_baseline`: queda solo la más nueva) o dos franjas de la misma
+ *  versión que cubren partes distintas (quedan las dos). */
+function agruparPasadas(lista: StacItem[]): Pasada[] {
+  const porPasada = new Map<string, StacItem[]>();
+  for (const item of lista) {
+    const clave = `${item.id.slice(0, 3)}_${item.properties.datetime.slice(0, 10)}`;
+    const grupo = porPasada.get(clave);
+    if (grupo) grupo.push(item);
+    else porPasada.set(clave, [item]);
   }
-  return candidatas.reduce((mejor, item) => {
-    const deItem = nubes(item);
-    const deMejor = nubes(mejor);
-    if (deItem !== deMejor) return deItem < deMejor ? item : mejor;
-    return item.properties.datetime > mejor.properties.datetime ? item : mejor;
+  return [...porPasada.values()].map((grupo) => {
+    const ultima = Math.max(...grupo.map(version));
+    const escenas = grupo.filter((item) => version(item) === ultima);
+    const cubierto = escenas.reduce((t, item) => t + 100 - sinDato(item), 0);
+    const nube = cubierto > 0
+      ? escenas.reduce((t, item) => t + nubes(item) * (100 - sinDato(item)), 0) / cubierto
+      : 100;
+    return {
+      escenas,
+      nube,
+      sinDato: Math.max(0, 100 - cubierto),
+      datetime: escenas.reduce((d, item) =>
+        item.properties.datetime > d ? item.properties.datetime : d, ''),
+    };
   });
+}
+
+/** En dos niveles: primero las despejadas (≤ 15 %) — de ahí la más reciente;
+ *  si ninguna lo está, la de menos nube. Medido con datos reales de la ventana
+ *  2026-08/09 sobre Valdivia: elegir "más reciente" a secas escogió una escena
+ *  de 39 % de nube para una grilla y otra de 3 % para la vecina, y la banda
+ *  quedó amarilla por neblina contra la verde del día claro. */
+function mejorPasada(lista: Pasada[]): Pasada {
+  const despejadas = lista.filter((p) => p.nube <= NUBES_DESPEJADAS);
+  if (despejadas.length) {
+    return despejadas.reduce((mejor, p) => (p.datetime > mejor.datetime ? p : mejor));
+  }
+  return lista.reduce((mejor, p) => {
+    if (p.nube !== mejor.nube) return p.nube < mejor.nube ? p : mejor;
+    return p.datetime > mejor.datetime ? p : mejor;
+  });
+}
+
+/** Las órbitas vecinas pasan con ~10 min de diferencia de hora local; la misma
+ *  órbita repite la hora con segundos de diferencia. */
+function otraOrbita(a: Pasada, b: Pasada): boolean {
+  const segundos = (p: Pasada) => (Date.parse(p.datetime) / 1000) % 86_400;
+  return Math.abs(segundos(a) - segundos(b)) > 180;
+}
+
+/** Escenas que pintan UNA cuadrícula. El borde de órbita parte cuadrículas por
+ *  la mitad: el 2026-12-15 la pasada más reciente y despejada de `19HCD`
+ *  (Santiago oriente) traía 80 % sin dato. Por eso manda la pasada despejada
+ *  que cubre la cuadrícula completa; si no hay, la mejor de todas más otra de
+ *  la órbita vecina por debajo, que rellena lo que falta. */
+export function elegirEscenas(lista: StacItem[]): EscenaElegida[] {
+  if (!lista.length) return [];
+  const pasadas = agruparPasadas(lista);
+  const completas = pasadas.filter(
+    (p) => p.sinDato <= SIN_DATO_COMPLETA && p.nube <= NUBES_DESPEJADAS,
+  );
+  const principal = mejorPasada(completas.length ? completas : pasadas);
+  const elegidas = principal.escenas.map((item) => ({ item, nube: principal.nube, relleno: false }));
+  if (principal.sinDato > SIN_DATO_COMPLETA) {
+    const vecinas = pasadas.filter(
+      (p) => p.nube <= NUBES_ACEPTABLES && otraOrbita(p, principal),
+    );
+    if (vecinas.length) {
+      const relleno = mejorPasada(vecinas);
+      elegidas.push(...relleno.escenas.map((item) => ({ item, nube: relleno.nube, relleno: true })));
+    }
+  }
+  return elegidas;
 }
 
 interface Nivel {
@@ -266,10 +342,10 @@ export async function renderNdviRaster(opciones: {
   const items = await buscarEscenasPorCaja(bbox, desde, hasta, signal);
   if (signal.aborted) throw new Error('NDVI raster cancelado');
 
-  // Una escena por cuadrícula MGRS; si hay más cuadrículas que el techo, se
-  // quedan las de menos nubes (las grillas con peor nube son las que más
-  // enmienda necesitan igual). Se pintan de peor a mejor nube para que la
-  // escena más despejada quede ENCIMA en los solapes de borde de cuadrícula.
+  // Por cuadrícula MGRS, su pasada principal y el relleno si hace falta. Si hay
+  // más escenas que el techo, se quedan las principales de menos nube. Se pinta
+  // en orden inverso: rellenos primero y la escena más despejada ENCIMA en los
+  // solapes de borde de cuadrícula.
   const porGrilla = new Map<string, StacItem[]>();
   for (const item of items) {
     if (!item.assets.red || !item.assets.nir || !item.assets.scl) continue;
@@ -281,12 +357,12 @@ export async function renderNdviRaster(opciones: {
   }
   if (!porGrilla.size) return { png: Buffer.alloc(0), fecha: null, escenas: 0 };
 
-  const elegidas = [...porGrilla.values()].map(elegirEscena);
-  if (elegidas.length > MAX_ESCENAS) {
-    elegidas.sort((a, b) => nubes(a) - nubes(b));
-    elegidas.length = MAX_ESCENAS;
-  }
-  elegidas.sort((a, b) => nubes(b) - nubes(a));
+  const elegidas = [...porGrilla.values()]
+    .flatMap(elegirEscenas)
+    .sort((a, b) => Number(a.relleno) - Number(b.relleno) || a.nube - b.nube)
+    .slice(0, MAX_ESCENAS)
+    .reverse()
+    .map(({ item }) => item);
 
   // Resolución objetivo en metros/píxel de salida (el peor de los dos ejes:
   // conserva calidad en viewports alargados y acota bytes en los cuadrados).
@@ -318,7 +394,7 @@ export async function renderNdviRaster(opciones: {
   // baldosas de la ventana); en serie costaba ~1,6 s por escena y un viewport
   // de 4 cuadrículas pasaba de 10 s. Las ventanas son pequeñas por construcción
   // (el nivel elegido deja ≤ ancho/2 muestras por eje), así que sostener las
-  // ocho a la vez son ~30 MB, no cientos.
+  // doce a la vez son ~45 MB, no cientos.
   interface EscenaLista {
     item: StacItem;
     zona: number;
