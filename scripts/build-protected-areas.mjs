@@ -22,6 +22,7 @@ import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
+import { HA_A_HECTAREAS } from './areas-protegidas-ha.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -97,6 +98,8 @@ function simplify() {
     RAW_GEOJSON,
     '-filter-fields',
     fields,
+    '-each',
+    HA_A_HECTAREAS,
     '-simplify',
     ...SIMPLIFY.split(' '),
     '-o',
@@ -123,14 +126,16 @@ async function writeMeta(featureCount) {
     source_url: SOURCE.url,
     portal: SOURCE.portal,
     license: SOURCE.license,
-    downloaded_at: new Date().toISOString().slice(0, 10),
+    // Fecha del zip, no de la corrida: con caché no se descarga de nuevo.
+    downloaded_at: (await stat(ZIP_PATH)).mtime.toISOString().slice(0, 10),
     feature_count: featureCount,
     crs: SOURCE.crs,
     fields: KEEP_FIELDS,
-    processing: `mapshaper -filter-fields ${KEEP_FIELDS.join(',')} -simplify ${SIMPLIFY} precision=${PRECISION}`,
+    processing: `mapshaper -filter-fields ${KEEP_FIELDS.join(',')} -each '${HA_A_HECTAREAS}' -simplify ${SIMPLIFY} precision=${PRECISION}`,
     mapshaper_version: mapshaperVersion(),
     note:
       'Dato abierto oficial del Estado de Chile (CC0). Cada área enlaza a su ficha en SIMBIO vía url_fuente. ' +
+      'Superficie `ha` normalizada a hectáreas (el origen mezcla km² y ha). ' +
       'Geometría simplificada solo para visualización web; para análisis usar la fuente original.',
   };
   await writeFile(OUT_META, JSON.stringify(meta, null, 2) + '\n');

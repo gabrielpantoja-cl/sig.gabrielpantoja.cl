@@ -14,7 +14,7 @@
     "ha",
     "url_fuente"
   ],
-  "processing": "mapshaper -filter-fields cod_rnap,nombre_ap,region,designacion_ap,ha,url_fuente -simplify visvalingam weighted 1.5% keep-shapes precision=0.00001",
+  "processing": "mapshaper -filter-fields cod_rnap,nombre_ap,region,designacion_ap,ha,url_fuente -each 'ha = ha > 0 && this.area / 1e4 / ha > 10 ? Math.round(ha * 1e6) / 1e4 : ha' -simplify visvalingam weighted 1.5% keep-shapes precision=0.00001",
   "mapshaper_version": "0.7.78",
-  "note": "Dato abierto oficial del Estado de Chile (CC0). Cada área enlaza a su ficha en SIMBIO vía url_fuente. Geometría simplificada solo para visualización web; para análisis usar la fuente original."
+  "note": "Dato abierto oficial del Estado de Chile (CC0). Cada área enlaza a su ficha en SIMBIO vía url_fuente. Superficie `ha` normalizada a hectáreas (el origen mezcla km² y ha). Geometría simplificada solo para visualización web; para análisis usar la fuente original."
 }

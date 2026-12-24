@@ -39,6 +39,7 @@ import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { Pool } from '@neondatabase/serverless';
+import { HA_A_HECTAREAS } from './areas-protegidas-ha.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
@@ -132,6 +133,7 @@ const CAPAS = {
       return (await exists(p)) ? p : null;
     },
     reproject: false,
+    each: HA_A_HECTAREAS,
     columns: [
       ['cod_rnap', 'cod_rnap', 'text'],
       ['nombre_ap', 'nombre', 'text'],
@@ -152,6 +154,7 @@ function mapshaperBin() {
 function toNdjson(capa, rawPath, outPath) {
   const args = [mapshaperBin(), rawPath];
   if (capa.reproject) args.push('-proj', 'wgs84');
+  if (capa.each) args.push('-each', capa.each);
   args.push(
     '-filter-fields',
     capa.columns.map(([src]) => src).join(','),
