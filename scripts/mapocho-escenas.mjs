@@ -65,6 +65,17 @@ export function fechaPorAnio(serie, mesDia, maxDias = 15, validoMinimo = 90) {
   return [...elegidas.values()].map((e) => e.punto).sort((a, b) => a.fecha.localeCompare(b.fecha));
 }
 
+/** Cuadros del video: todas las fechas del año casi despejadas, una por día. */
+export function fechasDelAnio(serie, anio, validoMinimo = 90) {
+  const porDia = new Map();
+  for (const p of serie) {
+    if (!p.fecha.startsWith(`${anio}-`) || p.valido < validoMinimo) continue;
+    const actual = porDia.get(p.fecha);
+    if (!actual || p.valido > actual.valido) porDia.set(p.fecha, p);
+  }
+  return [...porDia.values()].sort((a, b) => a.fecha.localeCompare(b.fecha));
+}
+
 /**
  * Curva de color, UNA para todos los cuadros: DN de reflectancia → 0-255. Llega
  * a blanco en 1,2 de reflectancia para que la nieve conserve relieve; el asset

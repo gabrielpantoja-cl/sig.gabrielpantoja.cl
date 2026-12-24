@@ -31,7 +31,8 @@ versionado.
 
 ### Añadido
 
-- **Página «¿Cuánta nieve cubría la cuenca alta?»** (`/ecoinformatica/mapocho`): comparador con cortina de fines de
+- **Página «¿Cuánta nieve cubría la cuenca alta?»** (`/ecoinformatica/mapocho`): video a pantalla fija que avanza
+  solo por las 40 fechas despejadas de 2026 y por cada noviembre desde 2019, comparador con cortina de fines de
   noviembre, 2019 a 2026, y curva del año completo en 400 fechas despejadas de Sentinel-2, con CSV, método y límites
   del dato. Aún no se enlaza desde el mapa. No consulta la base ni Copernicus al abrirse.
 - **Los lotes de un KML se leen en el mapa.** El nombre de cada pin aparece a su lado, como en Google Earth, y por

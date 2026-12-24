@@ -75,6 +75,42 @@ export function masCercano(
   return mejor;
 }
 
+/** Atributo `d` de un año: un trazo por tramo, sin unir los huecos. */
+export function trazado(
+  puntos: readonly PuntoNieve[],
+  x: (dia: number) => number,
+  y: (nieve: number) => number,
+): string {
+  return tramos(puntos)
+    .map((t) => t.map((p, i) => `${i ? 'L' : 'M'}${x(diaDelAnio(p.fecha)).toFixed(1)},${y(p.nieve).toFixed(1)}`).join('') + 'h0')
+    .join('');
+}
+
+/** Días con la misma imagen a partir de los cuales el video avisa del hueco. */
+export const DIAS_AVISO_HUECO = 15;
+
+export interface EstadoVideo {
+  /** Cuadro en pantalla: siempre el último medido, nunca uno intermedio. */
+  indice: number;
+  /** Día del año en que va el reloj del video. */
+  dia: number;
+  /** El reloj lleva más de `DIAS_AVISO_HUECO` días sin una fecha clara. */
+  hueco: boolean;
+}
+
+/**
+ * Dónde va el video del año en `avance` (0 a 1). El reloj corre parejo por el
+ * calendario: un mes nublado dura lo mismo que uno despejado y se ve el hueco.
+ */
+export function estadoVideo(fechas: readonly string[], avance: number): EstadoVideo {
+  const dias = fechas.map(diaDelAnio);
+  const primero = dias[0];
+  const dia = primero + Math.min(1, Math.max(0, avance)) * (dias[dias.length - 1] - primero);
+  let indice = 0;
+  while (indice < dias.length - 1 && dias[indice + 1] <= dia + 1e-6) indice++;
+  return { indice, dia, hueco: dia - dias[indice] > DIAS_AVISO_HUECO };
+}
+
 /** Porcentaje con espacio duro: el signo no queda solo en otra línea. */
 export const pct = (v: number): string =>
   `${v.toLocaleString('es-CL', { maximumFractionDigits: 1 })}\u00A0%`;

@@ -23,7 +23,8 @@ export default function CapituloNieve({ serie, cuadros }: { serie: PuntoNieve[];
 
   return (
     <>
-      <fieldset className="mt-6">
+      <h2 className="mt-8 text-xl font-semibold">Compara dos años</h2>
+      <fieldset className="mt-3">
         <legend className="text-sm font-medium">Comparar {despues.anio} con</legend>
         <div className="mt-2 flex flex-wrap gap-2">
           {anteriores.map((c) => (
@@ -63,7 +64,7 @@ export default function CapituloNieve({ serie, cuadros }: { serie: PuntoNieve[];
         </div>
       </div>
 
-      <section className="mt-10">
+      <section className="aparece mt-10">
         <h2 className="text-base font-medium">El año completo</h2>
         <p className="mt-1 mb-3 text-sm text-muted-foreground">
           Porcentaje del recuadro con nieve o hielo, solo en fechas despejadas. La línea se corta donde pasan más de 45

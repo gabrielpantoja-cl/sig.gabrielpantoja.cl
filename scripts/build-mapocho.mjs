@@ -10,12 +10,13 @@
  * puntos) y pierde la nieve en sombra en invierno (hasta -25). SCL queda en la
  * serie solo como control. Mide SUPERFICIE cubierta, no agua acumulada.
  *
- * Uso:  npm run data:build:mapocho
+ * Uso:  npm run data:build:mapocho [-- --redibujar]
  *
  * Las lecturas quedan en scripts/.cache/mapocho/ por id de escena: la segunda
- * corrida solo descarga pasadas nuevas y da las mismas cifras.
+ * corrida solo descarga pasadas nuevas y da las mismas cifras. Los cuadros del
+ * video que ya existen no se rehacen, salvo con `--redibujar`.
  */
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fromUrl } from 'geotiff';
@@ -26,6 +27,7 @@ import {
   agruparPasadas,
   curvaColor,
   fechaPorAnio,
+  fechasDelAnio,
   medirNdsi,
   medirScl,
   unirFranjas,
@@ -51,6 +53,8 @@ const PARALELO = 32;
 /** Cuadros del comparador: la misma época de cada año, a 20 m. */
 const DIA_CUADRO = '11-28';
 const PIXEL_CUADRO_M = 20;
+const ANIO_VIDEO = 2026;
+const REDIBUJAR = process.argv.includes('--redibujar');
 
 const log = (...a) => console.log('[mapocho]', ...a);
 
@@ -162,23 +166,25 @@ async function medir(pasada) {
 }
 
 /** Color real del recuadro (norte arriba, UTM 19S) en WebP. */
-async function dibujar(pasada) {
-  const bandas = await Promise.all(['red', 'green', 'blue'].map((b) => banda(pasada, b, PIXEL_CUADRO_M)));
+async function dibujar(pasada, archivo, quality) {
   const [oeste, sur, este, norte] = TRAMO.recuadro;
   const width = (este - oeste) / PIXEL_CUADRO_M;
   const height = (norte - sur) / PIXEL_CUADRO_M;
+  const destino = join(OUT, archivo);
+  const existe = await access(destino).then(() => true, () => false);
+  if (existe && !REDIBUJAR) return { archivo, width, height };
+  const bandas = await Promise.all(['red', 'green', 'blue'].map((b) => banda(pasada, b, PIXEL_CUADRO_M)));
   const rgb = Buffer.alloc(width * height * 3);
   bandas.forEach((datos, c) => {
     for (let i = 0; i < datos.length; i++) rgb[i * 3 + c] = curvaColor(datos[i]);
   });
-  const archivo = `mapocho/nieve-${pasada.fecha.slice(0, 4)}.webp`;
-  await sharp(rgb, { raw: { width, height, channels: 3 } }).webp({ quality: 78 }).toFile(join(OUT, archivo));
+  await sharp(rgb, { raw: { width, height, channels: 3 } }).webp({ quality, effort: 6 }).toFile(destino);
   return { archivo, width, height };
 }
 
 async function main() {
   await mkdir(CACHE, { recursive: true });
-  await mkdir(join(OUT, 'mapocho'), { recursive: true });
+  await mkdir(join(OUT, 'mapocho', String(ANIO_VIDEO)), { recursive: true });
   const hoy = new Date().toISOString().slice(0, 10);
   const semestres = [];
   for (let a = DESDE; a <= Number(hoy.slice(0, 4)); a++) {
@@ -207,18 +213,21 @@ async function main() {
   const serie = puntos.filter((p) => p && p.valido >= VALIDO_MINIMO);
 
   const porEscena = new Map(pasadas.map((p) => [p.escenas[0].id, p]));
-  const cuadros = await Promise.all(
-    fechaPorAnio(serie, DIA_CUADRO).map(async (punto) => ({
-      fecha: punto.fecha,
-      nieveNdsi: punto.nieveNdsi,
-      ...(await dibujar(porEscena.get(punto.escenas[0]))),
-    })),
-  );
+  const cuadro = async (punto, archivo, quality) => ({
+    fecha: punto.fecha,
+    nieveNdsi: punto.nieveNdsi,
+    ...(await dibujar(porEscena.get(punto.escenas[0]), archivo, quality)),
+  });
+  const cuadros = await enParalelo(fechaPorAnio(serie, DIA_CUADRO), 8, (p) =>
+    cuadro(p, `mapocho/nieve-${p.fecha.slice(0, 4)}.webp`, 78));
+  const video = await enParalelo(fechasDelAnio(serie, ANIO_VIDEO), 8, (p) =>
+    cuadro(p, `mapocho/${ANIO_VIDEO}/${p.fecha}.webp`, 58));
+  log(`${video.length} cuadros del video de ${ANIO_VIDEO}`);
   log(`${cuadros.length} cuadros: ${cuadros.map((c) => c.fecha).join(', ')}`);
 
   await writeFile(
     join(OUT, 'mapocho-nieve.json'),
-    `${JSON.stringify({ tramo: TRAMO.id, nombre: TRAMO.nombre, cuadros, serie }, null, 1)}\n`,
+    `${JSON.stringify({ tramo: TRAMO.id, nombre: TRAMO.nombre, cuadros, video, serie }, null, 1)}\n`,
   );
   await writeFile(
     join(OUT, 'mapocho-nieve.meta.json'),
@@ -238,7 +247,7 @@ async function main() {
         processing:
           `nieveNdsi: % de píxeles vistos con (green - swir16) / (green + swir16) > ${NDSI_UMBRAL} y nir > ${NIR_MINIMO}; ` +
           'nieveScl: % de píxeles vistos con SCL = 11. Vistos: SCL distinto de 0, 1, 3, 8, 9 y 10. ' +
-          `Cuadros: fecha más cercana al ${DIA_CUADRO} con ≥ 90 % visto, a ${PIXEL_CUADRO_M} m, red/green/blue con una sola curva (DN/12000)^0,5.`,
+          `Cuadros: fecha más cercana al ${DIA_CUADRO} con ≥ 90 % visto, a ${PIXEL_CUADRO_M} m, red/green/blue con una sola curva (DN/12000)^0,5. Video: todas las fechas de ${ANIO_VIDEO} con ≥ 90 % visto.`,
         note:
           'Superficie cubierta de nieve o hielo, no profundidad ni agua acumulada. Usar nieveNdsi; ' +
           'nieveScl es solo control (sobrestima en primavera y omite nieve en sombra en invierno).',

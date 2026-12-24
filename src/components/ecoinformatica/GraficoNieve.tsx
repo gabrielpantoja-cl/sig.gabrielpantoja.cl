@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { diaDelAnio, masCercano, pct, tramos, type PuntoNieve } from '@/lib/nieve';
+import { diaDelAnio, masCercano, pct, trazado, type PuntoNieve } from '@/lib/nieve';
 
 const ALTO = 320;
 const M = { arriba: 16, derecha: 14, abajo: 28, izquierda: 40 };
@@ -35,10 +35,7 @@ export default function GraficoNieve({
 
   const x = (d: number) => M.izquierda + (d / 364) * (ancho - M.izquierda - M.derecha);
   const y = (v: number) => M.arriba + (1 - v / 100) * (ALTO - M.arriba - M.abajo);
-  const trazo = (puntos: PuntoNieve[]) =>
-    tramos(puntos)
-      .map((t) => t.map((p, i) => `${i ? 'L' : 'M'}${x(diaDelAnio(p.fecha)).toFixed(1)},${y(p.nieve).toFixed(1)}`).join('') + 'h0')
-      .join('');
+  const trazo = (puntos: PuntoNieve[]) => trazado(puntos, x, y);
 
   const series = useMemo(
     () => [

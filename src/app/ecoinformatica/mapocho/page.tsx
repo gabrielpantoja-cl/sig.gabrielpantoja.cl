@@ -3,12 +3,15 @@ import { join } from 'node:path';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import CapituloNieve from '@/components/ecoinformatica/CapituloNieve';
+import VideoNieve from '@/components/ecoinformatica/VideoNieve';
 import { pct, type CuadroNieve, type PuntoNieve } from '@/lib/nieve';
 
 /**
  * /ecoinformatica/mapocho — capítulo 1, la nieve. Página estática: los datos se
  * leen al compilar y no consulta Neon ni Copernicus al abrirse.
  */
+const COLUMNA = 'mx-auto max-w-4xl px-4 md:px-6';
+
 export const dynamic = 'force-static';
 
 export const metadata: Metadata = {
@@ -17,10 +20,28 @@ export const metadata: Metadata = {
     'Cuánta nieve cubre la cuenca alta del Mapocho cada año, medida con imágenes Sentinel-2: comparador de fechas, serie completa y datos descargables.',
 };
 
+interface Cuadro {
+  fecha: string;
+  nieveNdsi: number;
+  archivo: string;
+  width: number;
+  height: number;
+}
+
 interface Archivo {
   serie: { fecha: string; nieveNdsi: number; valido: number; satelite: string; escenas: string[] }[];
-  cuadros: { fecha: string; nieveNdsi: number; archivo: string; width: number; height: number }[];
+  cuadros: Cuadro[];
+  video: Cuadro[];
 }
+
+const aCuadro = (c: Cuadro): CuadroNieve => ({
+  anio: Number(c.fecha.slice(0, 4)),
+  fecha: c.fecha,
+  nieve: c.nieveNdsi,
+  src: `/data/${c.archivo}`,
+  width: c.width,
+  height: c.height,
+});
 
 export default async function MapochoPage() {
   const datos = JSON.parse(
@@ -33,20 +54,14 @@ export default async function MapochoPage() {
     satelite: p.satelite,
     escena: p.escenas.join('+'),
   }));
-  const cuadros: CuadroNieve[] = datos.cuadros.map((c) => ({
-    anio: Number(c.fecha.slice(0, 4)),
-    fecha: c.fecha,
-    nieve: c.nieveNdsi,
-    src: `/data/${c.archivo}`,
-    width: c.width,
-    height: c.height,
-  }));
+  const cuadros = datos.cuadros.map(aCuadro);
   const ultimo = cuadros[cuadros.length - 1];
   const previos = cuadros.slice(0, -1);
   const mayorPrevio = previos.reduce((m, c) => (c.nieve > m.nieve ? c : m));
 
   return (
-    <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 md:px-6 md:py-10">
+    <main className="w-full flex-1">
+      <div className={`${COLUMNA} pt-6 pb-8 md:pt-10`}>
       <header className="flex items-start justify-between gap-4 border-b border-border pb-4">
         <div>
           <p className="text-xs text-muted-foreground">Mapocho, de la nieve al valle</p>
@@ -73,10 +88,14 @@ export default async function MapochoPage() {
           </>
         )}
       </p>
+      </div>
 
+      <VideoNieve delAnio={datos.video.map(aCuadro)} noviembres={cuadros} serie={serie} />
+
+      <div className={`${COLUMNA} pt-4 pb-10`}>
       <CapituloNieve serie={serie} cuadros={cuadros} />
 
-      <section className="mt-10 grid gap-6 border-t border-border pt-6 text-sm md:grid-cols-2">
+      <section className="aparece mt-10 grid gap-6 border-t border-border pt-6 text-sm md:grid-cols-2">
         <div>
           <h2 className="text-base font-medium">Qué no dice este dato</h2>
           <ul className="mt-2 list-disc space-y-1.5 pl-5">
@@ -99,6 +118,7 @@ export default async function MapochoPage() {
           </p>
         </div>
       </section>
+      </div>
     </main>
   );
 }

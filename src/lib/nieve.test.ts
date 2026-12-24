@@ -1,6 +1,6 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { diaDelAnio, masCercano, nieveCsv, porAnio, tramos, type PuntoNieve } from './nieve';
+import { diaDelAnio, estadoVideo, masCercano, nieveCsv, porAnio, tramos, type PuntoNieve } from './nieve';
 
 const p = (fecha: string, nieve = 10): PuntoNieve => ({
   fecha, nieve, valido: 99.5, satelite: 'S2B', escena: 'S2B_19HCD_x',
@@ -30,14 +30,32 @@ describe('nieve', () => {
   });
 });
 
+describe('estadoVideo', () => {
+  const fechas = ['2026-01-01', '2026-01-11', '2026-02-20'];
+
+  it('muestra siempre el último cuadro medido', () => {
+    expect(estadoVideo(fechas, 0)).toEqual({ indice: 0, dia: 0, hueco: false });
+    expect(estadoVideo(fechas, 0.19).indice).toBe(0);
+    expect(estadoVideo(fechas, 0.2).indice).toBe(1);
+    expect(estadoVideo(fechas, 1).indice).toBe(2);
+    expect(estadoVideo(fechas, 7).indice).toBe(2);
+  });
+
+  it('avisa cuando el reloj avanza sin fechas claras', () => {
+    expect(estadoVideo(fechas, 0.4).hueco).toBe(false);
+    expect(estadoVideo(fechas, 0.8)).toMatchObject({ indice: 1, hueco: true });
+  });
+});
+
 describe('datos publicados', () => {
   const datos = JSON.parse(readFileSync('public/data/mapocho-nieve.json', 'utf8')) as {
     serie: { fecha: string; nieveNdsi: number; valido: number }[];
     cuadros: { fecha: string; nieveNdsi: number; archivo: string }[];
+    video: { fecha: string; nieveNdsi: number; archivo: string }[];
   };
 
   it('cada cuadro existe y repite la cifra de la serie', () => {
-    for (const c of datos.cuadros) {
+    for (const c of [...datos.cuadros, ...datos.video]) {
       expect(existsSync(`public/data/${c.archivo}`)).toBe(true);
       expect(datos.serie.some((s) => s.fecha === c.fecha && s.nieveNdsi === c.nieveNdsi)).toBe(true);
     }

@@ -571,3 +571,22 @@ body {
 .cbr-cluster-icon:hover svg {
   transform: scale(1.06);
 }
+
+/* Entrada suave al bajar por las páginas de ecoinformática. Solo CSS: donde no
+   hay `animation-timeline` el bloque se ve fijo, sin perder contenido. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .aparece {
+      animation: aparece linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+
+@keyframes aparece {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem);
+  }
+}

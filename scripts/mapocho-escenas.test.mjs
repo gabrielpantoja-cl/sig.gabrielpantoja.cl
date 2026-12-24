@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agruparPasadas, curvaColor, fechaPorAnio, medirNdsi, medirScl, unirFranjas } from './mapocho-escenas.mjs';
+import { agruparPasadas, curvaColor, fechaPorAnio, fechasDelAnio, medirNdsi, medirScl, unirFranjas } from './mapocho-escenas.mjs';
 
 const escena = (id, version) => {
   const f = id.split('_')[2];
@@ -55,6 +55,12 @@ describe('cuadros del comparador', () => {
       fechaPorAnio([p('2025-11-20'), p('2025-11-28', 60), p('2025-12-01'), p('2026-11-28'), p('2024-09-01')], '11-28')
         .map((x) => x.fecha),
     ).toEqual(['2025-12-01', '2026-11-28']);
+  });
+
+  it('el video lleva una fecha por día, la más despejada, y solo del año pedido', () => {
+    const p = (fecha, valido) => ({ fecha, valido });
+    expect(fechasDelAnio([p('2026-02-06', 91), p('2026-02-06', 98), p('2026-01-02', 95), p('2026-03-01', 85), p('2025-02-06', 99)], 2026))
+      .toEqual([p('2026-01-02', 95), p('2026-02-06', 98)]);
   });
 
   it('la curva es monótona y deja margen sobre la nieve brillante', () => {

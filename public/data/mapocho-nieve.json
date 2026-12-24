@@ -59,6 +59,288 @@
    "height": 1000
   }
  ],
+ "video": [
+  {
+   "fecha": "2026-01-02",
+   "nieveNdsi": 11.2,
+   "archivo": "mapocho/2026/2026-01-02.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-01-07",
+   "nieveNdsi": 10.9,
+   "archivo": "mapocho/2026/2026-01-07.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-01-17",
+   "nieveNdsi": 14.1,
+   "archivo": "mapocho/2026/2026-01-17.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-01-27",
+   "nieveNdsi": 16.6,
+   "archivo": "mapocho/2026/2026-01-27.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-02-06",
+   "nieveNdsi": 10.5,
+   "archivo": "mapocho/2026/2026-02-06.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-02-11",
+   "nieveNdsi": 9.3,
+   "archivo": "mapocho/2026/2026-02-11.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-02-16",
+   "nieveNdsi": 9.1,
+   "archivo": "mapocho/2026/2026-02-16.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-02-21",
+   "nieveNdsi": 9,
+   "archivo": "mapocho/2026/2026-02-21.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-02-26",
+   "nieveNdsi": 9.1,
+   "archivo": "mapocho/2026/2026-02-26.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-03-03",
+   "nieveNdsi": 8.6,
+   "archivo": "mapocho/2026/2026-03-03.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-03-13",
+   "nieveNdsi": 8.5,
+   "archivo": "mapocho/2026/2026-03-13.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-03-18",
+   "nieveNdsi": 8.6,
+   "archivo": "mapocho/2026/2026-03-18.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-03-25",
+   "nieveNdsi": 49.9,
+   "archivo": "mapocho/2026/2026-03-25.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-03-28",
+   "nieveNdsi": 31.6,
+   "archivo": "mapocho/2026/2026-03-28.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-04-02",
+   "nieveNdsi": 16.2,
+   "archivo": "mapocho/2026/2026-04-02.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-04-07",
+   "nieveNdsi": 13.4,
+   "archivo": "mapocho/2026/2026-04-07.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-04-12",
+   "nieveNdsi": 31.1,
+   "archivo": "mapocho/2026/2026-04-12.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-04-14",
+   "nieveNdsi": 17.2,
+   "archivo": "mapocho/2026/2026-04-14.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-04-27",
+   "nieveNdsi": 21.5,
+   "archivo": "mapocho/2026/2026-04-27.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-05-02",
+   "nieveNdsi": 24.4,
+   "archivo": "mapocho/2026/2026-05-02.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-05-07",
+   "nieveNdsi": 99.1,
+   "archivo": "mapocho/2026/2026-05-07.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-05-12",
+   "nieveNdsi": 33.5,
+   "archivo": "mapocho/2026/2026-05-12.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-05-17",
+   "nieveNdsi": 50.2,
+   "archivo": "mapocho/2026/2026-05-17.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-05-22",
+   "nieveNdsi": 31.3,
+   "archivo": "mapocho/2026/2026-05-22.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-05-27",
+   "nieveNdsi": 25.2,
+   "archivo": "mapocho/2026/2026-05-27.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-06-11",
+   "nieveNdsi": 99.9,
+   "archivo": "mapocho/2026/2026-06-11.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-06-21",
+   "nieveNdsi": 64.6,
+   "archivo": "mapocho/2026/2026-06-21.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-06-26",
+   "nieveNdsi": 69.6,
+   "archivo": "mapocho/2026/2026-06-26.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-07-03",
+   "nieveNdsi": 47.4,
+   "archivo": "mapocho/2026/2026-07-03.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-07-06",
+   "nieveNdsi": 58.1,
+   "archivo": "mapocho/2026/2026-07-06.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-08-20",
+   "nieveNdsi": 99.8,
+   "archivo": "mapocho/2026/2026-08-20.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-08-30",
+   "nieveNdsi": 98.3,
+   "archivo": "mapocho/2026/2026-08-30.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-09-04",
+   "nieveNdsi": 97.5,
+   "archivo": "mapocho/2026/2026-09-04.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-09-09",
+   "nieveNdsi": 97.6,
+   "archivo": "mapocho/2026/2026-09-09.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-09-14",
+   "nieveNdsi": 96.8,
+   "archivo": "mapocho/2026/2026-09-14.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-10-14",
+   "nieveNdsi": 99.8,
+   "archivo": "mapocho/2026/2026-10-14.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-10-29",
+   "nieveNdsi": 95,
+   "archivo": "mapocho/2026/2026-10-29.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-11-08",
+   "nieveNdsi": 89.3,
+   "archivo": "mapocho/2026/2026-11-08.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-11-13",
+   "nieveNdsi": 86.1,
+   "archivo": "mapocho/2026/2026-11-13.webp",
+   "width": 748,
+   "height": 1000
+  },
+  {
+   "fecha": "2026-11-28",
+   "nieveNdsi": 75.2,
+   "archivo": "mapocho/2026/2026-11-28.webp",
+   "width": 748,
+   "height": 1000
+  }
+ ],
  "serie": [
   {
    "fecha": "2019-01-04",
