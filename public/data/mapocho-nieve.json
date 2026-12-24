@@ -1,0 +1,4424 @@
+{
+ "tramo": "cuenca-alta",
+ "nombre": "Cuenca alta: Yerba Loca y Los Bronces",
+ "serie": [
+  {
+   "fecha": "2019-01-04",
+   "nieveNdsi": 19.5,
+   "nieveScl": 27.2,
+   "valido": 90,
+   "satelite": "S2B",
+   "version": "02.11",
+   "escenas": [
+    "S2B_19HCD_20190104_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-01-19",
+   "nieveNdsi": 15.6,
+   "nieveScl": 20.3,
+   "valido": 90.5,
+   "satelite": "S2A",
+   "version": "02.11",
+   "escenas": [
+    "S2A_19HCD_20190119_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-01-24",
+   "nieveNdsi": 14.1,
+   "nieveScl": 17.5,
+   "valido": 94.7,
+   "satelite": "S2B",
+   "version": "02.11",
+   "escenas": [
+    "S2B_19HCD_20190124_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-01-29",
+   "nieveNdsi": 12.9,
+   "nieveScl": 15.7,
+   "valido": 95,
+   "satelite": "S2A",
+   "version": "02.11",
+   "escenas": [
+    "S2A_19HCD_20190129_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-02-03",
+   "nieveNdsi": 13.8,
+   "nieveScl": 17,
+   "valido": 91,
+   "satelite": "S2B",
+   "version": "02.11",
+   "escenas": [
+    "S2B_19HCD_20190203_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-02-08",
+   "nieveNdsi": 11.8,
+   "nieveScl": 13.8,
+   "valido": 96,
+   "satelite": "S2A",
+   "version": "02.11",
+   "escenas": [
+    "S2A_19HCD_20190208_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-02-13",
+   "nieveNdsi": 11.4,
+   "nieveScl": 12.8,
+   "valido": 86.7,
+   "satelite": "S2B",
+   "version": "02.11",
+   "escenas": [
+    "S2B_19HCD_20190213_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-02-18",
+   "nieveNdsi": 11.4,
+   "nieveScl": 12.4,
+   "valido": 95.4,
+   "satelite": "S2A",
+   "version": "02.11",
+   "escenas": [
+    "S2A_19HCD_20190218_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-02-28",
+   "nieveNdsi": 11.1,
+   "nieveScl": 11.6,
+   "valido": 95.7,
+   "satelite": "S2A",
+   "version": "02.11",
+   "escenas": [
+    "S2A_19HCD_20190228_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-03-05",
+   "nieveNdsi": 11.2,
+   "nieveScl": 11.3,
+   "valido": 95,
+   "satelite": "S2B",
+   "version": "02.11",
+   "escenas": [
+    "S2B_19HCD_20190305_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-03-15",
+   "nieveNdsi": 11.5,
+   "nieveScl": 12.2,
+   "valido": 93.9,
+   "satelite": "S2B",
+   "version": "02.11",
+   "escenas": [
+    "S2B_19HCD_20190315_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-03-20",
+   "nieveNdsi": 10.9,
+   "nieveScl": 11.2,
+   "valido": 95.6,
+   "satelite": "S2A",
+   "version": "02.11",
+   "escenas": [
+    "S2A_19HCD_20190320_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-03-25",
+   "nieveNdsi": 10.7,
+   "nieveScl": 11.4,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20190325_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-04-04",
+   "nieveNdsi": 10.8,
+   "nieveScl": 12.3,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20190404_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-04-09",
+   "nieveNdsi": 10.3,
+   "nieveScl": 11.2,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20190409_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-05-04",
+   "nieveNdsi": 13.2,
+   "nieveScl": 23.2,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20190504_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-05-14",
+   "nieveNdsi": 10.8,
+   "nieveScl": 13.5,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20190514_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-06-03",
+   "nieveNdsi": 85.1,
+   "nieveScl": 70.5,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20190603_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-06-08",
+   "nieveNdsi": 55.6,
+   "nieveScl": 54.2,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20190608_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-06-18",
+   "nieveNdsi": 99.7,
+   "nieveScl": 74.5,
+   "valido": 99.4,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20190618_3_L2A",
+    "S2A_19HCD_20190618_2_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-07-03",
+   "nieveNdsi": 90.9,
+   "nieveScl": 70.8,
+   "valido": 91.3,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20190703_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-07-13",
+   "nieveNdsi": 64.7,
+   "nieveScl": 60.4,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20190713_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-07-23",
+   "nieveNdsi": 77.7,
+   "nieveScl": 67.8,
+   "valido": 99.7,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20190723_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-08-02",
+   "nieveNdsi": 73.6,
+   "nieveScl": 66.9,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20190802_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-08-07",
+   "nieveNdsi": 58.5,
+   "nieveScl": 61,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20190807_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-08-12",
+   "nieveNdsi": 65.7,
+   "nieveScl": 66.8,
+   "valido": 97.7,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20190812_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-08-22",
+   "nieveNdsi": 84.1,
+   "nieveScl": 79.3,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20190822_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-08-27",
+   "nieveNdsi": 64.5,
+   "nieveScl": 83.7,
+   "valido": 97.4,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20190827_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-09-01",
+   "nieveNdsi": 57.3,
+   "nieveScl": 64.2,
+   "valido": 94.2,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20190901_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-09-11",
+   "nieveNdsi": 99.7,
+   "nieveScl": 96.3,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20190911_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-09-16",
+   "nieveNdsi": 70.8,
+   "nieveScl": 78.2,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20190916_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-09-21",
+   "nieveNdsi": 57.5,
+   "nieveScl": 69.8,
+   "valido": 99.9,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20190921_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-09-26",
+   "nieveNdsi": 45.1,
+   "nieveScl": 60.7,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20190926_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-10-06",
+   "nieveNdsi": 36.8,
+   "nieveScl": 53.1,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20191006_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-10-21",
+   "nieveNdsi": 35.3,
+   "nieveScl": 52.9,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20191021_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-10-31",
+   "nieveNdsi": 29,
+   "nieveScl": 47.9,
+   "valido": 97.7,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20191031_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-11-10",
+   "nieveNdsi": 22.1,
+   "nieveScl": 36,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20191110_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-11-15",
+   "nieveNdsi": 17.6,
+   "nieveScl": 29.4,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20191115_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-11-20",
+   "nieveNdsi": 15.2,
+   "nieveScl": 24.6,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20191120_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-11-30",
+   "nieveNdsi": 12.5,
+   "nieveScl": 19,
+   "valido": 99.5,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20191130_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-12-05",
+   "nieveNdsi": 11.7,
+   "nieveScl": 17.3,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20191205_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-12-10",
+   "nieveNdsi": 13.4,
+   "nieveScl": 19.6,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20191210_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-12-15",
+   "nieveNdsi": 13.4,
+   "nieveScl": 19.8,
+   "valido": 84.1,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20191215_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-12-20",
+   "nieveNdsi": 10.9,
+   "nieveScl": 14.7,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20191220_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-12-25",
+   "nieveNdsi": 9.8,
+   "nieveScl": 14,
+   "valido": 99.8,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20191225_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2019-12-30",
+   "nieveNdsi": 10.1,
+   "nieveScl": 12.8,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20191230_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-01-14",
+   "nieveNdsi": 9.7,
+   "nieveScl": 11.4,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20200114_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-02-03",
+   "nieveNdsi": 9.8,
+   "nieveScl": 11.7,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20200203_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-02-08",
+   "nieveNdsi": 9.6,
+   "nieveScl": 10.5,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20200208_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-02-13",
+   "nieveNdsi": 9.4,
+   "nieveScl": 10.7,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20200213_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-02-18",
+   "nieveNdsi": 9.6,
+   "nieveScl": 10.2,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20200218_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-02-23",
+   "nieveNdsi": 9.4,
+   "nieveScl": 10.3,
+   "valido": 99.7,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20200223_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-02-28",
+   "nieveNdsi": 9.7,
+   "nieveScl": 10.5,
+   "valido": 98.5,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20200228_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-03-04",
+   "nieveNdsi": 9.4,
+   "nieveScl": 10.2,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20200304_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-03-09",
+   "nieveNdsi": 9.5,
+   "nieveScl": 9.9,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20200309_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-03-14",
+   "nieveNdsi": 9.3,
+   "nieveScl": 9.5,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20200314_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-03-19",
+   "nieveNdsi": 9.5,
+   "nieveScl": 9.5,
+   "valido": 99.8,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20200319_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-03-24",
+   "nieveNdsi": 9.3,
+   "nieveScl": 8.5,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20200324_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-03-29",
+   "nieveNdsi": 9.6,
+   "nieveScl": 10.1,
+   "valido": 99.9,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20200329_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-04-03",
+   "nieveNdsi": 9.4,
+   "nieveScl": 9.2,
+   "valido": 99.9,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20200403_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-04-13",
+   "nieveNdsi": 91.3,
+   "nieveScl": 86.1,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20200413_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-04-18",
+   "nieveNdsi": 26.8,
+   "nieveScl": 31.4,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20200418_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-04-28",
+   "nieveNdsi": 14.2,
+   "nieveScl": 17.7,
+   "valido": 99,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20200428_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-05-03",
+   "nieveNdsi": 10.5,
+   "nieveScl": 12.4,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20200503_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-05-08",
+   "nieveNdsi": 12.2,
+   "nieveScl": 12.6,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20200508_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-05-13",
+   "nieveNdsi": 12.8,
+   "nieveScl": 14.4,
+   "valido": 99.9,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20200513_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-05-18",
+   "nieveNdsi": 9.7,
+   "nieveScl": 10.6,
+   "valido": 99.9,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20200518_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-05-23",
+   "nieveNdsi": 88.2,
+   "nieveScl": 72.5,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20200523_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-06-07",
+   "nieveNdsi": 78.1,
+   "nieveScl": 63.7,
+   "valido": 98.9,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20200607_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-07-02",
+   "nieveNdsi": 99.9,
+   "nieveScl": 83.7,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20200702_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-08-06",
+   "nieveNdsi": 83,
+   "nieveScl": 73.1,
+   "valido": 98.2,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20200806_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-08-11",
+   "nieveNdsi": 78.9,
+   "nieveScl": 73.5,
+   "valido": 99.9,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20200811_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-08-16",
+   "nieveNdsi": 77.7,
+   "nieveScl": 74.8,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20200816_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-08-21",
+   "nieveNdsi": 80.8,
+   "nieveScl": 78.6,
+   "valido": 99.8,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20200821_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-08-26",
+   "nieveNdsi": 95.5,
+   "nieveScl": 90.3,
+   "valido": 97.2,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20200826_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-08-31",
+   "nieveNdsi": 73.7,
+   "nieveScl": 79.4,
+   "valido": 97.2,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20200831_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-09-10",
+   "nieveNdsi": 77.7,
+   "nieveScl": 85.2,
+   "valido": 99.7,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20200910_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-09-15",
+   "nieveNdsi": 69.9,
+   "nieveScl": 78.9,
+   "valido": 99.9,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20200915_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-09-20",
+   "nieveNdsi": 65.3,
+   "nieveScl": 76.9,
+   "valido": 99.9,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20200920_3_L2A",
+    "S2A_19HCD_20200920_2_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-09-25",
+   "nieveNdsi": 62.9,
+   "nieveScl": 76.5,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20200925_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-09-30",
+   "nieveNdsi": 59.1,
+   "nieveScl": 76.7,
+   "valido": 95,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20200930_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-10-05",
+   "nieveNdsi": 51.2,
+   "nieveScl": 75.6,
+   "valido": 92.8,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20201005_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-10-10",
+   "nieveNdsi": 53.9,
+   "nieveScl": 71.4,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20201010_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-10-15",
+   "nieveNdsi": 53,
+   "nieveScl": 69.7,
+   "valido": 84.5,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20201015_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-10-20",
+   "nieveNdsi": 44.8,
+   "nieveScl": 63.7,
+   "valido": 99.4,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20201020_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-10-30",
+   "nieveNdsi": 40.7,
+   "nieveScl": 61.2,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20201030_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-11-09",
+   "nieveNdsi": 30.3,
+   "nieveScl": 50.3,
+   "valido": 96.7,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20201109_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-11-24",
+   "nieveNdsi": 26.2,
+   "nieveScl": 45.2,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20201124_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-11-29",
+   "nieveNdsi": 21.3,
+   "nieveScl": 38.4,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20201129_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-12-04",
+   "nieveNdsi": 19.5,
+   "nieveScl": 35.1,
+   "valido": 96.2,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20201204_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-12-09",
+   "nieveNdsi": 16.1,
+   "nieveScl": 29.7,
+   "valido": 99.9,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20201209_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-12-24",
+   "nieveNdsi": 13.1,
+   "nieveScl": 21.6,
+   "valido": 95.3,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20201224_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2020-12-29",
+   "nieveNdsi": 13.5,
+   "nieveScl": 21.6,
+   "valido": 84.6,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20201229_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-01-03",
+   "nieveNdsi": 12.2,
+   "nieveScl": 18.8,
+   "valido": 84.9,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20210103_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-01-13",
+   "nieveNdsi": 10.6,
+   "nieveScl": 15.2,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20210113_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-01-18",
+   "nieveNdsi": 9.4,
+   "nieveScl": 12.8,
+   "valido": 89.2,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20210118_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-01-23",
+   "nieveNdsi": 10.2,
+   "nieveScl": 13.5,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20210123_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-01-28",
+   "nieveNdsi": 10.7,
+   "nieveScl": 14.5,
+   "valido": 97.8,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20210128_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-02-02",
+   "nieveNdsi": 90.3,
+   "nieveScl": 91,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20210202_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-02-07",
+   "nieveNdsi": 56.4,
+   "nieveScl": 66.3,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20210207_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-02-12",
+   "nieveNdsi": 46.7,
+   "nieveScl": 55.4,
+   "valido": 87.1,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20210212_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-02-17",
+   "nieveNdsi": 35.9,
+   "nieveScl": 44,
+   "valido": 99.7,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20210217_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-02-22",
+   "nieveNdsi": 29.4,
+   "nieveScl": 37.8,
+   "valido": 99.9,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20210222_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-02-27",
+   "nieveNdsi": 20.3,
+   "nieveScl": 29.2,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20210227_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-03-04",
+   "nieveNdsi": 18.2,
+   "nieveScl": 24.5,
+   "valido": 99.9,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20210304_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-03-09",
+   "nieveNdsi": 14.1,
+   "nieveScl": 19.2,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20210309_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-03-14",
+   "nieveNdsi": 28.4,
+   "nieveScl": 31.9,
+   "valido": 99.9,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20210314_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-03-24",
+   "nieveNdsi": 18.3,
+   "nieveScl": 23.3,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20210324_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-03-29",
+   "nieveNdsi": 14.5,
+   "nieveScl": 20.2,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20210329_2_L2A",
+    "S2A_19HCD_20210329_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-04-03",
+   "nieveNdsi": 13.7,
+   "nieveScl": 17.8,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20210403_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-04-13",
+   "nieveNdsi": 12.3,
+   "nieveScl": 14.9,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20210413_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-04-18",
+   "nieveNdsi": 11.6,
+   "nieveScl": 13.8,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20210418_4_L2A",
+    "S2A_19HCD_20210418_2_L2A",
+    "S2A_19HCD_20210418_5_L2A",
+    "S2A_19HCD_20210418_3_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-04-23",
+   "nieveNdsi": 14.5,
+   "nieveScl": 18.4,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20210423_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-04-28",
+   "nieveNdsi": 12,
+   "nieveScl": 13.7,
+   "valido": 99.9,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20210428_2_L2A",
+    "S2A_19HCD_20210428_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-05-18",
+   "nieveNdsi": 12.8,
+   "nieveScl": 23.6,
+   "valido": 92.3,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20210518_2_L2A",
+    "S2A_19HCD_20210518_3_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-05-23",
+   "nieveNdsi": 99.4,
+   "nieveScl": 77.8,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20210523_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-05-28",
+   "nieveNdsi": 85.7,
+   "nieveScl": 67.5,
+   "valido": 92.2,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20210528_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-06-02",
+   "nieveNdsi": 89.2,
+   "nieveScl": 69.3,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20210602_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-06-12",
+   "nieveNdsi": 62.1,
+   "nieveScl": 53.6,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20210612_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-06-17",
+   "nieveNdsi": 84.5,
+   "nieveScl": 64,
+   "valido": 96,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20210617_2_L2A",
+    "S2A_19HCD_20210617_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-06-22",
+   "nieveNdsi": 67.2,
+   "nieveScl": 72.7,
+   "valido": 87.3,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20210622_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-07-02",
+   "nieveNdsi": 92.4,
+   "nieveScl": 70.5,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20210702_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-07-07",
+   "nieveNdsi": 82.4,
+   "nieveScl": 65.1,
+   "valido": 99.9,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20210707_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-07-17",
+   "nieveNdsi": 63.8,
+   "nieveScl": 58.7,
+   "valido": 99.9,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20210717_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-07-22",
+   "nieveNdsi": 62.9,
+   "nieveScl": 59.3,
+   "valido": 99.8,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20210722_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-07-27",
+   "nieveNdsi": 55.9,
+   "nieveScl": 56.1,
+   "valido": 99.8,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20210727_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-08-01",
+   "nieveNdsi": 51.6,
+   "nieveScl": 54.9,
+   "valido": 99.6,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20210801_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-08-06",
+   "nieveNdsi": 43.8,
+   "nieveScl": 57.4,
+   "valido": 99.8,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20210806_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-08-11",
+   "nieveNdsi": 48.7,
+   "nieveScl": 54.5,
+   "valido": 97.1,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20210811_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-08-26",
+   "nieveNdsi": 96.8,
+   "nieveScl": 89.4,
+   "valido": 99.7,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20210826_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-08-31",
+   "nieveNdsi": 82.2,
+   "nieveScl": 82.7,
+   "valido": 97.8,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20210831_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-09-05",
+   "nieveNdsi": 75.7,
+   "nieveScl": 81.9,
+   "valido": 99.9,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20210905_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-09-10",
+   "nieveNdsi": 77.5,
+   "nieveScl": 83.2,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20210910_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-09-15",
+   "nieveNdsi": 75.6,
+   "nieveScl": 82.9,
+   "valido": 99.9,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20210915_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-09-20",
+   "nieveNdsi": 66.3,
+   "nieveScl": 77.3,
+   "valido": 98.6,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20210920_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-09-25",
+   "nieveNdsi": 57.2,
+   "nieveScl": 71.4,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20210925_2_L2A",
+    "S2A_19HCD_20210925_3_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-09-30",
+   "nieveNdsi": 52.2,
+   "nieveScl": 67.2,
+   "valido": 99.9,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20210930_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-10-05",
+   "nieveNdsi": 47.5,
+   "nieveScl": 64.5,
+   "valido": 99.9,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20211005_3_L2A",
+    "S2A_19HCD_20211005_2_L2A",
+    "S2A_19HCD_20211005_4_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-10-15",
+   "nieveNdsi": 43.9,
+   "nieveScl": 63.3,
+   "valido": 99.9,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20211015_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-10-20",
+   "nieveNdsi": 38.1,
+   "nieveScl": 57.1,
+   "valido": 98.9,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20211020_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-10-25",
+   "nieveNdsi": 33.1,
+   "nieveScl": 51.5,
+   "valido": 99.9,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20211025_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-10-30",
+   "nieveNdsi": 27.8,
+   "nieveScl": 44.3,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20211030_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-11-09",
+   "nieveNdsi": 21.2,
+   "nieveScl": 36.6,
+   "valido": 94.1,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20211109_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-11-14",
+   "nieveNdsi": 18,
+   "nieveScl": 32.7,
+   "valido": 99.9,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20211114_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-11-19",
+   "nieveNdsi": 16.6,
+   "nieveScl": 29.8,
+   "valido": 98.8,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20211119_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-11-24",
+   "nieveNdsi": 15.5,
+   "nieveScl": 26.6,
+   "valido": 83.9,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20211124_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-11-29",
+   "nieveNdsi": 13.3,
+   "nieveScl": 22.2,
+   "valido": 99.9,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20211129_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-12-04",
+   "nieveNdsi": 12.1,
+   "nieveScl": 19.8,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20211204_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-12-09",
+   "nieveNdsi": 11.5,
+   "nieveScl": 17.7,
+   "valido": 99.5,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20211209_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-12-14",
+   "nieveNdsi": 11,
+   "nieveScl": 16.3,
+   "valido": 96.3,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20211214_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-12-19",
+   "nieveNdsi": 10.4,
+   "nieveScl": 14.6,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20211219_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-12-24",
+   "nieveNdsi": 9.9,
+   "nieveScl": 13.6,
+   "valido": 99.1,
+   "satelite": "S2A",
+   "version": "05.00",
+   "escenas": [
+    "S2A_19HCD_20211224_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2021-12-29",
+   "nieveNdsi": 20.8,
+   "nieveScl": 26.3,
+   "valido": 99.8,
+   "satelite": "S2B",
+   "version": "05.00",
+   "escenas": [
+    "S2B_19HCD_20211229_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-01-03",
+   "nieveNdsi": 9.8,
+   "nieveScl": 11.8,
+   "valido": 93.3,
+   "satelite": "S2A",
+   "version": "03.01",
+   "escenas": [
+    "S2A_19HCD_20220103_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-01-08",
+   "nieveNdsi": 10,
+   "nieveScl": 11.1,
+   "valido": 93.1,
+   "satelite": "S2B",
+   "version": "03.01",
+   "escenas": [
+    "S2B_19HCD_20220108_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-01-28",
+   "nieveNdsi": 7.6,
+   "nieveScl": 10.9,
+   "valido": 99.8,
+   "satelite": "S2B",
+   "version": "04.00",
+   "escenas": [
+    "S2B_19HCD_20220128_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-02-07",
+   "nieveNdsi": 8.5,
+   "nieveScl": 14,
+   "valido": 99.1,
+   "satelite": "S2B",
+   "version": "04.00",
+   "escenas": [
+    "S2B_19HCD_20220207_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-02-12",
+   "nieveNdsi": 8.6,
+   "nieveScl": 13.4,
+   "valido": 97.8,
+   "satelite": "S2A",
+   "version": "04.00",
+   "escenas": [
+    "S2A_19HCD_20220212_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-02-17",
+   "nieveNdsi": 8.4,
+   "nieveScl": 13,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "04.00",
+   "escenas": [
+    "S2B_19HCD_20220217_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-02-22",
+   "nieveNdsi": 7.7,
+   "nieveScl": 10.6,
+   "valido": 90.2,
+   "satelite": "S2A",
+   "version": "04.00",
+   "escenas": [
+    "S2A_19HCD_20220222_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-02-27",
+   "nieveNdsi": 9.3,
+   "nieveScl": 10.5,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "04.00",
+   "escenas": [
+    "S2B_19HCD_20220227_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-03-04",
+   "nieveNdsi": 9.3,
+   "nieveScl": 10.6,
+   "valido": 98.2,
+   "satelite": "S2A",
+   "version": "04.00",
+   "escenas": [
+    "S2A_19HCD_20220304_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-03-09",
+   "nieveNdsi": 9.3,
+   "nieveScl": 10.5,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "04.00",
+   "escenas": [
+    "S2B_19HCD_20220309_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-03-14",
+   "nieveNdsi": 9.1,
+   "nieveScl": 9.9,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "04.00",
+   "escenas": [
+    "S2A_19HCD_20220314_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-03-24",
+   "nieveNdsi": 8.9,
+   "nieveScl": 8.8,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "04.00",
+   "escenas": [
+    "S2A_19HCD_20220324_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-03-29",
+   "nieveNdsi": 9.1,
+   "nieveScl": 9.6,
+   "valido": 99.9,
+   "satelite": "S2B",
+   "version": "04.00",
+   "escenas": [
+    "S2B_19HCD_20220329_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-04-03",
+   "nieveNdsi": 8.9,
+   "nieveScl": 9.1,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "04.00",
+   "escenas": [
+    "S2A_19HCD_20220403_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-04-08",
+   "nieveNdsi": 9,
+   "nieveScl": 8.7,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "04.00",
+   "escenas": [
+    "S2B_19HCD_20220408_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-04-13",
+   "nieveNdsi": 8.9,
+   "nieveScl": 8.5,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "04.00",
+   "escenas": [
+    "S2A_19HCD_20220413_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-04-18",
+   "nieveNdsi": 8.9,
+   "nieveScl": 8.9,
+   "valido": 99.9,
+   "satelite": "S2B",
+   "version": "04.00",
+   "escenas": [
+    "S2B_19HCD_20220418_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-04-23",
+   "nieveNdsi": 83,
+   "nieveScl": 75.6,
+   "valido": 90.8,
+   "satelite": "S2A",
+   "version": "04.00",
+   "escenas": [
+    "S2A_19HCD_20220423_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-04-28",
+   "nieveNdsi": 85.5,
+   "nieveScl": 81.3,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "04.00",
+   "escenas": [
+    "S2B_19HCD_20220428_1_L2A",
+    "S2B_19HCD_20220428_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-05-03",
+   "nieveNdsi": 51.3,
+   "nieveScl": 59.6,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "04.00",
+   "escenas": [
+    "S2A_19HCD_20220503_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-05-08",
+   "nieveNdsi": 37.6,
+   "nieveScl": 48.4,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "04.00",
+   "escenas": [
+    "S2B_19HCD_20220508_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-05-13",
+   "nieveNdsi": 29.7,
+   "nieveScl": 39.9,
+   "valido": 99.7,
+   "satelite": "S2A",
+   "version": "04.00",
+   "escenas": [
+    "S2A_19HCD_20220513_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-05-18",
+   "nieveNdsi": 25.9,
+   "nieveScl": 35.8,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "04.00",
+   "escenas": [
+    "S2B_19HCD_20220518_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-06-02",
+   "nieveNdsi": 99.6,
+   "nieveScl": 79.5,
+   "valido": 97.7,
+   "satelite": "S2A",
+   "version": "04.00",
+   "escenas": [
+    "S2A_19HCD_20220602_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-06-12",
+   "nieveNdsi": 77.8,
+   "nieveScl": 65.4,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "04.00",
+   "escenas": [
+    "S2A_19HCD_20220612_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-06-17",
+   "nieveNdsi": 74.9,
+   "nieveScl": 62.2,
+   "valido": 99.9,
+   "satelite": "S2B",
+   "version": "04.00",
+   "escenas": [
+    "S2B_19HCD_20220617_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-06-27",
+   "nieveNdsi": 77.5,
+   "nieveScl": 62.3,
+   "valido": 93.2,
+   "satelite": "S2B",
+   "version": "04.00",
+   "escenas": [
+    "S2B_19HCD_20220627_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-07-07",
+   "nieveNdsi": 81.1,
+   "nieveScl": 66,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "04.00",
+   "escenas": [
+    "S2B_19HCD_20220707_0_L2A",
+    "S2B_19HCD_20220707_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-07-22",
+   "nieveNdsi": 92.7,
+   "nieveScl": 75,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "04.00",
+   "escenas": [
+    "S2A_19HCD_20220722_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-08-11",
+   "nieveNdsi": 89.8,
+   "nieveScl": 80.9,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "04.00",
+   "escenas": [
+    "S2A_19HCD_20220811_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-08-21",
+   "nieveNdsi": 93.3,
+   "nieveScl": 86.5,
+   "valido": 99.9,
+   "satelite": "S2A",
+   "version": "04.00",
+   "escenas": [
+    "S2A_19HCD_20220821_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-08-31",
+   "nieveNdsi": 79.4,
+   "nieveScl": 88.9,
+   "valido": 98.9,
+   "satelite": "S2A",
+   "version": "04.00",
+   "escenas": [
+    "S2A_19HCD_20220831_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-09-05",
+   "nieveNdsi": 75.8,
+   "nieveScl": 82.6,
+   "valido": 99.8,
+   "satelite": "S2B",
+   "version": "04.00",
+   "escenas": [
+    "S2B_19HCD_20220905_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-09-10",
+   "nieveNdsi": 70.7,
+   "nieveScl": 82.6,
+   "valido": 99.2,
+   "satelite": "S2A",
+   "version": "04.00",
+   "escenas": [
+    "S2A_19HCD_20220910_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-09-15",
+   "nieveNdsi": 73.2,
+   "nieveScl": 89.3,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "04.00",
+   "escenas": [
+    "S2B_19HCD_20220915_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-09-25",
+   "nieveNdsi": 79.1,
+   "nieveScl": 87.8,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "04.00",
+   "escenas": [
+    "S2B_19HCD_20220925_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-09-30",
+   "nieveNdsi": 66.3,
+   "nieveScl": 80.4,
+   "valido": 99.8,
+   "satelite": "S2A",
+   "version": "04.00",
+   "escenas": [
+    "S2A_19HCD_20220930_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-10-10",
+   "nieveNdsi": 64.3,
+   "nieveScl": 80.2,
+   "valido": 92.3,
+   "satelite": "S2A",
+   "version": "04.00",
+   "escenas": [
+    "S2A_19HCD_20221010_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-10-15",
+   "nieveNdsi": 58.3,
+   "nieveScl": 75,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "04.00",
+   "escenas": [
+    "S2B_19HCD_20221015_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-10-20",
+   "nieveNdsi": 82.7,
+   "nieveScl": 91.8,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "04.00",
+   "escenas": [
+    "S2A_19HCD_20221020_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-10-25",
+   "nieveNdsi": 49.2,
+   "nieveScl": 68.7,
+   "valido": 99.8,
+   "satelite": "S2B",
+   "version": "04.00",
+   "escenas": [
+    "S2B_19HCD_20221025_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-10-30",
+   "nieveNdsi": 42.6,
+   "nieveScl": 64.9,
+   "valido": 94.3,
+   "satelite": "S2A",
+   "version": "04.00",
+   "escenas": [
+    "S2A_19HCD_20221030_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-11-04",
+   "nieveNdsi": 37.7,
+   "nieveScl": 60.9,
+   "valido": 99.7,
+   "satelite": "S2B",
+   "version": "04.00",
+   "escenas": [
+    "S2B_19HCD_20221104_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-11-14",
+   "nieveNdsi": 42,
+   "nieveScl": 63,
+   "valido": 99.9,
+   "satelite": "S2B",
+   "version": "04.00",
+   "escenas": [
+    "S2B_19HCD_20221114_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-11-19",
+   "nieveNdsi": 25.8,
+   "nieveScl": 45.1,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "04.00",
+   "escenas": [
+    "S2A_19HCD_20221119_0_L2A",
+    "S2A_19HCD_20221119_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-11-29",
+   "nieveNdsi": 16.2,
+   "nieveScl": 30.7,
+   "valido": 94.1,
+   "satelite": "S2A",
+   "version": "04.00",
+   "escenas": [
+    "S2A_19HCD_20221129_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-12-04",
+   "nieveNdsi": 15.2,
+   "nieveScl": 28.3,
+   "valido": 94.3,
+   "satelite": "S2B",
+   "version": "04.00",
+   "escenas": [
+    "S2B_19HCD_20221204_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-12-09",
+   "nieveNdsi": 12.7,
+   "nieveScl": 22.5,
+   "valido": 99.6,
+   "satelite": "S2A",
+   "version": "05.09",
+   "escenas": [
+    "S2A_19HCD_20221209_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-12-14",
+   "nieveNdsi": 11.6,
+   "nieveScl": 19.5,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.09",
+   "escenas": [
+    "S2B_19HCD_20221214_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-12-19",
+   "nieveNdsi": 11,
+   "nieveScl": 17.7,
+   "valido": 98.4,
+   "satelite": "S2A",
+   "version": "05.09",
+   "escenas": [
+    "S2A_19HCD_20221219_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-12-24",
+   "nieveNdsi": 10.6,
+   "nieveScl": 16.4,
+   "valido": 99,
+   "satelite": "S2B",
+   "version": "05.09",
+   "escenas": [
+    "S2B_19HCD_20221224_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2022-12-29",
+   "nieveNdsi": 28.7,
+   "nieveScl": 36.6,
+   "valido": 99.4,
+   "satelite": "S2A",
+   "version": "05.09",
+   "escenas": [
+    "S2A_19HCD_20221229_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-01-03",
+   "nieveNdsi": 30.5,
+   "nieveScl": 37.8,
+   "valido": 98.4,
+   "satelite": "S2B",
+   "version": "05.09",
+   "escenas": [
+    "S2B_19HCD_20230103_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-01-13",
+   "nieveNdsi": 24.4,
+   "nieveScl": 29.9,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.09",
+   "escenas": [
+    "S2B_19HCD_20230113_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-01-18",
+   "nieveNdsi": 17.3,
+   "nieveScl": 22.5,
+   "valido": 99.9,
+   "satelite": "S2A",
+   "version": "05.09",
+   "escenas": [
+    "S2A_19HCD_20230118_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-01-23",
+   "nieveNdsi": 12.4,
+   "nieveScl": 16.7,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.09",
+   "escenas": [
+    "S2B_19HCD_20230123_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-01-28",
+   "nieveNdsi": 10.5,
+   "nieveScl": 14.4,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.09",
+   "escenas": [
+    "S2A_19HCD_20230128_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-02-02",
+   "nieveNdsi": 9.6,
+   "nieveScl": 12.4,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.09",
+   "escenas": [
+    "S2B_19HCD_20230202_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-02-07",
+   "nieveNdsi": 9,
+   "nieveScl": 11.4,
+   "valido": 99.9,
+   "satelite": "S2A",
+   "version": "05.09",
+   "escenas": [
+    "S2A_19HCD_20230207_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-02-12",
+   "nieveNdsi": 9,
+   "nieveScl": 11,
+   "valido": 99.9,
+   "satelite": "S2B",
+   "version": "05.09",
+   "escenas": [
+    "S2B_19HCD_20230212_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-02-17",
+   "nieveNdsi": 9,
+   "nieveScl": 11.1,
+   "valido": 96.1,
+   "satelite": "S2A",
+   "version": "05.09",
+   "escenas": [
+    "S2A_19HCD_20230217_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-02-27",
+   "nieveNdsi": 10.3,
+   "nieveScl": 12.9,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.09",
+   "escenas": [
+    "S2A_19HCD_20230227_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-03-04",
+   "nieveNdsi": 9.3,
+   "nieveScl": 10.9,
+   "valido": 96.7,
+   "satelite": "S2B",
+   "version": "05.09",
+   "escenas": [
+    "S2B_19HCD_20230304_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-03-09",
+   "nieveNdsi": 8.7,
+   "nieveScl": 9.9,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.09",
+   "escenas": [
+    "S2A_19HCD_20230309_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-03-14",
+   "nieveNdsi": 9.1,
+   "nieveScl": 10.2,
+   "valido": 90.8,
+   "satelite": "S2B",
+   "version": "05.09",
+   "escenas": [
+    "S2B_19HCD_20230314_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-03-19",
+   "nieveNdsi": 8.6,
+   "nieveScl": 9.2,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.09",
+   "escenas": [
+    "S2A_19HCD_20230319_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-03-24",
+   "nieveNdsi": 9.2,
+   "nieveScl": 10,
+   "valido": 87.1,
+   "satelite": "S2B",
+   "version": "05.09",
+   "escenas": [
+    "S2B_19HCD_20230324_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-03-29",
+   "nieveNdsi": 8.6,
+   "nieveScl": 9.2,
+   "valido": 99.9,
+   "satelite": "S2A",
+   "version": "05.09",
+   "escenas": [
+    "S2A_19HCD_20230329_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-04-08",
+   "nieveNdsi": 8.5,
+   "nieveScl": 8.6,
+   "valido": 99.9,
+   "satelite": "S2A",
+   "version": "05.09",
+   "escenas": [
+    "S2A_19HCD_20230408_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-04-23",
+   "nieveNdsi": 45.7,
+   "nieveScl": 45.1,
+   "valido": 99.4,
+   "satelite": "S2B",
+   "version": "05.09",
+   "escenas": [
+    "S2B_19HCD_20230423_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-05-03",
+   "nieveNdsi": 8.6,
+   "nieveScl": 8.8,
+   "valido": 99.1,
+   "satelite": "S2B",
+   "version": "05.09",
+   "escenas": [
+    "S2B_19HCD_20230503_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-05-08",
+   "nieveNdsi": 8.2,
+   "nieveScl": 8.2,
+   "valido": 99.9,
+   "satelite": "S2A",
+   "version": "05.09",
+   "escenas": [
+    "S2A_19HCD_20230508_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-05-13",
+   "nieveNdsi": 8.2,
+   "nieveScl": 7.8,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.09",
+   "escenas": [
+    "S2B_19HCD_20230513_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-06-12",
+   "nieveNdsi": 51.8,
+   "nieveScl": 51,
+   "valido": 96.5,
+   "satelite": "S2B",
+   "version": "05.09",
+   "escenas": [
+    "S2B_19HCD_20230612_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-06-17",
+   "nieveNdsi": 40.7,
+   "nieveScl": 44,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.09",
+   "escenas": [
+    "S2A_19HCD_20230617_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-07-02",
+   "nieveNdsi": 96.1,
+   "nieveScl": 90.6,
+   "valido": 97.8,
+   "satelite": "S2B",
+   "version": "05.09",
+   "escenas": [
+    "S2B_19HCD_20230702_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-07-27",
+   "nieveNdsi": 87.3,
+   "nieveScl": 72.4,
+   "valido": 90.8,
+   "satelite": "S2A",
+   "version": "05.09",
+   "escenas": [
+    "S2A_19HCD_20230727_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-08-01",
+   "nieveNdsi": 80.8,
+   "nieveScl": 70.2,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.09",
+   "escenas": [
+    "S2B_19HCD_20230801_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-08-06",
+   "nieveNdsi": 74.5,
+   "nieveScl": 69.8,
+   "valido": 99.8,
+   "satelite": "S2A",
+   "version": "05.09",
+   "escenas": [
+    "S2A_19HCD_20230806_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-08-31",
+   "nieveNdsi": 93.5,
+   "nieveScl": 91.2,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.09",
+   "escenas": [
+    "S2B_19HCD_20230831_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-09-15",
+   "nieveNdsi": 97.5,
+   "nieveScl": 93.9,
+   "valido": 99.9,
+   "satelite": "S2A",
+   "version": "05.09",
+   "escenas": [
+    "S2A_19HCD_20230915_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-09-30",
+   "nieveNdsi": 84.5,
+   "nieveScl": 91.8,
+   "valido": 98.5,
+   "satelite": "S2B",
+   "version": "05.09",
+   "escenas": [
+    "S2B_19HCD_20230930_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-10-05",
+   "nieveNdsi": 79.1,
+   "nieveScl": 83.3,
+   "valido": 99.9,
+   "satelite": "S2A",
+   "version": "05.11",
+   "escenas": [
+    "S2A_19HCD_20231005_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-10-15",
+   "nieveNdsi": 83.8,
+   "nieveScl": 95.7,
+   "valido": 90.5,
+   "satelite": "S2A",
+   "version": "05.09",
+   "escenas": [
+    "S2A_19HCD_20231015_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-11-04",
+   "nieveNdsi": 85,
+   "nieveScl": 91.7,
+   "valido": 99.8,
+   "satelite": "S2A",
+   "version": "05.09",
+   "escenas": [
+    "S2A_19HCD_20231104_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-11-19",
+   "nieveNdsi": 70,
+   "nieveScl": 82,
+   "valido": 99.8,
+   "satelite": "S2B",
+   "version": "05.09",
+   "escenas": [
+    "S2B_19HCD_20231119_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-11-29",
+   "nieveNdsi": 58.8,
+   "nieveScl": 73.4,
+   "valido": 99.7,
+   "satelite": "S2B",
+   "version": "05.09",
+   "escenas": [
+    "S2B_19HCD_20231129_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-12-04",
+   "nieveNdsi": 49.3,
+   "nieveScl": 65.6,
+   "valido": 82.1,
+   "satelite": "S2A",
+   "version": "05.09",
+   "escenas": [
+    "S2A_19HCD_20231204_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-12-09",
+   "nieveNdsi": 51.1,
+   "nieveScl": 67.5,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.09",
+   "escenas": [
+    "S2B_19HCD_20231209_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-12-14",
+   "nieveNdsi": 44.4,
+   "nieveScl": 61.5,
+   "valido": 96.6,
+   "satelite": "S2A",
+   "version": "05.10",
+   "escenas": [
+    "S2A_19HCD_20231214_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-12-19",
+   "nieveNdsi": 41.5,
+   "nieveScl": 57.8,
+   "valido": 98.8,
+   "satelite": "S2B",
+   "version": "05.10",
+   "escenas": [
+    "S2B_19HCD_20231219_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-12-24",
+   "nieveNdsi": 36.6,
+   "nieveScl": 53.2,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.10",
+   "escenas": [
+    "S2A_19HCD_20231224_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2023-12-29",
+   "nieveNdsi": 33.8,
+   "nieveScl": 49.2,
+   "valido": 99.7,
+   "satelite": "S2B",
+   "version": "05.10",
+   "escenas": [
+    "S2B_19HCD_20231229_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-01-03",
+   "nieveNdsi": 29.4,
+   "nieveScl": 44.9,
+   "valido": 98.7,
+   "satelite": "S2A",
+   "version": "05.10",
+   "escenas": [
+    "S2A_19HCD_20240103_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-01-08",
+   "nieveNdsi": 26.4,
+   "nieveScl": 40.7,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.10",
+   "escenas": [
+    "S2B_19HCD_20240108_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-01-13",
+   "nieveNdsi": 23.4,
+   "nieveScl": 37.5,
+   "valido": 99.8,
+   "satelite": "S2A",
+   "version": "05.10",
+   "escenas": [
+    "S2A_19HCD_20240113_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-01-18",
+   "nieveNdsi": 21.5,
+   "nieveScl": 33.6,
+   "valido": 99.3,
+   "satelite": "S2B",
+   "version": "05.10",
+   "escenas": [
+    "S2B_19HCD_20240118_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-01-23",
+   "nieveNdsi": 18.8,
+   "nieveScl": 30,
+   "valido": 97.8,
+   "satelite": "S2A",
+   "version": "05.10",
+   "escenas": [
+    "S2A_19HCD_20240123_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-02-02",
+   "nieveNdsi": 14.5,
+   "nieveScl": 22.2,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.10",
+   "escenas": [
+    "S2A_19HCD_20240202_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-02-07",
+   "nieveNdsi": 13.4,
+   "nieveScl": 20.1,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.10",
+   "escenas": [
+    "S2B_19HCD_20240207_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-02-12",
+   "nieveNdsi": 12.2,
+   "nieveScl": 18.3,
+   "valido": 98.1,
+   "satelite": "S2A",
+   "version": "05.10",
+   "escenas": [
+    "S2A_19HCD_20240212_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-02-17",
+   "nieveNdsi": 11.7,
+   "nieveScl": 16.7,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.10",
+   "escenas": [
+    "S2B_19HCD_20240217_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-02-27",
+   "nieveNdsi": 13.9,
+   "nieveScl": 21.4,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.10",
+   "escenas": [
+    "S2B_19HCD_20240227_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-03-03",
+   "nieveNdsi": 11.1,
+   "nieveScl": 15.7,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.10",
+   "escenas": [
+    "S2A_19HCD_20240303_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-03-13",
+   "nieveNdsi": 10.1,
+   "nieveScl": 13.3,
+   "valido": 99.9,
+   "satelite": "S2A",
+   "version": "05.10",
+   "escenas": [
+    "S2A_19HCD_20240313_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-03-18",
+   "nieveNdsi": 10.1,
+   "nieveScl": 13.1,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.10",
+   "escenas": [
+    "S2B_19HCD_20240318_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-03-23",
+   "nieveNdsi": 9.9,
+   "nieveScl": 12.4,
+   "valido": 99.9,
+   "satelite": "S2A",
+   "version": "05.10",
+   "escenas": [
+    "S2A_19HCD_20240323_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-03-28",
+   "nieveNdsi": 9.9,
+   "nieveScl": 12.7,
+   "valido": 99.8,
+   "satelite": "S2B",
+   "version": "05.10",
+   "escenas": [
+    "S2B_19HCD_20240328_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-04-07",
+   "nieveNdsi": 9.5,
+   "nieveScl": 11.6,
+   "valido": 99.9,
+   "satelite": "S2B",
+   "version": "05.10",
+   "escenas": [
+    "S2B_19HCD_20240407_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-04-17",
+   "nieveNdsi": 86.6,
+   "nieveScl": 82,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.10",
+   "escenas": [
+    "S2B_19HCD_20240417_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-04-22",
+   "nieveNdsi": 37.3,
+   "nieveScl": 44.7,
+   "valido": 94.8,
+   "satelite": "S2A",
+   "version": "05.10",
+   "escenas": [
+    "S2A_19HCD_20240422_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-04-27",
+   "nieveNdsi": 18.8,
+   "nieveScl": 27.2,
+   "valido": 98.5,
+   "satelite": "S2B",
+   "version": "05.10",
+   "escenas": [
+    "S2B_19HCD_20240427_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-05-12",
+   "nieveNdsi": 87.2,
+   "nieveScl": 76.6,
+   "valido": 97.4,
+   "satelite": "S2A",
+   "version": "05.10",
+   "escenas": [
+    "S2A_19HCD_20240512_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-05-27",
+   "nieveNdsi": 94.4,
+   "nieveScl": 100,
+   "valido": 97.1,
+   "satelite": "S2B",
+   "version": "05.10",
+   "escenas": [
+    "S2B_19HCD_20240527_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-06-01",
+   "nieveNdsi": 94.7,
+   "nieveScl": 76,
+   "valido": 96.9,
+   "satelite": "S2A",
+   "version": "05.10",
+   "escenas": [
+    "S2A_19HCD_20240601_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-06-16",
+   "nieveNdsi": 99.3,
+   "nieveScl": 75.4,
+   "valido": 94.6,
+   "satelite": "S2B",
+   "version": "05.10",
+   "escenas": [
+    "S2B_19HCD_20240616_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-06-26",
+   "nieveNdsi": 91.7,
+   "nieveScl": 100,
+   "valido": 85,
+   "satelite": "S2B",
+   "version": "05.10",
+   "escenas": [
+    "S2B_19HCD_20240626_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-07-01",
+   "nieveNdsi": 92.2,
+   "nieveScl": 70.3,
+   "valido": 100,
+   "satelite": "S2A",
+   "version": "05.10",
+   "escenas": [
+    "S2A_19HCD_20240701_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-07-06",
+   "nieveNdsi": 90.6,
+   "nieveScl": 69.7,
+   "valido": 99.9,
+   "satelite": "S2B",
+   "version": "05.10",
+   "escenas": [
+    "S2B_19HCD_20240706_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-07-11",
+   "nieveNdsi": 87.5,
+   "nieveScl": 69.4,
+   "valido": 99.9,
+   "satelite": "S2A",
+   "version": "05.10",
+   "escenas": [
+    "S2A_19HCD_20240711_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-07-21",
+   "nieveNdsi": 82.3,
+   "nieveScl": 70.1,
+   "valido": 89.6,
+   "satelite": "S2A",
+   "version": "05.10",
+   "escenas": [
+    "S2A_19HCD_20240721_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-08-10",
+   "nieveNdsi": 91.9,
+   "nieveScl": 86.1,
+   "valido": 99.6,
+   "satelite": "S2A",
+   "version": "05.11",
+   "escenas": [
+    "S2A_19HCD_20240810_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-08-15",
+   "nieveNdsi": 80.9,
+   "nieveScl": 100,
+   "valido": 91.8,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20240815_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-08-25",
+   "nieveNdsi": 87.9,
+   "nieveScl": 84.8,
+   "valido": 99.9,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20240825_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-09-04",
+   "nieveNdsi": 79.9,
+   "nieveScl": 84.5,
+   "valido": 99.5,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20240904_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-09-14",
+   "nieveNdsi": 76.2,
+   "nieveScl": 82.5,
+   "valido": 98.8,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20240914_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-10-04",
+   "nieveNdsi": 77.2,
+   "nieveScl": 89.8,
+   "valido": 97.6,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20241004_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-10-19",
+   "nieveNdsi": 71.3,
+   "nieveScl": 84.1,
+   "valido": 99.6,
+   "satelite": "S2A",
+   "version": "05.11",
+   "escenas": [
+    "S2A_19HCD_20241019_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-10-24",
+   "nieveNdsi": 72.9,
+   "nieveScl": 84.3,
+   "valido": 99.8,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20241024_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-10-29",
+   "nieveNdsi": 62.1,
+   "nieveScl": 79.1,
+   "valido": 98.6,
+   "satelite": "S2A",
+   "version": "05.11",
+   "escenas": [
+    "S2A_19HCD_20241029_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-11-08",
+   "nieveNdsi": 58.6,
+   "nieveScl": 82.5,
+   "valido": 90.8,
+   "satelite": "S2A",
+   "version": "05.11",
+   "escenas": [
+    "S2A_19HCD_20241108_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-11-08",
+   "nieveNdsi": 58.7,
+   "nieveScl": 82.7,
+   "valido": 90.6,
+   "satelite": "S2C",
+   "version": "05.11",
+   "escenas": [
+    "S2C_19HCD_20241108_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-11-13",
+   "nieveNdsi": 50.2,
+   "nieveScl": 68.6,
+   "valido": 99.9,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20241113_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-11-18",
+   "nieveNdsi": 41.3,
+   "nieveScl": 61.1,
+   "valido": 85.2,
+   "satelite": "S2A",
+   "version": "05.11",
+   "escenas": [
+    "S2A_19HCD_20241118_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-11-18",
+   "nieveNdsi": 40.4,
+   "nieveScl": 61.4,
+   "valido": 83.3,
+   "satelite": "S2C",
+   "version": "05.11",
+   "escenas": [
+    "S2C_19HCD_20241118_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-11-23",
+   "nieveNdsi": 42.6,
+   "nieveScl": 62.1,
+   "valido": 98.9,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20241123_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-12-03",
+   "nieveNdsi": 34.5,
+   "nieveScl": 53.1,
+   "valido": 97.5,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20241203_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-12-08",
+   "nieveNdsi": 30.6,
+   "nieveScl": 49,
+   "valido": 99.6,
+   "satelite": "S2A",
+   "version": "05.11",
+   "escenas": [
+    "S2A_19HCD_20241208_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-12-08",
+   "nieveNdsi": 30.4,
+   "nieveScl": 49,
+   "valido": 99.5,
+   "satelite": "S2C",
+   "version": "05.11",
+   "escenas": [
+    "S2C_19HCD_20241208_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-12-13",
+   "nieveNdsi": 27.7,
+   "nieveScl": 44.6,
+   "valido": 99.7,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20241213_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2024-12-28",
+   "nieveNdsi": 26.6,
+   "nieveScl": 40.5,
+   "valido": 97.2,
+   "satelite": "S2A",
+   "version": "05.11",
+   "escenas": [
+    "S2A_19HCD_20241228_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-01-02",
+   "nieveNdsi": 16.4,
+   "nieveScl": 26.5,
+   "valido": 93.2,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20250102_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-01-17",
+   "nieveNdsi": 32.2,
+   "nieveScl": 41,
+   "valido": 97.5,
+   "satelite": "S2A",
+   "version": "05.11",
+   "escenas": [
+    "S2A_19HCD_20250117_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-01-22",
+   "nieveNdsi": 13.1,
+   "nieveScl": 19.6,
+   "valido": 99.4,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20250122_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-01-27",
+   "nieveNdsi": 11.4,
+   "nieveScl": 17,
+   "valido": 99.7,
+   "satelite": "S2C",
+   "version": "05.11",
+   "escenas": [
+    "S2C_19HCD_20250127_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-02-01",
+   "nieveNdsi": 11,
+   "nieveScl": 15.1,
+   "valido": 99.8,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20250201_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-02-06",
+   "nieveNdsi": 10.1,
+   "nieveScl": 13.7,
+   "valido": 99.9,
+   "satelite": "S2C",
+   "version": "05.11",
+   "escenas": [
+    "S2C_19HCD_20250206_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-02-11",
+   "nieveNdsi": 9.9,
+   "nieveScl": 12.9,
+   "valido": 99.8,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20250211_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-02-16",
+   "nieveNdsi": 9.4,
+   "nieveScl": 12.4,
+   "valido": 99.7,
+   "satelite": "S2C",
+   "version": "05.11",
+   "escenas": [
+    "S2C_19HCD_20250216_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-02-21",
+   "nieveNdsi": 9.4,
+   "nieveScl": 11.7,
+   "valido": 99.8,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20250221_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-02-26",
+   "nieveNdsi": 9,
+   "nieveScl": 11,
+   "valido": 99.7,
+   "satelite": "S2C",
+   "version": "05.11",
+   "escenas": [
+    "S2C_19HCD_20250226_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-03-03",
+   "nieveNdsi": 9.6,
+   "nieveScl": 12.3,
+   "valido": 99.8,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20250303_0_L2A",
+    "S2B_19HCD_20250303_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-03-08",
+   "nieveNdsi": 8.9,
+   "nieveScl": 10.7,
+   "valido": 99.5,
+   "satelite": "S2C",
+   "version": "05.11",
+   "escenas": [
+    "S2C_19HCD_20250308_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-03-13",
+   "nieveNdsi": 8.9,
+   "nieveScl": 10.4,
+   "valido": 99.9,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20250313_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-03-18",
+   "nieveNdsi": 8.7,
+   "nieveScl": 9.8,
+   "valido": 99.7,
+   "satelite": "S2C",
+   "version": "05.11",
+   "escenas": [
+    "S2C_19HCD_20250318_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-03-28",
+   "nieveNdsi": 48.3,
+   "nieveScl": 61.6,
+   "valido": 90.7,
+   "satelite": "S2C",
+   "version": "05.11",
+   "escenas": [
+    "S2C_19HCD_20250328_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-04-07",
+   "nieveNdsi": 23.7,
+   "nieveScl": 33.7,
+   "valido": 99.8,
+   "satelite": "S2C",
+   "version": "05.11",
+   "escenas": [
+    "S2C_19HCD_20250407_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-04-12",
+   "nieveNdsi": 19.1,
+   "nieveScl": 26.7,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20250412_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-04-19",
+   "nieveNdsi": 14.2,
+   "nieveScl": 20.6,
+   "valido": 99.7,
+   "satelite": "S2A",
+   "version": "05.11",
+   "escenas": [
+    "S2A_19HCD_20250419_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-04-27",
+   "nieveNdsi": 17.6,
+   "nieveScl": 23.5,
+   "valido": 99.8,
+   "satelite": "S2C",
+   "version": "05.11",
+   "escenas": [
+    "S2C_19HCD_20250427_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-05-02",
+   "nieveNdsi": 13.1,
+   "nieveScl": 16.9,
+   "valido": 99.9,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20250502_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-05-12",
+   "nieveNdsi": 57,
+   "nieveScl": 55.5,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20250512_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-05-22",
+   "nieveNdsi": 92.9,
+   "nieveScl": 99.6,
+   "valido": 96.8,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20250522_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-05-27",
+   "nieveNdsi": 99.7,
+   "nieveScl": 79.4,
+   "valido": 99.7,
+   "satelite": "S2C",
+   "version": "05.11",
+   "escenas": [
+    "S2C_19HCD_20250527_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-06-01",
+   "nieveNdsi": 87.3,
+   "nieveScl": 69.6,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20250601_0_L2A",
+    "S2B_19HCD_20250601_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-06-06",
+   "nieveNdsi": 78.5,
+   "nieveScl": 63.1,
+   "valido": 97.9,
+   "satelite": "S2C",
+   "version": "05.11",
+   "escenas": [
+    "S2C_19HCD_20250606_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-06-11",
+   "nieveNdsi": 74.4,
+   "nieveScl": 59.1,
+   "valido": 99.9,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20250611_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-06-18",
+   "nieveNdsi": 99,
+   "nieveScl": 73.8,
+   "valido": 99.9,
+   "satelite": "S2A",
+   "version": "05.11",
+   "escenas": [
+    "S2A_19HCD_20250618_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-06-26",
+   "nieveNdsi": 99.8,
+   "nieveScl": 76.7,
+   "valido": 100,
+   "satelite": "S2C",
+   "version": "05.11",
+   "escenas": [
+    "S2C_19HCD_20250626_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-07-06",
+   "nieveNdsi": 88,
+   "nieveScl": 68.1,
+   "valido": 99.7,
+   "satelite": "S2C",
+   "version": "05.11",
+   "escenas": [
+    "S2C_19HCD_20250706_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-07-08",
+   "nieveNdsi": 83.6,
+   "nieveScl": 66.3,
+   "valido": 99.9,
+   "satelite": "S2A",
+   "version": "05.11",
+   "escenas": [
+    "S2A_19HCD_20250708_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-07-11",
+   "nieveNdsi": 81.3,
+   "nieveScl": 65.1,
+   "valido": 99.9,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20250711_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-07-16",
+   "nieveNdsi": 75.9,
+   "nieveScl": 64.2,
+   "valido": 99.5,
+   "satelite": "S2C",
+   "version": "05.11",
+   "escenas": [
+    "S2C_19HCD_20250716_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-07-21",
+   "nieveNdsi": 64.9,
+   "nieveScl": 86.4,
+   "valido": 84.8,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20250721_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-07-28",
+   "nieveNdsi": 83.4,
+   "nieveScl": 72.2,
+   "valido": 94.4,
+   "satelite": "S2A",
+   "version": "05.11",
+   "escenas": [
+    "S2A_19HCD_20250728_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-08-05",
+   "nieveNdsi": 86.9,
+   "nieveScl": 99.9,
+   "valido": 99.3,
+   "satelite": "S2C",
+   "version": "05.11",
+   "escenas": [
+    "S2C_19HCD_20250805_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-08-10",
+   "nieveNdsi": 85,
+   "nieveScl": 76.1,
+   "valido": 99.9,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20250810_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-08-15",
+   "nieveNdsi": 74.1,
+   "nieveScl": 71.4,
+   "valido": 86.2,
+   "satelite": "S2C",
+   "version": "05.11",
+   "escenas": [
+    "S2C_19HCD_20250815_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-08-17",
+   "nieveNdsi": 79.4,
+   "nieveScl": 76.2,
+   "valido": 99.9,
+   "satelite": "S2A",
+   "version": "05.11",
+   "escenas": [
+    "S2A_19HCD_20250817_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-08-25",
+   "nieveNdsi": 99.4,
+   "nieveScl": 90.3,
+   "valido": 100,
+   "satelite": "S2C",
+   "version": "05.11",
+   "escenas": [
+    "S2C_19HCD_20250825_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-09-04",
+   "nieveNdsi": 87.8,
+   "nieveScl": 88.8,
+   "valido": 99.6,
+   "satelite": "S2C",
+   "version": "05.11",
+   "escenas": [
+    "S2C_19HCD_20250904_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-09-06",
+   "nieveNdsi": 84.4,
+   "nieveScl": 87.1,
+   "valido": 99.8,
+   "satelite": "S2A",
+   "version": "05.11",
+   "escenas": [
+    "S2A_19HCD_20250906_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-09-09",
+   "nieveNdsi": 82.8,
+   "nieveScl": 86.1,
+   "valido": 99.7,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20250909_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-09-19",
+   "nieveNdsi": 69.8,
+   "nieveScl": 78.3,
+   "valido": 99.2,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20250919_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-09-24",
+   "nieveNdsi": 71.9,
+   "nieveScl": 81.9,
+   "valido": 99.4,
+   "satelite": "S2C",
+   "version": "05.11",
+   "escenas": [
+    "S2C_19HCD_20250924_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-10-06",
+   "nieveNdsi": 59.7,
+   "nieveScl": 75.6,
+   "valido": 99.5,
+   "satelite": "S2A",
+   "version": "05.11",
+   "escenas": [
+    "S2A_19HCD_20251006_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-10-09",
+   "nieveNdsi": 57.4,
+   "nieveScl": 72.8,
+   "valido": 99.9,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20251009_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-10-14",
+   "nieveNdsi": 50.6,
+   "nieveScl": 70,
+   "valido": 99.4,
+   "satelite": "S2C",
+   "version": "05.11",
+   "escenas": [
+    "S2C_19HCD_20251014_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-10-26",
+   "nieveNdsi": 44.2,
+   "nieveScl": 64.2,
+   "valido": 99.9,
+   "satelite": "S2A",
+   "version": "05.11",
+   "escenas": [
+    "S2A_19HCD_20251026_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-10-29",
+   "nieveNdsi": 39.5,
+   "nieveScl": 59.2,
+   "valido": 84.1,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20251029_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-11-03",
+   "nieveNdsi": 42,
+   "nieveScl": 63.3,
+   "valido": 97.9,
+   "satelite": "S2C",
+   "version": "05.11",
+   "escenas": [
+    "S2C_19HCD_20251103_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-11-08",
+   "nieveNdsi": 52.8,
+   "nieveScl": 69.9,
+   "valido": 98.7,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20251108_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-11-15",
+   "nieveNdsi": 33.8,
+   "nieveScl": 53.2,
+   "valido": 94.5,
+   "satelite": "S2A",
+   "version": "05.11",
+   "escenas": [
+    "S2A_19HCD_20251115_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-11-18",
+   "nieveNdsi": 31.3,
+   "nieveScl": 50.7,
+   "valido": 99.6,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20251118_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-11-23",
+   "nieveNdsi": 24.6,
+   "nieveScl": 43.8,
+   "valido": 100,
+   "satelite": "S2C",
+   "version": "05.11",
+   "escenas": [
+    "S2C_19HCD_20251123_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-11-28",
+   "nieveNdsi": 21.5,
+   "nieveScl": 38.9,
+   "valido": 99.6,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20251128_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-12-03",
+   "nieveNdsi": 17.3,
+   "nieveScl": 33,
+   "valido": 99.5,
+   "satelite": "S2C",
+   "version": "05.11",
+   "escenas": [
+    "S2C_19HCD_20251203_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-12-08",
+   "nieveNdsi": 41.7,
+   "nieveScl": 52.1,
+   "valido": 99.5,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20251208_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-12-13",
+   "nieveNdsi": 17.6,
+   "nieveScl": 31.3,
+   "valido": 92.7,
+   "satelite": "S2C",
+   "version": "05.11",
+   "escenas": [
+    "S2C_19HCD_20251213_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-12-18",
+   "nieveNdsi": 18.5,
+   "nieveScl": 30.5,
+   "valido": 98.9,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20251218_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-12-23",
+   "nieveNdsi": 14.4,
+   "nieveScl": 25.4,
+   "valido": 99.6,
+   "satelite": "S2C",
+   "version": "05.11",
+   "escenas": [
+    "S2C_19HCD_20251223_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-12-25",
+   "nieveNdsi": 13.5,
+   "nieveScl": 23.6,
+   "valido": 99.8,
+   "satelite": "S2A",
+   "version": "05.11",
+   "escenas": [
+    "S2A_19HCD_20251225_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2025-12-28",
+   "nieveNdsi": 13.5,
+   "nieveScl": 22.4,
+   "valido": 88.8,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20251228_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-01-02",
+   "nieveNdsi": 11.2,
+   "nieveScl": 18.5,
+   "valido": 99.1,
+   "satelite": "S2C",
+   "version": "05.11",
+   "escenas": [
+    "S2C_19HCD_20260102_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-01-07",
+   "nieveNdsi": 10.9,
+   "nieveScl": 17,
+   "valido": 98,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20260107_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-01-12",
+   "nieveNdsi": 27.3,
+   "nieveScl": 33.6,
+   "valido": 83.7,
+   "satelite": "S2C",
+   "version": "05.11",
+   "escenas": [
+    "S2C_19HCD_20260112_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-01-17",
+   "nieveNdsi": 14.1,
+   "nieveScl": 19.8,
+   "valido": 99.7,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20260117_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-01-27",
+   "nieveNdsi": 16.6,
+   "nieveScl": 25.3,
+   "valido": 93.5,
+   "satelite": "S2B",
+   "version": "05.11",
+   "escenas": [
+    "S2B_19HCD_20260127_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-02-06",
+   "nieveNdsi": 10.3,
+   "nieveScl": 14.8,
+   "valido": 99.8,
+   "satelite": "S2A",
+   "version": "05.12",
+   "escenas": [
+    "S2A_19HCD_20260206_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-02-06",
+   "nieveNdsi": 10.5,
+   "nieveScl": 14.9,
+   "valido": 99.9,
+   "satelite": "S2B",
+   "version": "05.12",
+   "escenas": [
+    "S2B_19HCD_20260206_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-02-11",
+   "nieveNdsi": 9.3,
+   "nieveScl": 12.5,
+   "valido": 99.7,
+   "satelite": "S2C",
+   "version": "05.12",
+   "escenas": [
+    "S2C_19HCD_20260211_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-02-16",
+   "nieveNdsi": 9.1,
+   "nieveScl": 12.1,
+   "valido": 99.5,
+   "satelite": "S2A",
+   "version": "05.12",
+   "escenas": [
+    "S2A_19HCD_20260216_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-02-16",
+   "nieveNdsi": 9.3,
+   "nieveScl": 12.2,
+   "valido": 99.4,
+   "satelite": "S2B",
+   "version": "05.12",
+   "escenas": [
+    "S2B_19HCD_20260216_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-02-21",
+   "nieveNdsi": 9,
+   "nieveScl": 11.6,
+   "valido": 98.6,
+   "satelite": "S2C",
+   "version": "05.12",
+   "escenas": [
+    "S2C_19HCD_20260221_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-02-26",
+   "nieveNdsi": 9.1,
+   "nieveScl": 11.6,
+   "valido": 96.9,
+   "satelite": "S2A",
+   "version": "05.12",
+   "escenas": [
+    "S2A_19HCD_20260226_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-02-26",
+   "nieveNdsi": 9.3,
+   "nieveScl": 11.9,
+   "valido": 95.6,
+   "satelite": "S2B",
+   "version": "05.12",
+   "escenas": [
+    "S2B_19HCD_20260226_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-03-03",
+   "nieveNdsi": 8.6,
+   "nieveScl": 10.5,
+   "valido": 99.7,
+   "satelite": "S2C",
+   "version": "05.12",
+   "escenas": [
+    "S2C_19HCD_20260303_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-03-13",
+   "nieveNdsi": 8.5,
+   "nieveScl": 10,
+   "valido": 99.8,
+   "satelite": "S2C",
+   "version": "05.12",
+   "escenas": [
+    "S2C_19HCD_20260313_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-03-18",
+   "nieveNdsi": 8.6,
+   "nieveScl": 9.6,
+   "valido": 99.9,
+   "satelite": "S2B",
+   "version": "05.12",
+   "escenas": [
+    "S2B_19HCD_20260318_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-03-25",
+   "nieveNdsi": 49.9,
+   "nieveScl": 59.6,
+   "valido": 99.8,
+   "satelite": "S2A",
+   "version": "05.12",
+   "escenas": [
+    "S2A_19HCD_20260325_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-03-28",
+   "nieveNdsi": 31.6,
+   "nieveScl": 43.1,
+   "valido": 99.8,
+   "satelite": "S2B",
+   "version": "05.12",
+   "escenas": [
+    "S2B_19HCD_20260328_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-04-02",
+   "nieveNdsi": 16.2,
+   "nieveScl": 25.1,
+   "valido": 100,
+   "satelite": "S2C",
+   "version": "05.12",
+   "escenas": [
+    "S2C_19HCD_20260402_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-04-07",
+   "nieveNdsi": 13.4,
+   "nieveScl": 18.9,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.12",
+   "escenas": [
+    "S2B_19HCD_20260407_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-04-12",
+   "nieveNdsi": 31.1,
+   "nieveScl": 36.5,
+   "valido": 99.7,
+   "satelite": "S2C",
+   "version": "05.12",
+   "escenas": [
+    "S2C_19HCD_20260412_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-04-14",
+   "nieveNdsi": 17.2,
+   "nieveScl": 22,
+   "valido": 99.8,
+   "satelite": "S2A",
+   "version": "05.12",
+   "escenas": [
+    "S2A_19HCD_20260414_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-04-27",
+   "nieveNdsi": 21.5,
+   "nieveScl": 26.4,
+   "valido": 99.6,
+   "satelite": "S2B",
+   "version": "05.12",
+   "escenas": [
+    "S2B_19HCD_20260427_0_L2A",
+    "S2B_19HCD_20260427_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-05-02",
+   "nieveNdsi": 24.4,
+   "nieveScl": 28.1,
+   "valido": 99.9,
+   "satelite": "S2C",
+   "version": "05.12",
+   "escenas": [
+    "S2C_19HCD_20260502_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-05-07",
+   "nieveNdsi": 99.1,
+   "nieveScl": 82,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.12",
+   "escenas": [
+    "S2B_19HCD_20260507_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-05-12",
+   "nieveNdsi": 33.5,
+   "nieveScl": 43.1,
+   "valido": 99.9,
+   "satelite": "S2C",
+   "version": "05.12",
+   "escenas": [
+    "S2C_19HCD_20260512_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-05-17",
+   "nieveNdsi": 50.2,
+   "nieveScl": 46.7,
+   "valido": 99.8,
+   "satelite": "S2B",
+   "version": "05.12",
+   "escenas": [
+    "S2B_19HCD_20260517_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-05-22",
+   "nieveNdsi": 31.3,
+   "nieveScl": 35.6,
+   "valido": 99.9,
+   "satelite": "S2C",
+   "version": "05.12",
+   "escenas": [
+    "S2C_19HCD_20260522_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-05-27",
+   "nieveNdsi": 25.2,
+   "nieveScl": 28.2,
+   "valido": 99.8,
+   "satelite": "S2B",
+   "version": "05.12",
+   "escenas": [
+    "S2B_19HCD_20260527_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-06-11",
+   "nieveNdsi": 99.9,
+   "nieveScl": 86.4,
+   "valido": 99.8,
+   "satelite": "S2C",
+   "version": "05.12",
+   "escenas": [
+    "S2C_19HCD_20260611_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-06-21",
+   "nieveNdsi": 64.6,
+   "nieveScl": 57,
+   "valido": 97.2,
+   "satelite": "S2C",
+   "version": "05.12",
+   "escenas": [
+    "S2C_19HCD_20260621_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-06-26",
+   "nieveNdsi": 69.6,
+   "nieveScl": 57.6,
+   "valido": 99.7,
+   "satelite": "S2B",
+   "version": "05.12",
+   "escenas": [
+    "S2B_19HCD_20260626_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-07-03",
+   "nieveNdsi": 47.4,
+   "nieveScl": 47.2,
+   "valido": 91.8,
+   "satelite": "S2A",
+   "version": "05.12",
+   "escenas": [
+    "S2A_19HCD_20260703_1_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-07-06",
+   "nieveNdsi": 58.1,
+   "nieveScl": 51,
+   "valido": 99.5,
+   "satelite": "S2B",
+   "version": "05.12",
+   "escenas": [
+    "S2B_19HCD_20260706_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-08-20",
+   "nieveNdsi": 99.8,
+   "nieveScl": 89.5,
+   "valido": 100,
+   "satelite": "S2C",
+   "version": "05.12",
+   "escenas": [
+    "S2C_19HCD_20260820_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-08-30",
+   "nieveNdsi": 98.3,
+   "nieveScl": 92.4,
+   "valido": 99.2,
+   "satelite": "S2C",
+   "version": "05.12",
+   "escenas": [
+    "S2C_19HCD_20260830_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-09-04",
+   "nieveNdsi": 97.5,
+   "nieveScl": 92.9,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.12",
+   "escenas": [
+    "S2B_19HCD_20260904_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-09-09",
+   "nieveNdsi": 97.6,
+   "nieveScl": 97.1,
+   "valido": 93.5,
+   "satelite": "S2C",
+   "version": "05.12",
+   "escenas": [
+    "S2C_19HCD_20260909_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-09-14",
+   "nieveNdsi": 96.8,
+   "nieveScl": 95.4,
+   "valido": 95.9,
+   "satelite": "S2B",
+   "version": "05.12",
+   "escenas": [
+    "S2B_19HCD_20260914_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-10-14",
+   "nieveNdsi": 99.8,
+   "nieveScl": 99.6,
+   "valido": 100,
+   "satelite": "S2B",
+   "version": "05.13",
+   "escenas": [
+    "S2B_19HCD_20261014_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-10-29",
+   "nieveNdsi": 95,
+   "nieveScl": 98.4,
+   "valido": 99.9,
+   "satelite": "S2C",
+   "version": "05.13",
+   "escenas": [
+    "S2C_19HCD_20261029_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-11-08",
+   "nieveNdsi": 89.3,
+   "nieveScl": 95.8,
+   "valido": 99.7,
+   "satelite": "S2C",
+   "version": "05.13",
+   "escenas": [
+    "S2C_19HCD_20261108_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-11-13",
+   "nieveNdsi": 86.1,
+   "nieveScl": 94.3,
+   "valido": 98,
+   "satelite": "S2B",
+   "version": "05.13",
+   "escenas": [
+    "S2B_19HCD_20261113_0_L2A"
+   ]
+  },
+  {
+   "fecha": "2026-11-28",
+   "nieveNdsi": 75.2,
+   "nieveScl": 87.3,
+   "valido": 99.6,
+   "satelite": "S2C",
+   "version": "05.13",
+   "escenas": [
+    "S2C_19HCD_20261128_0_L2A"
+   ]
+  }
+ ]
+}

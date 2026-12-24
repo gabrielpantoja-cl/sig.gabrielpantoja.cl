@@ -49,6 +49,7 @@
     "data:check:ipt": "node scripts/build-ipt-indice.mjs --check",
     "data:build:lineas-transmision": "node scripts/build-lineas-transmision.mjs",
     "data:build:red-ferroviaria": "node scripts/build-red-ferroviaria.mjs",
+    "data:build:mapocho": "node scripts/build-mapocho.mjs",
     "data:build:protected": "node scripts/build-protected-areas.mjs",
     "data:build:red-drenaje": "node scripts/build-red-drenaje.mjs",
     "data:build:red-vial": "node scripts/build-red-vial.mjs",
