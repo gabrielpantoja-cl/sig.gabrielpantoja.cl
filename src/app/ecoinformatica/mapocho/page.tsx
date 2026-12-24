@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import Capitulos from '@/components/ecoinformatica/Capitulos';
 import CapituloNieve from '@/components/ecoinformatica/CapituloNieve';
 import VideoNieve from '@/components/ecoinformatica/VideoNieve';
 import { leerNieve, pct } from '@/lib/nieve';
@@ -32,6 +33,7 @@ export default async function MapochoPage() {
   return (
     <main className="w-full flex-1">
       <div className={`${COLUMNA} pt-6 pb-8 md:pt-10`}>
+      <Capitulos actual="/ecoinformatica/mapocho" />
       <header className="flex items-start justify-between gap-4 border-b border-border pb-4">
         <div>
           <p className="text-xs text-muted-foreground">Mapocho, de la nieve al valle</p>

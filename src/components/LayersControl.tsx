@@ -1328,8 +1328,9 @@ export function LayersControl({
           }
         >
           <p className="text-xs leading-snug">
-            Haz clic en un marcador para ver cómo cambió el lugar. Son imágenes reales: solo
-            fechas despejadas, sin cuadros inventados entre una y otra.
+            Haz clic en un marcador para ver cada caso: la nieve se reproduce año a año en un video corto (solo
+            fechas despejadas, sin cuadros inventados entre una y otra); el corredor del Mapocho muestra su
+            imagen reciente y el tramo sin verde.
           </p>
           <ul className="mt-1.5 text-xs">
             {PAISAJES.map((p) => (

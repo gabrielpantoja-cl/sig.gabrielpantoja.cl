@@ -7,17 +7,17 @@ import { useLienzoFundido } from '@/hooks/useLienzoFundido';
 import { useMenosMovimiento } from '@/hooks/useMenosMovimiento';
 import { useReloj } from '@/hooks/useReloj';
 import { estadoVideo, pct, type CuadroNieve, type DatosNieve } from '@/lib/nieve';
-import { PAISAJES_ATTRIBUTION, cargarPaisaje, encuadreMercator, fechaLarga, type Paisaje } from '@/lib/paisajes';
+import { PAISAJES_ATTRIBUTION, cargarPaisaje, encuadreMercator, fechaLarga, type PaisajeNieve } from '@/lib/paisajes';
 
 const SEGUNDOS = 26;
 
 export interface CuadroEnPantalla {
-  paisaje: Paisaje;
+  paisaje: PaisajeNieve;
   cuadro: CuadroNieve;
 }
 
 interface Props {
-  paisaje: Paisaje;
+  paisaje: PaisajeNieve;
   mapRef: RefObject<L.Map | null>;
   overlayRef: RefObject<L.SVGOverlay | null>;
   /** Cuadro en pantalla, para el cajetín del PNG. */

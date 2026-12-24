@@ -31,10 +31,18 @@ versionado.
 
 ### Añadido
 
+- **Capítulo «El corredor verde del Mapocho»** (`/ecoinformatica/mapocho/humedal`): página estática con un vuelo que
+  sigue el río desde la cordillera hasta Padre Hurtado y un mapa de calor por kilómetro y mes. El hallazgo: 33 km
+  seguidos, entre los kilómetros 10 y 43, con menos del 40 % de la franja de 150 m a cada lado del cauce con
+  vegetación activa en un mes típico de 2026. Mide NDVI > 0,4 de Sentinel-2 a 20 m: cuenta parques, cultivos y
+  maleza igual que la vegetación nativa. El eje es el de la DGA centrado en el trazado que propusieron los municipios
+  en 2022 (732 ha), usado solo como guía: el humedal declarado mide 647 ha y su cartografía oficial no estaba
+  disponible; no representa el límite legal. Trae 11 meses despejados de 2026 (el último, el 13 de noviembre), tabla,
+  CSV, método y límites. También entra a la capa «Paisajes en el tiempo» con marcador propio.
 - **Capa «Paisajes en el tiempo»** (Medio ambiente): un marcador por caso, con miniatura. Al tocarlo se ve el mismo mes
   de cada año en un video corto y la fecha de la última imagen clara; «Ver en el mapa» reproduce 2026 sobre el terreno,
-  con barra de fechas, y se le pueden encender otras capas encima. El PNG exportado lleva la fecha del cuadro. Primer
-  caso: la nieve de la cuenca alta del Mapocho (Copernicus Sentinel-2).
+  con barra de fechas, y se le pueden encender otras capas encima. El PNG exportado lleva la fecha del cuadro. Casos: la
+  nieve de la cuenca alta del Mapocho y el corredor verde del mismo río (Copernicus Sentinel-2).
 - **Página «¿Cuánta nieve cubría la cuenca alta?»** (`/ecoinformatica/mapocho`): video a pantalla fija que avanza
   solo por las 40 fechas despejadas de 2026 y por cada noviembre desde 2019, comparador con cortina de fines de
   noviembre, 2019 a 2026, y curva del año completo en 400 fechas despejadas de Sentinel-2, con CSV, método y límites
@@ -120,6 +128,9 @@ versionado.
 
 ### Corregido
 
+- **El PNG ya no corta las fuentes de atribución**: con muchas capas encendidas los créditos se reparten en varias
+  líneas en vez de salirse del borde, y el cajetín de trazabilidad y la barra de escala suben lo necesario para
+  dejarles espacio. Probado con nueve capas activas.
 - **El PNG exportado ya no sale con el mapa base de otro lugar.** Desde el 2026-11-09 la rueda del ratón deja el zoom
   en niveles intermedios, y con ellos el PNG pedía teselas que no correspondían: bajo las capas correctas aparecía otro
   sitio, o un fondo vacío. El anexo PDF de la ficha no estaba afectado.

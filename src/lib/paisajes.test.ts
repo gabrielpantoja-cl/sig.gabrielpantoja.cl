@@ -7,7 +7,8 @@ import { PAISAJES, centro, encuadreMercator, fechaLarga, paisajeEnMapa, paisajeM
 import { parsePermalink } from '@/lib/permalink';
 
 const publico = (ruta: string) => join(process.cwd(), 'public', ruta);
-const nieve = PAISAJES[0];
+const nieve = PAISAJES.find((p) => p.tipo === 'nieve');
+if (!nieve || nieve.tipo !== 'nieve') throw new Error('Falta el caso de nieve en PAISAJES');
 const R = 6378137;
 const merc = (lat: number, lon: number) => [
   (R * lon * Math.PI) / 180,
@@ -20,8 +21,14 @@ describe('paisajes en el tiempo', () => {
     expect(p.recuadro).toEqual(meta.recuadro_utm);
     expect(meta.crs).toBe(`EPSG:327${p.zona}`);
     expect(existsSync(publico(p.miniatura))).toBe(true);
-    const datos = leerNieve(JSON.parse(readFileSync(publico(p.datosUrl), 'utf8')));
-    for (const c of [...datos.cuadros, ...datos.video]) expect(existsSync(publico(c.src)), c.src).toBe(true);
+    if (p.tipo === 'nieve') {
+      const datos = leerNieve(JSON.parse(readFileSync(publico(p.datosUrl), 'utf8')));
+      for (const c of [...datos.cuadros, ...datos.video]) expect(existsSync(publico(c.src)), c.src).toBe(true);
+    } else {
+      expect(existsSync(publico(p.vista))).toBe(true);
+      const datos = JSON.parse(readFileSync(publico(p.datosUrl), 'utf8'));
+      expect(datos.meses.length).toBeGreaterThan(0);
+    }
   });
 
   it('cada píxel del cuadro UTM cae en su lugar del mapa, a menos de un píxel', () => {
@@ -41,13 +48,13 @@ describe('paisajes en el tiempo', () => {
     expect(Math.abs(b * ancho)).toBeGreaterThan(5);
   });
 
-  it('el enlace al mapa enciende la capa sobre el caso', () => {
-    const { view, layers } = parsePermalink(paisajeEnMapa(nieve).slice(1), {
+  it.each(PAISAJES)('$id: el enlace al mapa enciende la capa sobre el caso', (p) => {
+    const { view, layers } = parsePermalink(paisajeEnMapa(p).slice(1), {
       layers: ['puntos'],
     } as never);
     expect(layers).toContain('paisajes');
-    expect(view?.lng).toBeCloseTo(centro(nieve)[0], 4);
-    expect(view?.lat).toBeCloseTo(centro(nieve)[1], 4);
+    expect(view?.lng).toBeCloseTo(centro(p)[0], 4);
+    expect(view?.lat).toBeCloseTo(centro(p)[1], 4);
   });
 
   it('el cajetín del PNG lleva la fecha de la imagen y la fuente', () => {

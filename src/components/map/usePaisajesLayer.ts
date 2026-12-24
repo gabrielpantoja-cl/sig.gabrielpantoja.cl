@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type RefObject } from 'react';
 import L from 'leaflet';
-import { PAISAJES, centro, type Paisaje } from '@/lib/paisajes';
+import { PAISAJES, centro, type Paisaje, type PaisajeNieve } from '@/lib/paisajes';
 
 const icono = (p: Paisaje) =>
   L.divIcon({
@@ -30,12 +30,12 @@ export interface PaisajePopupAbierto {
  */
 export function usePaisajesLayer({ mapRef, show }: { mapRef: RefObject<L.Map | null>; show: boolean }): {
   popup: PaisajePopupAbierto | null;
-  activo: Paisaje | null;
+  activo: PaisajeNieve | null;
   reproducir: (p: Paisaje) => void;
   cerrar: () => void;
 } {
   const [popup, setPopup] = useState<PaisajePopupAbierto | null>(null);
-  const [activo, setActivo] = useState<Paisaje | null>(null);
+  const [activo, setActivo] = useState<PaisajeNieve | null>(null);
 
   useEffect(() => {
     if (!show) return;
@@ -71,6 +71,7 @@ export function usePaisajesLayer({ mapRef, show }: { mapRef: RefObject<L.Map | n
   }, [show, activo, mapRef]);
 
   const reproducir = useCallback((p: Paisaje) => {
+    if (p.tipo !== 'nieve') return;
     mapRef.current?.closePopup();
     setActivo(p);
   }, [mapRef]);

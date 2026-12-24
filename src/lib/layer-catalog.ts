@@ -174,7 +174,7 @@ export const LAYER_CATALOG = [
         id: 'paisajes',
         label: 'Paisajes en el tiempo',
         summary: 'Sentinel-2 · videos del cambio',
-        keywords: 'video nieve glaciares mapocho satelite ecoinformatica historia estatica',
+        keywords: 'video nieve glaciares mapocho corredor humedal verde satelite ecoinformatica historia estatica',
         description: 'Casos con imágenes satelitales reales a lo largo de los años: video en el mapa, serie medida y datos descargables',
       },
     ],

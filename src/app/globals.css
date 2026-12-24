@@ -41,6 +41,9 @@
   --chart-foco: #2a78d6;
   --chart-comparado: #eb6834;
   --chart-contexto: rgb(0 0 0 / 0.22);
+  /* Rampa de un solo tono para el mapa de calor del corredor verde. */
+  --chart-verde-cero: hsl(40 18% 91%);
+  --chart-verde: hsl(153 70% 20%);
 
   /* Escala de capas (z-index). Los panes de Leaflet ocupan 200–700 y sus
      controles 800–1000; todo lo de Radix se monta en un portal en <body> y debe
@@ -122,6 +125,8 @@
     --chart-foco: #3987e5;
     --chart-comparado: #d95926;
     --chart-contexto: rgb(255 255 255 / 0.26);
+    --chart-verde-cero: hsl(30 6% 17%);
+    --chart-verde: hsl(145 65% 72%);
   }
 }
 

@@ -5,21 +5,97 @@ import Link from 'next/link';
 import { useImagenes } from '@/hooks/useImagenes';
 import { useLienzoFundido } from '@/hooks/useLienzoFundido';
 import { useMenosMovimiento } from '@/hooks/useMenosMovimiento';
+import { CORTE, tramoCortado, verdeTipico, type DatosCorredor } from '@/lib/corredor';
 import { pct, type DatosNieve } from '@/lib/nieve';
-import { PAISAJES_ATTRIBUTION, cargarPaisaje, fechaLarga, type Paisaje } from '@/lib/paisajes';
+import {
+  PAISAJES_ATTRIBUTION,
+  cargarCorredor,
+  cargarPaisaje,
+  fechaLarga,
+  type Paisaje,
+  type PaisajeCorredor,
+  type PaisajeNieve,
+} from '@/lib/paisajes';
 
 const CUADRO_MS = 1200;
 const ULTIMO_MS = 2800;
 const SIN_CUADROS: string[] = [];
 
-/** Contenido del popup de un caso: el mismo mes de cada año, en bucle. */
-export default function PaisajePopup({
-  paisaje,
-  onListo,
-  onReproducir,
-}: {
+interface Props {
   paisaje: Paisaje;
   onListo: () => void;
+  onReproducir: () => void;
+}
+
+/** Contenido del popup de un caso: video corto si es de nieve o resumen con enlace al corredor. */
+export default function PaisajePopup({ paisaje, onListo, onReproducir }: Props) {
+  useLayoutEffect(() => {
+    onListo();
+  }, [onListo]);
+  return paisaje.tipo === 'corredor' ? (
+    <PopupCorredor paisaje={paisaje} />
+  ) : (
+    <PopupNieve paisaje={paisaje} onReproducir={onReproducir} />
+  );
+}
+
+function PopupCorredor({ paisaje }: { paisaje: PaisajeCorredor }) {
+  const [datos, setDatos] = useState<DatosCorredor | null>(null);
+  const [falla, setFalla] = useState(false);
+
+  useEffect(() => {
+    let vigente = true;
+    cargarCorredor(paisaje.datosUrl).then(
+      (d) => vigente && setDatos(d),
+      () => vigente && setFalla(true),
+    );
+    return () => {
+      vigente = false;
+    };
+  }, [paisaje.datosUrl]);
+
+  const tipico = useMemo(() => (datos ? verdeTipico(datos) : null), [datos]);
+  const tramo = useMemo(() => (tipico ? tramoCortado(tipico) : null), [tipico]);
+  const anio = datos?.meses.at(-1)?.fecha.slice(0, 4);
+
+  return (
+    <div className="w-65 text-[0.8rem] leading-snug">
+      <div className="pr-3 text-[0.95rem] font-semibold">{paisaje.titulo}</div>
+      <div className="opacity-70">{paisaje.lugar}</div>
+      <div className="relative mt-2 overflow-hidden rounded bg-black">
+        {/* eslint-disable-next-line @next/next/no-img-element -- banner estático 512×288: next/image no aporta nada aquí */}
+        <img
+          src={paisaje.vista}
+          alt={`Imagen satelital del corredor verde del río Mapocho${datos ? ` el ${fechaLarga(datos.video.fecha)}` : ''}`}
+          className="aspect-video w-full object-cover"
+        />
+      </div>
+      <p className="mt-1.5 min-h-9 text-xs opacity-70">
+        {tramo && anio
+          ? `Entre los kilómetros ${tramo[0]} y ${tramo[1]}, ${tramo[1] - tramo[0]} km seguidos con menos del ${CORTE} % de vegetación activa junto al río en un mes típico de ${anio}.`
+          : falla
+            ? 'No se pudo cargar el resumen; los datos siguen en la página.'
+            : 'Cargando el resumen del corredor…'}
+      </p>
+      <div className="mt-2 flex gap-2 text-xs font-medium">
+        <Link
+          href={paisaje.pagina}
+          className="flex-1 rounded-md bg-neutral-900 px-2 py-2 text-center text-white! hover:bg-neutral-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
+        >
+          Explorar los datos
+        </Link>
+      </div>
+      <div className="mt-2 text-[0.65rem] opacity-60">Sentinel-2, color real. {PAISAJES_ATTRIBUTION}.</div>
+    </div>
+  );
+}
+
+/** Contenido del popup de un caso de nieve: el mismo mes de cada año, en bucle. */
+function PopupNieve({
+  paisaje,
+  onReproducir,
+}: {
+  paisaje: PaisajeNieve;
   onReproducir: () => void;
 }) {
   const [datos, setDatos] = useState<DatosNieve | null>(null);
@@ -30,8 +106,6 @@ export default function PaisajePopup({
   const [pausaManual, setPausaManual] = useState<boolean | null>(null);
   const pausado = pausaManual ?? menosMovimiento;
   const [lienzo, setLienzo] = useState<HTMLCanvasElement | null>(null);
-
-  useLayoutEffect(onListo, [onListo]);
 
   useEffect(() => {
     let vigente = true;

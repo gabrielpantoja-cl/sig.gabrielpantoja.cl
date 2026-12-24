@@ -19,7 +19,6 @@
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fromUrl } from 'geotiff';
 import sharp from 'sharp';
 import {
   NDSI_UMBRAL,
@@ -32,11 +31,12 @@ import {
   medirScl,
   unirFranjas,
 } from './mapocho-escenas.mjs';
+import { buscarEscenas, enParalelo, leerVentana } from './sentinel2.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE = join(ROOT, 'scripts', '.cache', 'mapocho');
 const OUT = join(ROOT, 'public', 'data');
-const STAC = 'https://earth-search.aws.element84.com/v1/search';
+const BANDAS = ['scl', 'red', 'green', 'blue', 'nir', 'swir16'];
 
 const TRAMO = {
   id: 'cuenca-alta',
@@ -58,82 +58,7 @@ const REDIBUJAR = process.argv.includes('--redibujar');
 
 const log = (...a) => console.log('[mapocho]', ...a);
 
-async function enParalelo(lista, n, fn) {
-  const salida = new Array(lista.length);
-  let i = 0;
-  await Promise.all(
-    Array.from({ length: n }, async () => {
-      while (i < lista.length) {
-        const k = i++;
-        salida[k] = await fn(lista[k]);
-      }
-    }),
-  );
-  return salida;
-}
-
-async function reintentar(fn, veces = 3) {
-  for (let i = 1; ; i++) {
-    try {
-      return await fn();
-    } catch (e) {
-      if (i >= veces) throw e;
-      await new Promise((r) => setTimeout(r, 1000 * i));
-    }
-  }
-}
-
-async function buscar(desde, hasta) {
-  const base = {
-    collections: ['sentinel-2-l2a'],
-    query: { 'grid:code': { eq: `MGRS-${TRAMO.cuadricula}` } },
-    datetime: `${desde}T00:00:00Z/${hasta}T23:59:59Z`,
-    limit: 100,
-    fields: {
-      include: ['id', 'properties.datetime', 'properties.s2:processing_baseline',
-        'assets.scl.href', 'assets.green.href', 'assets.nir.href', 'assets.swir16.href'],
-      exclude: ['geometry', 'links'],
-    },
-  };
-  const items = [];
-  let body = base;
-  for (;;) {
-    const json = await reintentar(async () => {
-      const res = await fetch(STAC, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-        signal: AbortSignal.timeout(45_000),
-      });
-      if (!res.ok) throw new Error(`STAC respondió ${res.status}`);
-      return res.json();
-    });
-    items.push(...json.features);
-    const next = json.links?.find((l) => l.rel === 'next');
-    if (!next?.body) return items;
-    body = { ...base, ...next.body };
-  }
-}
-
-/** Recuadro del tramo en el nivel de `pixel` metros de la pirámide del COG. */
-async function leer(href, pixel = PIXEL_M) {
-  return reintentar(async () => {
-    const tiff = await fromUrl(href, { blockSize: 1 << 16 }, AbortSignal.timeout(45_000));
-    const base = await tiff.getImage(0);
-    const [x0, y0] = base.getOrigin();
-    const lado = Math.abs(base.getResolution()[0]) * base.getWidth();
-    for (let k = 0; k < (await tiff.getImageCount()); k++) {
-      const img = await tiff.getImage(k);
-      if (Math.round(lado / img.getWidth() / 10) * 10 !== pixel) continue;
-      const [oeste, sur, este, norte] = TRAMO.recuadro;
-      const c0 = Math.round((oeste - x0) / pixel);
-      const r0 = Math.round((y0 - norte) / pixel);
-      const window = [c0, r0, c0 + (este - oeste) / pixel, r0 + (norte - sur) / pixel];
-      return (await img.readRasters({ window }))[0];
-    }
-    throw new Error(`Sin nivel de ${pixel} m: ${href}`);
-  });
-}
+const leer = (href, pixel = PIXEL_M) => leerVentana(href, TRAMO.recuadro, pixel);
 
 const banda = async (pasada, nombre, pixel) =>
   unirFranjas(await Promise.all(pasada.escenas.map((e) => leer(e.assets[nombre], pixel))));
@@ -190,16 +115,11 @@ async function main() {
   for (let a = DESDE; a <= Number(hoy.slice(0, 4)); a++) {
     semestres.push([`${a}-01-01`, `${a}-06-30`], [`${a}-07-01`, `${a}-12-31`]);
   }
-  const items = (await enParalelo(semestres, 6, ([d, h]) => buscar(d, h))).flat();
-  const pasadas = agruparPasadas(
-    items.map((f) => ({
-      id: f.id,
-      fecha: f.properties.datetime.slice(0, 10),
-      version: f.properties['s2:processing_baseline'],
-      assets: Object.fromEntries(Object.entries(f.assets).map(([k, v]) => [k, v.href])),
-    })),
-  );
-  log(`${items.length} escenas, ${pasadas.length} pasadas`);
+  const escenas = (
+    await enParalelo(semestres, 6, ([d, h]) => buscarEscenas(TRAMO.cuadricula, d, h, BANDAS))
+  ).flat();
+  const pasadas = agruparPasadas(escenas);
+  log(`${escenas.length} escenas, ${pasadas.length} pasadas`);
 
   let fallidas = 0;
   const puntos = await enParalelo(pasadas, PARALELO, (p) =>

@@ -1,0 +1,22 @@
+{
+  "source": "Copernicus Sentinel-2 L2A (Element 84 Earth Search / AWS Open Data)",
+  "source_url": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a",
+  "license": "Contiene datos Copernicus Sentinel modificados, de uso libre con atribución",
+  "eje": "DGA, Banco Nacional de Aguas (CC-BY 4.0), centrado en el trazado propuesto por los municipios (dic-2022)",
+  "trazado_url": "https://biodiversidadrm.mma.gob.cl/wp-content/uploads/2023/11/Rio-Mapocho-13.kmz_.zip",
+  "humedal": "Res. Ex. 9.638 del 31-12-2025, Ministerio del Medio Ambiente: 647,01 ha en 13 comunas",
+  "downloaded_at": "2026-12-24",
+  "feature_count": 72,
+  "crs": "EPSG:32719",
+  "recuadro_utm": [
+    325000,
+    6282600,
+    370600,
+    6308200
+  ],
+  "pixel_m": 20,
+  "radio_m": 150,
+  "fechas_ilegibles": 0,
+  "processing": "Por kilómetro del eje: % de los píxeles vistos a ≤ 150 m con NDVI > 0.4. Una fecha por mes: la más despejada (≥ 80 % de la franja). Vistos: SCL distinto de 0, 1, 3, 8, 9 y 10.",
+  "note": "Vegetación activa de cualquier tipo (ribera, parque, cultivo o maleza). No es el límite legal del humedal ni mide su salud, especies nativas o calidad del agua."
+}

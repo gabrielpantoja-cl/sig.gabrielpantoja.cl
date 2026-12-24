@@ -53,6 +53,7 @@ import { FUENTE_TRANSACCIONES } from '@/lib/fuente-datos';
 import { cbrPinSvg, paintCbrRing } from '@/lib/cbr-points';
 import { formatoEscala } from '@/lib/medicion';
 import { grillaTeselas, type RectTesela } from '@/lib/grilla-teselas';
+import { lineasAtribucion } from '@/lib/lineas-atribucion';
 import { FallbackTileLayer, type TileSource } from '@/lib/tile-fallback';
 import {
   BASEMAP_FILTER,
@@ -663,31 +664,40 @@ function drawCompass(
   ctx.restore();
 }
 
-/** Strip de atribución abajo del canvas, en una sola línea con fondo blanco
- *  translúcido. OpenStreetMap va primero (licencia ODbL, obligatoria). El
- *  resto, en el orden en que se pasan (capas activas). El corto espacio
- *  vertical privilegia tamaño de letra legible sobre el mapa completo. */
+const ATRIBUCION_LINEA_PX = 13;
+
+/** Strip de atribución abajo a la derecha, con fondo blanco translúcido. El
+ *  mapa base va primero (la licencia ODbL lo obliga) y el resto en el orden en
+ *  que se pasa. Si no cabe en una línea ocupa las que necesite: ningún crédito
+ *  se corta. Devuelve cuántos píxeles creció sobre la línea única. */
 function drawAttributionStrip(
   ctx: CanvasRenderingContext2D,
-  lines: string[],
-): void {
+  fuentes: string[],
+): number {
   const W = ctx.canvas.width;
   const H = ctx.canvas.height;
-  const text = lines.join(' · ');
+  const padX = 6;
+  const margen = 4;
   ctx.save();
   ctx.font = '10px sans-serif';
-  const tw = ctx.measureText(text).width;
-  const padX = 6;
-  const stripH = 16;
-  const x = W - tw - padX * 2 - 4;
+  const lineas = lineasAtribucion(fuentes, (t) => ctx.measureText(t).width, W - (padX + margen) * 2);
+  if (lineas.length === 0) {
+    ctx.restore();
+    return 0;
+  }
+  const extra = (lineas.length - 1) * ATRIBUCION_LINEA_PX;
+  const tw = Math.max(...lineas.map((l) => ctx.measureText(l).width));
+  const stripH = 16 + extra;
+  const x = W - tw - padX * 2 - margen;
   const y = H - stripH;
   ctx.fillStyle = 'rgba(255,255,255,0.78)';
   ctx.fillRect(x, y, tw + padX * 2, stripH);
   ctx.fillStyle = '#1f2937';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text, x + padX, y + stripH / 2);
+  lineas.forEach((l, i) => ctx.fillText(l, x + padX, y + 8 + i * ATRIBUCION_LINEA_PX));
   ctx.restore();
+  return extra;
 }
 
 /** Cajetín de trazabilidad (estilo «cajetín de plano»): tarjeta blanca
@@ -894,21 +904,6 @@ function drawFrame(
 
   if (opts.mediciones && opts.mediciones.length > 0) drawMeasurementLabels(ctx, map, opts.mediciones);
 
-  // Cajetín de trazabilidad legal — encima de la barra de escala para no
-  // robarnos el bottom-left tradicional. El ancho se adapta al contenido.
-  // Si el solape (o el tope) dejó nombres fuera, el anexo lo dice: al alejarse
-  // para incluir los comparables, los lotes chicos pierden su etiqueta.
-  const metadata = [...(opts.metadata ?? [])];
-  if (kml && kml.etiquetas.length < kml.enVista) {
-    metadata.push({
-      title: 'Etiquetas KML',
-      details: `Se muestran ${kml.etiquetas.length} de ${kml.enVista} nombres en esta escala`,
-    });
-  }
-  if (metadata.length > 0) drawMetadataCard(ctx, metadata, canvas);
-
-  drawScaleBar(ctx, map, { x: margin, y: canvas.height - margin - 6 });
-
   const baseAttribution = getBasemap(opts.basemap ?? DEFAULT_BASEMAP_ID).attributionText;
   const atts: string[] = baseAttribution ? [baseAttribution] : [];
   if (opts.showProtected) atts.push(ATTRIBUTION_PROTECTED);
@@ -931,7 +926,26 @@ function drawFrame(
   if (opts.showNdviVisual) atts.push(NDVI_VISUAL_ATTRIBUTION);
   if (opts.showRelieve) atts.push('Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014, © Airbus DS 2014-2018 · COPERNICUS, EU/ESA');
   if (opts.showPaisaje) atts.push(PAISAJES_ATTRIBUTION);
-  drawAttributionStrip(ctx, atts);
+  const extraAtribucion = drawAttributionStrip(ctx, atts);
+
+  // Cajetín de trazabilidad legal — encima de la barra de escala para no
+  // robarnos el bottom-left tradicional. El ancho se adapta al contenido.
+  // Si el solape (o el tope) dejó nombres fuera, el anexo lo dice: al alejarse
+  // para incluir los comparables, los lotes chicos pierden su etiqueta.
+  const metadata = [...(opts.metadata ?? [])];
+  if (kml && kml.etiquetas.length < kml.enVista) {
+    metadata.push({
+      title: 'Etiquetas KML',
+      details: `Se muestran ${kml.etiquetas.length} de ${kml.enVista} nombres en esta escala`,
+    });
+  }
+  // Con varias líneas de fuentes, cajetín y escala suben lo que creció el strip.
+  ctx.save();
+  ctx.translate(0, -extraAtribucion);
+  if (metadata.length > 0) drawMetadataCard(ctx, metadata, canvas);
+
+  drawScaleBar(ctx, map, { x: margin, y: canvas.height - margin - 6 });
+  ctx.restore();
 }
 
 /* ---------- API pública ---------- */

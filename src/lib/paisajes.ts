@@ -8,14 +8,13 @@
  * los bordes del recuadro). Funciones puras, sin Leaflet.
  */
 import { utmToLonLat } from '@/lib/coordenadas';
+import type { DatosCorredor } from '@/lib/corredor';
 import { leerNieve, pct, type CuadroNieve, type DatosNieve } from '@/lib/nieve';
 
-export interface Paisaje {
+interface PaisajeBase {
   id: string;
   titulo: string;
   lugar: string;
-  /** Qué mide el porcentaje de cada cuadro. */
-  medida: string;
   datosUrl: string;
   pagina: string;
   miniatura: string;
@@ -24,8 +23,23 @@ export interface Paisaje {
   zona: number;
 }
 
+export interface PaisajeNieve extends PaisajeBase {
+  tipo: 'nieve';
+  /** Qué mide el porcentaje de cada cuadro. */
+  medida: string;
+}
+
+export interface PaisajeCorredor extends PaisajeBase {
+  tipo: 'corredor';
+  /** Imagen fija del popup: este caso no tiene cuadros anuales. */
+  vista: string;
+}
+
+export type Paisaje = PaisajeNieve | PaisajeCorredor;
+
 export const PAISAJES: readonly Paisaje[] = [
   {
+    tipo: 'nieve',
     id: 'mapocho-nieve',
     titulo: '¿Cuánta nieve cubría la cuenca alta?',
     lugar: 'Cuenca alta del Mapocho',
@@ -34,6 +48,18 @@ export const PAISAJES: readonly Paisaje[] = [
     pagina: '/ecoinformatica/mapocho',
     miniatura: '/data/mapocho/miniatura.webp',
     recuadro: [376000, 6316960, 390960, 6336960],
+    zona: 19,
+  },
+  {
+    tipo: 'corredor',
+    id: 'mapocho-humedal',
+    titulo: '¿Dónde se corta el corredor verde del Mapocho?',
+    lugar: 'Corredor verde del Mapocho',
+    datosUrl: '/data/mapocho-humedal.json',
+    pagina: '/ecoinformatica/mapocho/humedal',
+    miniatura: '/data/mapocho/humedal-miniatura.webp',
+    vista: '/data/mapocho/humedal-vista.webp',
+    recuadro: [325000, 6282600, 370600, 6308200],
     zona: 19,
   },
 ];
@@ -114,7 +140,7 @@ const larga = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'long', 
 export const fechaLarga = (fecha: string): string => larga.format(Date.parse(fecha));
 
 /** Entrada del cajetín del PNG: sin la fecha, la imagen exportada engaña. */
-export const paisajeMetadata = (p: Paisaje, c: CuadroNieve) => ({
+export const paisajeMetadata = (p: PaisajeNieve, c: CuadroNieve) => ({
   title: `Paisajes en el tiempo: ${p.lugar}`,
   details:
     `Imagen Sentinel-2 del ${fechaLarga(c.fecha)}, color real; ${pct(c.nieve)} ${p.medida}\n` +
@@ -123,18 +149,24 @@ export const paisajeMetadata = (p: Paisaje, c: CuadroNieve) => ({
   shape: 'square' as const,
 });
 
-const enCache = new Map<string, Promise<DatosNieve>>();
+const enCache = new Map<string, Promise<unknown>>();
 
 /** Datos del caso, una sola descarga por sesión; una falla no queda guardada. */
-export function cargarPaisaje(url: string): Promise<DatosNieve> {
+function cargarJson(url: string): Promise<unknown> {
   let datos = enCache.get(url);
   if (!datos) {
-    datos = fetch(url).then(async (r) => {
+    datos = fetch(url).then((r) => {
       if (!r.ok) throw new Error(String(r.status));
-      return leerNieve(await r.json());
+      return r.json() as Promise<unknown>;
     });
     datos.catch(() => enCache.delete(url));
     enCache.set(url, datos);
   }
   return datos;
 }
+
+export const cargarPaisaje = (url: string): Promise<DatosNieve> =>
+  cargarJson(url).then((json) => leerNieve(json as Parameters<typeof leerNieve>[0]));
+
+export const cargarCorredor = (url: string): Promise<DatosCorredor> =>
+  cargarJson(url) as Promise<DatosCorredor>;
