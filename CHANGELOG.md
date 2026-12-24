@@ -67,6 +67,9 @@ versionado.
 
 ### Cambiado
 
+- **Pantalla de carga renovada**: una sola tarjeta con el contador en grande, la barra de bloques, el porcentaje y la
+  fuente. El botón para explorar el mapa mientras carga queda dentro, con fondo propio: antes era letra chica sobre el
+  mapa y casi no se leía.
 - **Panel de capas por tema y sin la pestaña «Activas».** El catálogo se agrupa por lo que muestra
   (Planificación territorial, Límites y predios, Medio ambiente, Suelo y agro, Infraestructura e hidrografía)
   y no por cómo se sirve: «Límite urbano», «Zonificación PRC» y «Planes intercomunales» quedan juntas. Al

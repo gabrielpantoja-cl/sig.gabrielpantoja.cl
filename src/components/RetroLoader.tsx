@@ -2,14 +2,10 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-const BAR_BLOCKS = 24;
-const FILL_CHAR = '▓';
-const EMPTY_CHAR = '░';
-/** Caracteres reservados para el contador de transacciones («000.000»). */
-const COUNTER_MIN_CHARS = 7;
+const BLOQUES = Array.from({ length: 28 }, (_, i) => i);
 
 /**
- * Pantalla de carga retro controlada por progreso REAL (0–100), no por un
+ * Pantalla de carga (la barra de bloques es su firma retro) controlada por progreso REAL (0–100), no por un
  * temporizador. El padre reporta el avance (descarga del dataset + render de
  * marcadores) y este componente solo suaviza el movimiento de la barra con un
  * acercamiento exponencial. Mientras `done` sea false la barra nunca pasa de
@@ -27,9 +23,9 @@ export function RetroLoader({
   progress: number;
   done: boolean;
   /**
-   * Total de transacciones del conjunto (de `/api/dataset`). Si se conoce, al
-   * final de la barra corre un contador de 1 hasta el total, atado al mismo
-   * avance que la barra: llega al total justo cuando la barra llega al 100%.
+   * Total de transacciones del conjunto (de `/api/dataset`). Si se conoce, el
+   * contador corre de 1 hasta el total, atado al mismo avance que la barra:
+   * llega al total justo cuando la barra llega al 100%.
    */
   total?: number | null;
   /** El usuario eligió explorar mientras carga: el loader se desvanece ya. */
@@ -105,18 +101,8 @@ export function RetroLoader({
   if (gone) return null;
 
   const percent = Math.floor(shown);
-  const filled = Math.round((percent / 100) * BAR_BLOCKS);
-  const empty = BAR_BLOCKS - filled;
-  const bar = FILL_CHAR.repeat(filled) + EMPTY_CHAR.repeat(empty);
   const hasTotal = total != null && total > 0;
   const counted = hasTotal ? Math.max(1, Math.round((total * shown) / 100)) : 0;
-  const counterText = hasTotal ? counted.toLocaleString('es-CL') : '';
-  // Ranura de ancho FIJO para el contador, reservada desde el primer frame
-  // (antes de conocer el total) para que el recuadro nunca cambie de tamaño.
-  // Mínimo 7 caracteres = «000.000»: cubre hasta 999.999 transacciones. El
-  // span no hereda letter-spacing; con él, 7ch quedaba corto apenas el número
-  // pasaba a 7 caracteres (99.999 → 100.000) y el recuadro se ensanchaba.
-  const counterChars = Math.max(COUNTER_MIN_CHARS, hasTotal ? total.toLocaleString('es-CL').length : 0);
 
   // Cubre TODA la pantalla (cabecera incluida): una viñeta que desenfoca y
   // oscurece los bordes y deja nítido el centro, donde está la barra. La página
@@ -124,10 +110,7 @@ export function RetroLoader({
   // invita a escribir o tocar antes de tiempo.
   return (
     <div
-      className="sig-loader fixed inset-0 z-(--z-loader) flex flex-col items-center justify-center gap-3"
-      role="status"
-      aria-live="polite"
-      aria-label={`Cargando transacciones: ${percent} %`}
+      className="sig-loader fixed inset-0 z-(--z-loader) flex items-center justify-center p-4"
       style={{
         opacity: fading ? 0 : 1,
         transition: fading ? 'opacity 0.45s ease-out' : undefined,
@@ -135,64 +118,60 @@ export function RetroLoader({
     >
       <div className="sig-loader-blur" aria-hidden="true" />
       <div className="sig-loader-dim" aria-hidden="true" />
-      <div
-        className="relative"
-        style={{
-          fontFamily: 'var(--font-geist-mono, monospace)',
-          color: 'hsl(153 28% 30%)',
-          border: '2px solid hsl(153 28% 30%)',
-          background: 'color-mix(in srgb, var(--background) 92%, transparent)',
-          padding: '1.5rem 2rem',
-          minWidth: 'min(22rem, calc(100vw - 2rem))',
-          userSelect: 'none',
-        }}
+      <section
+        aria-labelledby="sig-loader-titulo"
+        className="relative w-full max-w-sm overflow-hidden rounded-xl border border-border bg-background text-foreground shadow-2xl"
       >
-        <div style={{ fontSize: '0.65rem', letterSpacing: '0.2em', marginBottom: '0.75rem', opacity: 0.7 }}>
-          SIG · SUELO · CBR
-        </div>
-        <div style={{ fontSize: '0.8rem', letterSpacing: '0.12em', marginBottom: '1rem' }}>
-          CARGANDO TRANSACCIONES...
-        </div>
-        <div
-          style={{
-            fontSize: '0.85rem',
-            letterSpacing: '0.05em',
-            marginBottom: '0.5rem',
-            display: 'flex',
-            alignItems: 'baseline',
-            gap: '0.6rem',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          <span>[{bar}]</span>
-          <span
-            aria-hidden="true"
-            style={{
-              width: `${counterChars}ch`,
-              flexShrink: 0,
-              letterSpacing: 0,
-              textAlign: 'right',
-              fontVariantNumeric: 'tabular-nums',
-              color: 'hsl(153 40% 42%)',
-            }}
+        <div className="p-6">
+          <p className="font-mono text-xs tracking-[0.18em] text-primary uppercase">SIG de suelo</p>
+          <h2 id="sig-loader-titulo" role="status" className="mt-1.5 text-base font-medium">
+            Cargando compraventas de suelo
+          </h2>
+
+          {/* Cifras tabulares y alto fijo: el recuadro no cambia de tamaño al
+              conocerse el total ni al sumar un dígito. */}
+          <div className="mt-5 flex h-10 items-end justify-between gap-3 font-mono tabular-nums" aria-hidden="true">
+            <span className="text-4xl leading-none font-semibold tracking-tight">
+              {hasTotal ? counted.toLocaleString('es-CL') : ''}
+            </span>
+            <span className="text-sm leading-none text-muted-foreground">{percent} %</span>
+          </div>
+
+          <div
+            role="progressbar"
+            aria-labelledby="sig-loader-titulo"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={percent}
+            className="mt-3 flex h-3 gap-[3px]"
           >
-            {counterText}
-          </span>
+            {BLOQUES.map((i) => (
+              <span
+                key={i}
+                className={`flex-1 rounded-[1px] transition-colors duration-200 ${
+                  shown >= ((i + 1) / BLOQUES.length) * 100 - 0.01 ? 'bg-primary' : 'bg-foreground/12'
+                }`}
+              />
+            ))}
+          </div>
+
+          <p className="mt-3 text-xs text-balance text-muted-foreground">
+            Registros públicos del SII y de los Conservadores de Bienes Raíces
+          </p>
         </div>
-        <div style={{ fontSize: '0.65rem', opacity: 0.55, letterSpacing: '0.08em' }}>
-          {percent}% · CONSERVADORES DE BIENES RAÍCES
-        </div>
-      </div>
-      {onSkip && !fading && (
-        <button
-          type="button"
-          onClick={onSkip}
-          className="relative rounded px-2 py-1 text-xs underline decoration-dotted underline-offset-4 opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-          style={{ fontFamily: 'var(--font-geist-mono, monospace)', color: 'hsl(153 28% 38%)' }}
-        >
-          Saltar y explorar el mapa mientras carga →
-        </button>
-      )}
+
+        {onSkip && (
+          <button
+            type="button"
+            onClick={onSkip}
+            disabled={fading}
+            className="flex min-h-12 w-full items-center justify-center gap-2 border-t border-border bg-secondary px-6 py-3 text-sm font-medium text-secondary-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+          >
+            Explorar el mapa mientras carga
+            <span aria-hidden="true">→</span>
+          </button>
+        )}
+      </section>
     </div>
   );
 }
