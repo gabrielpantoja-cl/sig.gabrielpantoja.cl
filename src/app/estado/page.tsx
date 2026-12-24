@@ -70,7 +70,7 @@ const SERVICIO: Record<Exclude<FuenteServicio, 'desconocida'>, {
 }> = {
   principal: { base: 'Base principal', ficha: 'Disponible', fichaOk: true },
   respaldo: {
-    base: 'Copia de respaldo (hasta 1 día de atraso)',
+    base: 'Copia de respaldo (puede estar incompleta)',
     ficha: 'Parcial: sin comuna, límite urbano ni áreas protegidas',
     fichaOk: false,
   },
@@ -152,10 +152,14 @@ export default async function EstadoPage() {
               Funcionando con la copia de respaldo
             </p>
             <p className="mt-1 opacity-80">
-              La base principal no está respondiendo. El mapa muestra la copia verificada, con
-              hasta un día de atraso. La ficha del predio funciona en parte: calcula superficie,
-              comparables y relieve, pero no comuna, límite urbano ni áreas protegidas. El resto
-              de las capas funciona con normalidad.
+              La base principal no está respondiendo. Las estadísticas, los filtros, el mapa de
+              calor y los comparables salen de la última copia
+              {ultimaOk?.referenciales != null &&
+                `, que tiene ${fmtNumero.format(ultimaOk.referenciales)} transacciones`}
+              . Puede tener menos registros que la base principal: no cites sus totales ni sus
+              medianas mientras dure este aviso. La ficha del predio funciona en parte: calcula
+              superficie, comparables y relieve, pero no comuna, límite urbano ni áreas protegidas.
+              El resto de las capas funciona con normalidad.
             </p>
             {servicioDesde && (
               <p className="mt-1 text-xs opacity-60">
