@@ -23,6 +23,12 @@ versionado.
 
 ## No publicado
 
+### Privacidad
+
+- **Descarga de compraventas en pausa.** Se retiran los botones CSV y GeoJSON de los filtros y `/api/export`
+  responde 503 (`UNAVAILABLE`) mientras se define cómo anonimizar el archivo. Sale sin aviso previo por la excepción
+  de privacidad de `docs/api-contrato.md` § 5. El mapa, los filtros y las estadísticas no cambian.
+
 ### Añadido
 
 - **Los lotes de un KML se leen en el mapa.** El nombre de cada pin aparece a su lado, como en Google Earth, y por

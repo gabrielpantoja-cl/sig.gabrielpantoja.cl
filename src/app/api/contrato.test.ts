@@ -14,6 +14,9 @@ import { parse } from 'yaml';
 
 const query = vi.fn();
 vi.mock('@/lib/neon', () => ({ getSql: () => ({ query }) }));
+// El contrato de /api/export se sigue probando aunque la descarga esté en pausa.
+const descargas = vi.hoisted(() => ({ DESCARGAS_PAUSADAS: false }));
+vi.mock('@/lib/descargas', () => descargas);
 
 const spec = parse(readFileSync(new URL('../../../docs/openapi.yaml', import.meta.url), 'utf8'));
 const ajv = new Ajv({ allErrors: true, unknownFormats: 'ignore' });
@@ -113,6 +116,21 @@ describe('contrato de /api/* contra docs/openapi.yaml', () => {
       expect(res.headers.get('X-Attribution')).toMatch(/^Elaboracion propia a partir de registros publicos [\x20-\x7E]+$/);
     }
     expect(fc.fuente).toMatch(/^Elaboración propia/);
+  });
+
+  it.each(['csv', 'geojson'])('/api/export en pausa → 503 sin consultar la base (%s)', async (format) => {
+    descargas.DESCARGAS_PAUSADAS = true;
+    try {
+      const res = await exporta(request(`/api/export?format=${format}&comuna=Valdivia`));
+      expect(res.status).toBe(503);
+      expect(res.headers.get('Cache-Control')).toBe('no-store');
+      const body = await res.json();
+      validar('Error', body);
+      expect(body.error.code).toBe('UNAVAILABLE');
+      expect(query).not.toHaveBeenCalled();
+    } finally {
+      descargas.DESCARGAS_PAUSADAS = false;
+    }
   });
 
   it('/api/hexbins → Hexbins', async () => {

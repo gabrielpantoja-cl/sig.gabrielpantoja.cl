@@ -202,7 +202,8 @@ export function FilterFields({
   setSupMax: (v: string) => void;
   destinos: string[];
   setDestinos: (v: string[]) => void;
-  exportHref: (format: 'csv' | 'geojson') => string;
+  /** Sin él (descargas en pausa, `lib/descargas.ts`) no se muestran los botones. */
+  exportHref?: (format: 'csv' | 'geojson') => string;
   /** Qué trae la descarga sin filtros (conjunto completo o tope de filas). */
   exportNote?: string | null;
   /** Filtros activos (mismo conteo que el distintivo del botón «Filtros»). */
@@ -350,23 +351,25 @@ export function FilterFields({
         onChange={setDestinos}
       />
 
-      <div className="flex items-center gap-2 border-t border-border pt-3 ">
-        <span className="text-xs opacity-60">Exportar:</span>
-        <a
-          href={exportHref('csv')}
-          onClick={() => track('export_data', { format: 'csv' })}
-          className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-accent  "
-        >
-          CSV
-        </a>
-        <a
-          href={exportHref('geojson')}
-          onClick={() => track('export_data', { format: 'geojson' })}
-          className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-accent  "
-        >
-          GeoJSON
-        </a>
-      </div>
+      {exportHref && (
+        <div className="flex items-center gap-2 border-t border-border pt-3 ">
+          <span className="text-xs opacity-60">Exportar:</span>
+          <a
+            href={exportHref('csv')}
+            onClick={() => track('export_data', { format: 'csv' })}
+            className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-accent  "
+          >
+            CSV
+          </a>
+          <a
+            href={exportHref('geojson')}
+            onClick={() => track('export_data', { format: 'geojson' })}
+            className="rounded-md border border-border px-3 py-1.5 text-sm hover:bg-accent  "
+          >
+            GeoJSON
+          </a>
+        </div>
+      )}
       {exportNote && <p className="-mt-1 text-xs opacity-60">{exportNote}</p>}
     </div>
   );

@@ -17,7 +17,7 @@ export const metadata: Metadata = {
     'Finalidad, alcance y límites de los datos del SIG de suelo, cómo pedir la corrección o el retiro de un registro y condiciones de uso de la API y las descargas.',
 };
 
-const FECHA = '6 de diciembre de 2026';
+const FECHA = '24 de diciembre de 2026';
 const CORREO = 'peritajes@gabrielpantoja.cl';
 
 const link =
@@ -177,8 +177,8 @@ export default function TerminosPage() {
           </li>
           <li>
             <strong>Uso razonable de la API.</strong> Respeta el límite de consultas (60 por minuto
-            por dirección IP) y no intentes eludirlo. Para el conjunto completo usa las descargas,
-            no consultas repetidas.
+            por dirección IP) y no intentes eludirlo. La descarga del conjunto está en pausa
+            mientras se revisa su anonimización: no la reemplaces con consultas repetidas.
           </li>
           <li>
             <strong>Sin uso comercial.</strong> Se prohíbe el uso comercial de los datos, su

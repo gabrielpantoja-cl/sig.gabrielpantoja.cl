@@ -12,7 +12,7 @@ water, vegetation, soils and planning.
 
 ## What it does
 
-- **Transactions:** filters, statistics, a $/m² heat map, and CSV or GeoJSON export.
+- **Transactions:** filters, statistics and a $/m² heat map.
 - **Point query:** one click shows what the queryable active layers know about a place.
 - **Your own KML/KMZ:** read in the browser, with lot numbers on the map; the file is never uploaded.
 - **Parcel report:** area, slope, urban limit, protected areas and nearby comparables, with a PDF

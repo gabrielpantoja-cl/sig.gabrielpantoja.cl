@@ -66,7 +66,7 @@ export const RATE_LIMIT_SERVICE = 'sig.gabrielpantoja.cl';
  * `code: RATE_LIMITED` keeps it from blaming CIREN/MMA/CONAF, and the header
  * tells it when to retry on its own.
  */
-export type ApiErrorCode = 'BAD_REQUEST' | 'FORBIDDEN' | 'RATE_LIMITED' | 'INTERNAL';
+export type ApiErrorCode = 'BAD_REQUEST' | 'FORBIDDEN' | 'RATE_LIMITED' | 'INTERNAL' | 'UNAVAILABLE';
 
 /**
  * Error del contrato público: `{ error: { code, message, service, operation } }`.

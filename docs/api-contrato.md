@@ -52,6 +52,11 @@ Errores: 400 (`hexbins`), 403 (origen no permitido en producción), 429
 `message` es genérico, sin parámetros ni filas. `points` y `export` añaden la
 cabecera `X-Truncated`.
 
+**`/api/export` en pausa (2026-12-24).** Por la excepción de privacidad de § 5,
+responde 503 `UNAVAILABLE` y la interfaz no ofrece la descarga mientras se
+define la anonimización del archivo. Interruptor: `src/lib/descargas.ts`. La
+forma de la respuesta 200 sigue en el contrato y en sus tests.
+
 ## 3. Hallazgos
 
 Cada uno es un cambio incompatible si se corrige después de la 1.0.0. En `0.x`

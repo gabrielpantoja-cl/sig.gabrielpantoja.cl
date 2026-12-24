@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     'Qué datos trata el SIG de suelo, con qué fin y base legal, a quién se comunican, cómo se protegen y cómo ejercer tus derechos (Ley 19.628 modificada por la Ley 21.719).',
 };
 
-const FECHA = '6 de diciembre de 2026';
+const FECHA = '24 de diciembre de 2026';
 const CORREO = 'peritajes@gabrielpantoja.cl';
 
 const link =
@@ -199,7 +199,8 @@ export default function PrivacidadPage() {
         <ul className="list-disc space-y-1 pl-5">
           <li>
             <strong>Público general:</strong> las transacciones, con los campos de la sección 2 a),
-            se muestran en el mapa y pueden descargarse en CSV o GeoJSON. Los datos de analítica y lo
+            se muestran en el mapa y se consultan por la API. La descarga en CSV o GeoJSON está en
+            pausa mientras se revisa su anonimización. Los datos de analítica y lo
             que tú ingresas no se publican.
           </li>
           <li>
@@ -210,8 +211,7 @@ export default function PrivacidadPage() {
             consultas de capas (reciben la zona del mapa o el ROL consultado, no tu identidad).
           </li>
           <li>
-            <strong>Cloudflare (R2):</strong> sirve los archivos de datos que se descargan (el
-            conjunto que carga el mapa y las descargas completas). Para entregarlos y mitigar
+            <strong>Cloudflare (R2):</strong> sirve los archivos de datos que carga el mapa. Para entregarlos y mitigar
             abusos, procesa en su red metadatos técnicos de la conexión: dirección IP,{' '}
             <code>User-Agent</code> y cabeceras HTTP.
           </li>

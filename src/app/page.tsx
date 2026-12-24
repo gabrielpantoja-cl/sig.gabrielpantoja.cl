@@ -57,6 +57,7 @@ import { extensionRobusta } from '@/lib/encuadre';
 import { withDataset } from '@/lib/dataset';
 import { useCbrData } from '@/hooks/useCbrData';
 import { useFullExport } from '@/hooks/useFullExport';
+import { DESCARGAS_PAUSADAS } from '@/lib/descargas';
 import { useCloseOnBack } from '@/hooks/useCloseOnBack';
 import { useKmlLayers } from '@/hooks/useKmlLayers';
 import { useFileDrop } from '@/hooks/useFileDrop';
@@ -804,7 +805,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
   }, [debouncedQs]);
   // Sin filtros, la descarga es el archivo completo publicado junto al de
   // puntos: /api/export corta en 120.000 filas y el conjunto las supera.
-  const fullExport = useFullExport();
+  const fullExport = useFullExport(!DESCARGAS_PAUSADAS);
   // El token del conjunto va también en la descarga: así el CSV/GeoJSON
   // corresponde exactamente a lo que el usuario tiene en pantalla, aunque
   // alguna capa de caché decidiera guardar esta respuesta.
@@ -862,8 +863,8 @@ function SigApp({ initial }: { initial: PermalinkState }) {
       setSupMax={setSupMax}
       destinos={destinos}
       setDestinos={setDestinos}
-      exportHref={exportHref}
-      exportNote={exportNote}
+      exportHref={DESCARGAS_PAUSADAS ? undefined : exportHref}
+      exportNote={DESCARGAS_PAUSADAS ? null : exportNote}
       activeCount={activeFilters}
       onClear={clearFilters}
     />

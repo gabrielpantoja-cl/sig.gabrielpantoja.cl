@@ -1,6 +1,7 @@
 import { enforce, corsHeaders, apiError } from '@/lib/security';
 import { buildFilters } from '@/lib/filters';
 import { getSql } from '@/lib/neon';
+import { DESCARGAS_PAUSADAS } from '@/lib/descargas';
 import { FUENTE_TRANSACCIONES, FUENTE_TRANSACCIONES_ASCII, LINK_TERMINOS } from '@/lib/fuente-datos';
 
 /**
@@ -13,6 +14,8 @@ import { FUENTE_TRANSACCIONES, FUENTE_TRANSACCIONES_ASCII, LINK_TERMINOS } from 
  *
  * Same 15 fields, same filters as /api/points — no PII ever. `X-Truncated: true`
  * when the set exceeded MAX_ROWS and was cut (narrow the filters).
+ *
+ * While `DESCARGAS_PAUSADAS` is on it answers 503 and never queries the database.
  */
 
 const MAX_ROWS = 120000;
@@ -42,6 +45,12 @@ export async function GET(req: Request) {
   const blocked = enforce(req);
   if (blocked) return blocked;
   const headers = corsHeaders(req);
+  if (DESCARGAS_PAUSADAS) {
+    return apiError(503, 'UNAVAILABLE', 'Downloads are paused', 'export', {
+      ...headers,
+      'Cache-Control': 'no-store',
+    });
+  }
 
   try {
     const { searchParams } = new URL(req.url);

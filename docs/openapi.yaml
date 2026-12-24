@@ -145,13 +145,8 @@ paths:
         formato. GeoJSON: `FeatureCollection` de `Point`, con `lat`/`lng` como
         coordenadas y los otros 13 campos como propiedades. Máximo 120.000 filas.
 
-        **Conjunto completo:** sin filtros el conjunto supera ese tope. Se
-        publica una vez al día como archivo estático en
-        `https://datos.gabrielpantoja.cl/sig/`: `manifest.json` nombra
-        `referenciales-<token>.csv.gz` y `referenciales-<token>.geojson.gz`
-        (campos `csv` y `geojson`), mismo formato que esta ruta, servidos con
-        `Content-Encoding: gzip` (`curl --compressed`). Pueden ir hasta un día
-        detrás de la base.
+        **En pausa desde el 2026-12-24** mientras se revisa la anonimización del
+        archivo: responde 503 con `code: UNAVAILABLE`.
       parameters:
         - name: format
           in: query
@@ -190,6 +185,7 @@ paths:
         '403': { $ref: '#/components/responses/Error' }
         '429': { $ref: '#/components/responses/RateLimited' }
         '500': { $ref: '#/components/responses/Error' }
+        '503': { $ref: '#/components/responses/Error' }
   /api/hexbins:
     get:
       tags: [Datos CBR]
@@ -379,7 +375,7 @@ components:
           type: object
           required: [code, message, service, operation]
           properties:
-            code: { type: string, enum: [BAD_REQUEST, FORBIDDEN, RATE_LIMITED, INTERNAL] }
+            code: { type: string, enum: [BAD_REQUEST, FORBIDDEN, RATE_LIMITED, INTERNAL, UNAVAILABLE] }
             message: { type: string }
             service: { type: string, example: sig.gabrielpantoja.cl }
             operation: { type: string }
