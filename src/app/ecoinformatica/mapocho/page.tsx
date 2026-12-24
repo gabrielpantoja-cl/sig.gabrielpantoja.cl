@@ -4,7 +4,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import CapituloNieve from '@/components/ecoinformatica/CapituloNieve';
 import VideoNieve from '@/components/ecoinformatica/VideoNieve';
-import { pct, type CuadroNieve, type PuntoNieve } from '@/lib/nieve';
+import { leerNieve, pct } from '@/lib/nieve';
+import { PAISAJES, paisajeEnMapa } from '@/lib/paisajes';
 
 /**
  * /ecoinformatica/mapocho — capítulo 1, la nieve. Página estática: los datos se
@@ -20,41 +21,10 @@ export const metadata: Metadata = {
     'Cuánta nieve cubre la cuenca alta del Mapocho cada año, medida con imágenes Sentinel-2: comparador de fechas, serie completa y datos descargables.',
 };
 
-interface Cuadro {
-  fecha: string;
-  nieveNdsi: number;
-  archivo: string;
-  width: number;
-  height: number;
-}
-
-interface Archivo {
-  serie: { fecha: string; nieveNdsi: number; valido: number; satelite: string; escenas: string[] }[];
-  cuadros: Cuadro[];
-  video: Cuadro[];
-}
-
-const aCuadro = (c: Cuadro): CuadroNieve => ({
-  anio: Number(c.fecha.slice(0, 4)),
-  fecha: c.fecha,
-  nieve: c.nieveNdsi,
-  src: `/data/${c.archivo}`,
-  width: c.width,
-  height: c.height,
-});
-
 export default async function MapochoPage() {
-  const datos = JSON.parse(
-    await readFile(join(process.cwd(), 'public', 'data', 'mapocho-nieve.json'), 'utf8'),
-  ) as Archivo;
-  const serie: PuntoNieve[] = datos.serie.map((p) => ({
-    fecha: p.fecha,
-    nieve: p.nieveNdsi,
-    valido: p.valido,
-    satelite: p.satelite,
-    escena: p.escenas.join('+'),
-  }));
-  const cuadros = datos.cuadros.map(aCuadro);
+  const { serie, cuadros, video } = leerNieve(
+    JSON.parse(await readFile(join(process.cwd(), 'public', 'data', 'mapocho-nieve.json'), 'utf8')),
+  );
   const ultimo = cuadros[cuadros.length - 1];
   const previos = cuadros.slice(0, -1);
   const mayorPrevio = previos.reduce((m, c) => (c.nieve > m.nieve ? c : m));
@@ -88,9 +58,17 @@ export default async function MapochoPage() {
           </>
         )}
       </p>
+      {/* `<a>` y no `Link`: al volver sin recargar, el mapa repone la última vista
+          de la sesión y se perdería el encuadre de este enlace. */}
+      <a
+        href={paisajeEnMapa(PAISAJES[0])}
+        className="mt-4 inline-block rounded-full border border-border px-4 py-2 text-sm hover:bg-accent"
+      >
+        Ver en el mapa
+      </a>
       </div>
 
-      <VideoNieve delAnio={datos.video.map(aCuadro)} noviembres={cuadros} serie={serie} />
+      <VideoNieve delAnio={video} noviembres={cuadros} serie={serie} />
 
       <div className={`${COLUMNA} pt-4 pb-10`}>
       <CapituloNieve serie={serie} cuadros={cuadros} />

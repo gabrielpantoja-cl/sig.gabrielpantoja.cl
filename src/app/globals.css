@@ -590,3 +590,29 @@ body {
     transform: translateY(2.5rem);
   }
 }
+
+/* Marcador de «Paisajes en el tiempo»: miniatura redonda con señal de video. */
+.paisaje-marcador img {
+  width: 48px;
+  height: 48px;
+  border: 2px solid #fff;
+  border-radius: 9999px;
+  box-shadow: 0 1px 5px rgb(0 0 0 / 0.45);
+}
+.paisaje-marcador span {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #fff;
+  border-radius: 9999px;
+  background: #171717;
+}
+.paisaje-marcador span::after {
+  content: '';
+  position: absolute;
+  inset: 4px 3px 4px 5.5px;
+  background: #fff;
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}

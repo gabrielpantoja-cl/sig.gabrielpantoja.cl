@@ -54,6 +54,7 @@ const THUMBS = {
   siiPredios: { capa: 'sii_predios', v: '-39.6,-72.33,12' },
   ndviVisual: { capa: 'ndvi_visual', v: '-34.42,-70.95,12' },
   relieve: { capa: 'relieve', v: '-33.4,-70.3,11' },
+  // `paisajes` la escribe build-mapocho.mjs: su marcador no se lee a este tamaño.
   bioclima: { capa: 'bioclima', v: '-36.5,-71.5,6' },
 };
 

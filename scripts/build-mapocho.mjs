@@ -223,6 +223,12 @@ async function main() {
   const video = await enParalelo(fechasDelAnio(serie, ANIO_VIDEO), 8, (p) =>
     cuadro(p, `mapocho/${ANIO_VIDEO}/${p.fecha}.webp`, 58));
   log(`${video.length} cuadros del video de ${ANIO_VIDEO}`);
+  // Marcador de la capa «Paisajes en el tiempo»: 2× los 44 px del ícono.
+  await sharp(join(OUT, cuadros[cuadros.length - 1].archivo)).resize(88, 88).webp({ quality: 78 })
+    .toFile(join(OUT, 'mapocho', 'miniatura.webp'));
+  // Miniatura de la capa en el catálogo: un cuadro con nieve y suelo a la vista.
+  await sharp(join(OUT, cuadros.find((c) => c.fecha.startsWith('2024')).archivo)).resize(112, 80)
+    .webp({ quality: 82 }).toFile(join(OUT, '..', 'layer-thumbs', 'paisajes.webp'));
   log(`${cuadros.length} cuadros: ${cuadros.map((c) => c.fecha).join(', ')}`);
 
   await writeFile(

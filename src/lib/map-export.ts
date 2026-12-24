@@ -48,6 +48,7 @@ import { etiquetaFont } from '@/lib/kml-etiquetas';
 import L from 'leaflet';
 import 'leaflet.markercluster';
 import { NDVI_VISUAL_ATTRIBUTION } from '@/lib/ndvi-visual';
+import { PAISAJES_ATTRIBUTION } from '@/lib/paisajes';
 import { FUENTE_TRANSACCIONES } from '@/lib/fuente-datos';
 import { cbrPinSvg, paintCbrRing } from '@/lib/cbr-points';
 import { formatoEscala } from '@/lib/medicion';
@@ -929,6 +930,7 @@ function drawFrame(
   else if (opts.showPoints) atts.push(ATTRIBUTION_TRANSACCIONES);
   if (opts.showNdviVisual) atts.push(NDVI_VISUAL_ATTRIBUTION);
   if (opts.showRelieve) atts.push('Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014, © Airbus DS 2014-2018 · COPERNICUS, EU/ESA');
+  if (opts.showPaisaje) atts.push(PAISAJES_ATTRIBUTION);
   drawAttributionStrip(ctx, atts);
 }
 
@@ -964,6 +966,8 @@ export type LayerExportFlags = {
   /** Relieve Copernicus: los píxeles entran solos (L.ImageOverlay); la
    *  bandera agrega el aviso obligatorio de la licencia. */
   showRelieve?: boolean;
+  /** Video de «Paisajes en el tiempo» en pantalla (lienzo del overlayPane). */
+  showPaisaje?: boolean;
 };
 
 /** Forma de la muestra (swatch) que precede al título en el cajetín. Cada

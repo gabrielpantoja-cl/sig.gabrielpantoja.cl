@@ -170,6 +170,13 @@ export const LAYER_CATALOG = [
         keywords: 'capa dinamica remota servicio arcgis bajo demanda',
         description: 'Raster continuo de vigor vegetal por viewport, Sentinel-2 L2A con máscara de nubes SCL; escala divergente',
       },
+      {
+        id: 'paisajes',
+        label: 'Paisajes en el tiempo',
+        summary: 'Sentinel-2 · videos del cambio',
+        keywords: 'video nieve glaciares mapocho satelite ecoinformatica historia estatica',
+        description: 'Casos con imágenes satelitales reales a lo largo de los años: video en el mapa, serie medida y datos descargables',
+      },
     ],
   },
   {

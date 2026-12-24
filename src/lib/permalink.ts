@@ -52,6 +52,7 @@ export const PERMALINK_LAYERS = [
   'sii_predios',
   'ndvi_visual',
   'relieve',
+  'paisajes',
 ] as const;
 
 export type PermalinkLayer = (typeof PERMALINK_LAYERS)[number];

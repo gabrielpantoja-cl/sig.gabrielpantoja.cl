@@ -31,10 +31,14 @@ versionado.
 
 ### Añadido
 
+- **Capa «Paisajes en el tiempo»** (Medio ambiente): un marcador por caso, con miniatura. Al tocarlo se ve el mismo mes
+  de cada año en un video corto y la fecha de la última imagen clara; «Ver en el mapa» reproduce 2026 sobre el terreno,
+  con barra de fechas, y se le pueden encender otras capas encima. El PNG exportado lleva la fecha del cuadro. Primer
+  caso: la nieve de la cuenca alta del Mapocho (Copernicus Sentinel-2).
 - **Página «¿Cuánta nieve cubría la cuenca alta?»** (`/ecoinformatica/mapocho`): video a pantalla fija que avanza
   solo por las 40 fechas despejadas de 2026 y por cada noviembre desde 2019, comparador con cortina de fines de
   noviembre, 2019 a 2026, y curva del año completo en 400 fechas despejadas de Sentinel-2, con CSV, método y límites
-  del dato. Aún no se enlaza desde el mapa. No consulta la base ni Copernicus al abrirse.
+  del dato. No consulta la base ni Copernicus al abrirse.
 - **Los lotes de un KML se leen en el mapa.** El nombre de cada pin aparece a su lado, como en Google Earth, y por
   defecto reducido al número del lote: «Lote 53-B (84 m²)» se ve «53-B». Los nombres que no identifican un solo lote
   («Lote 4 y 5», «Servidumbre Lote 4») se muestran completos. Un polígono con nombre se rotula si no tiene un pin
@@ -113,6 +117,9 @@ versionado.
 
 ### Corregido
 
+- **El PNG exportado ya no sale con el mapa base de otro lugar.** Desde el 2026-11-09 la rueda del ratón deja el zoom
+  en niveles intermedios, y con ellos el PNG pedía teselas que no correspondían: bajo las capas correctas aparecía otro
+  sitio, o un fondo vacío. El anexo PDF de la ficha no estaba afectado.
 - **El NDVI ya no deja grandes zonas en blanco**: las escenas del satélite
   Sentinel-2C no se reconocían, cada una contaba como una cuadrícula aparte y
   llenaban el cupo de la vista. En una vista de Santiago se pintaba el 13 % y

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type MutableRefObject } from 'react';
+import { createPortal } from 'react-dom';
 import L from 'leaflet';
 import 'leaflet.markercluster';
 import 'leaflet/dist/leaflet.css';
@@ -55,6 +56,10 @@ import { useHexbinLayer, type HexbinSamples } from '@/components/map/useHexbinLa
 import { useNdviVisualLayer } from '@/components/map/useNdviVisualLayer';
 import { useBioclimaLayer } from '@/components/map/useBioclimaLayer';
 import { useConservadoresLayer } from '@/components/map/useConservadoresLayer';
+import { usePaisajesLayer } from '@/components/map/usePaisajesLayer';
+import PaisajePopup from '@/components/map/PaisajePopup';
+import PaisajeReproductor, { type CuadroEnPantalla } from '@/components/map/PaisajeReproductor';
+import { paisajeMetadata } from '@/lib/paisajes';
 import type { ConservadoresStatus } from '@/lib/conservadores';
 import { useLocateControl } from '@/components/map/useLocateControl';
 import {
@@ -179,6 +184,7 @@ export default function MapView({
   showPropiedadesRurales = false,
   showNdviVisual = false,
   showRelieve = false,
+  showPaisajes = false,
   relieveModo = RELIEVE_DEFAULT_MODO,
   onRelieveStatus,
   showSiiPredios = false,
@@ -245,6 +251,8 @@ export default function MapView({
   showNdviVisual?: boolean;
   /** Relieve Copernicus GLO-30: PNG por viewport calculado en /api/relieve/export. */
   showRelieve?: boolean;
+  /** «Paisajes en el tiempo»: marcadores con video. */
+  showPaisajes?: boolean;
   relieveModo?: RelieveModo;
   onRelieveStatus?: (status: RemoteRasterStatus) => void;
   /** Deslindes prediales SII: PNG por viewport vía WMS del SII. */
@@ -339,6 +347,8 @@ export default function MapView({
   const iptPriRef = useRef<L.ImageOverlay | null>(null);
   const ndviVisualRef = useRef<L.ImageOverlay | null>(null);
   const relieveRef = useRef<L.ImageOverlay | null>(null);
+  const paisajeRef = useRef<L.SVGOverlay | null>(null);
+  const paisajeCuadroRef = useRef<CuadroEnPantalla | null>(null);
   const propiedadesRuralesRef = useRef<L.ImageOverlay | null>(null);
   const siiPrediosRef = useRef<L.ImageOverlay | null>(null);
   const propiedadRuralHighlightRef = useRef<L.GeoJSON | null>(null);
@@ -451,6 +461,15 @@ export default function MapView({
       const map = mapRef.current;
       if (!map) return null;
       let incompleta = false;
+      // El video entra al cajetín, con la fecha del cuadro, solo si se ve en la
+      // captura: el anexo PDF mueve el mapa a otro lugar.
+      const conPaisaje = () => {
+        const enPantalla = paisajeCuadroRef.current;
+        const capa = paisajeRef.current;
+        return enPantalla && capa && map.getBounds().intersects(capa.getBounds())
+          ? [paisajeMetadata(enPantalla.paisaje, enPantalla.cuadro)]
+          : [];
+      };
       const capturar = () => exportMapToPng(map, {
         onTimeout: () => {
           incompleta = true;
@@ -476,7 +495,8 @@ export default function MapView({
         showHexbins,
         basemap,
         cluster: clusterRef.current,
-        metadata: args?.metadata,
+        showPaisaje: conPaisaje().length > 0,
+        metadata: [...(args?.metadata ?? []), ...conPaisaje()],
         mediciones: measureFixedRef.current,
         kmlEtiquetas: kmlEtiquetasRef.current,
       });
@@ -531,6 +551,9 @@ export default function MapView({
     // El relieve va ENCIMA del NDVI y del bioclima: el sombreado es casi todo
     // transparente y sombrea esas superficies en vez de taparlas. Se hunde
     // antes que ellas, así queda bioclima | ndvi | relieve | comunas | resto.
+    // El video de un paisaje, sobre las superficies de contexto y bajo todo
+    // vector: los límites y ríos encendidos se leen encima de la imagen.
+    paisajeRef.current?.bringToBack();
     relieveRef.current?.bringToBack();
     ndviVisualRef.current?.bringToBack();
     // Bioclima queda por debajo incluso de comunas: es una superficie continua
@@ -1224,6 +1247,8 @@ export default function MapView({
     onStatusRef: onConservadoresStatusRef, reorderOverlays,
   });
 
+  const paisajes = usePaisajesLayer({ mapRef, show: showPaisajes });
+
   useHexbinLayer({ mapRef, hexbinsRef, hexbinSamplesRef, showHexbins, hexbinDestino, hexbinMinN, hexbinUnidad, hexbinFiltersQs, hexbinRamp, onHexbinStatusRef, reorderOverlays });
 
   // Capas remotas pedidas como UNA imagen por vista a un proxy ArcGIS. Mismo
@@ -1545,6 +1570,25 @@ export default function MapView({
         >
           {teselas.aviso}
         </div>
+      )}
+      {paisajes.popup && createPortal(
+        <PaisajePopup
+          paisaje={paisajes.popup.paisaje}
+          onListo={paisajes.popup.ajustar}
+          onReproducir={() => paisajes.popup && paisajes.reproducir(paisajes.popup.paisaje)}
+        />,
+        paisajes.popup.nodo,
+      )}
+      {paisajes.activo && (
+        <PaisajeReproductor
+          key={paisajes.activo.id}
+          paisaje={paisajes.activo}
+          mapRef={mapRef}
+          overlayRef={paisajeRef}
+          cuadroRef={paisajeCuadroRef}
+          reorderOverlays={reorderOverlays}
+          onCerrar={paisajes.cerrar}
+        />
       )}
     </>
   );

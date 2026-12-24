@@ -24,6 +24,50 @@ export interface CuadroNieve {
   height: number;
 }
 
+interface CuadroJson {
+  fecha: string;
+  nieveNdsi: number;
+  archivo: string;
+  width: number;
+  height: number;
+}
+
+/** `public/data/mapocho-nieve.json` tal como lo escribe el script. */
+export interface ArchivoNieve {
+  serie: { fecha: string; nieveNdsi: number; valido: number; satelite: string; escenas: string[] }[];
+  cuadros: CuadroJson[];
+  video: CuadroJson[];
+}
+
+export interface DatosNieve {
+  serie: PuntoNieve[];
+  /** Un cuadro por año, a fines de noviembre. */
+  cuadros: CuadroNieve[];
+  /** Todas las fechas despejadas del último año. */
+  video: CuadroNieve[];
+}
+
+const aCuadro = (c: CuadroJson): CuadroNieve => ({
+  anio: Number(c.fecha.slice(0, 4)),
+  fecha: c.fecha,
+  nieve: c.nieveNdsi,
+  src: `/data/${c.archivo}`,
+  width: c.width,
+  height: c.height,
+});
+
+export const leerNieve = (datos: ArchivoNieve): DatosNieve => ({
+  serie: datos.serie.map((p) => ({
+    fecha: p.fecha,
+    nieve: p.nieveNdsi,
+    valido: p.valido,
+    satelite: p.satelite,
+    escena: p.escenas.join('+'),
+  })),
+  cuadros: datos.cuadros.map(aCuadro),
+  video: datos.video.map(aCuadro),
+});
+
 /** Sobre estos días sin fecha clara la línea se corta: no se inventa el tramo. */
 export const MAX_DIAS_SIN_DATO = 45;
 

@@ -2,7 +2,10 @@
 
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useEnVista } from '@/hooks/useEnVista';
+import { useImagenes } from '@/hooks/useImagenes';
+import { useLienzoFundido } from '@/hooks/useLienzoFundido';
 import { useMenosMovimiento } from '@/hooks/useMenosMovimiento';
+import { useReloj } from '@/hooks/useReloj';
 import { diaDelAnio, estadoVideo, pct, porAnio, trazado, type CuadroNieve, type PuntoNieve } from '@/lib/nieve';
 
 type Modo = 'anio' | 'noviembres';
@@ -11,8 +14,6 @@ const SEGUNDOS_ANIO = 26;
 const SEGUNDOS_POR_NOVIEMBRE = 1.6;
 /** Pausa en el último cuadro antes de pasar al otro recorrido. */
 const SEGUNDOS_FINAL = 3.5;
-const FUNDIDO_MS = 220;
-const DESCARGAS = 4;
 
 const W = 480;
 const H = 150;
@@ -21,35 +22,6 @@ const eje = (dia: number) => (dia / 364) * W;
 const alto = (nieve: number) => 6 + (1 - nieve / 100) * (BASE - 6);
 
 const larga = new Intl.DateTimeFormat('es-CL', { day: 'numeric', month: 'long', timeZone: 'UTC' });
-
-/** Baja los cuadros en orden, de a pocos, cuando el video está por entrar. */
-function useImagenes(srcs: readonly string[], activo: boolean): ReadonlyMap<string, HTMLImageElement> {
-  const [listas, setListas] = useState<ReadonlyMap<string, HTMLImageElement>>(() => new Map());
-  useEffect(() => {
-    if (!activo) return;
-    let vigente = true;
-    let siguiente = 0;
-    const bajar = async () => {
-      while (vigente && siguiente < srcs.length) {
-        const src = srcs[siguiente++];
-        const img = new Image();
-        img.src = src;
-        try {
-          await img.decode();
-        } catch {
-          // cuadro ilegible: se marca igual como listo para no frenar el reloj
-        } finally {
-          if (vigente) setListas((m) => new Map(m).set(src, img));
-        }
-      }
-    };
-    for (let i = 0; i < DESCARGAS; i++) void bajar();
-    return () => {
-      vigente = false;
-    };
-  }, [srcs, activo]);
-  return listas;
-}
 
 const OtrosAnios = memo(function OtrosAnios({ trazos }: { trazos: string[] }) {
   return trazos.map((d) => <path key={d} d={d} fill="none" className="stroke-white/25" strokeWidth={1} />);
@@ -71,7 +43,7 @@ export default function VideoNieve({
 }) {
   const seccion = useRef<HTMLElement>(null);
   const escenario = useRef<HTMLDivElement>(null);
-  const lienzo = useRef<HTMLCanvasElement>(null);
+  const [lienzo, setLienzo] = useState<HTMLCanvasElement | null>(null);
   const cerca = useEnVista(seccion, { margen: '600px 0px' });
   const enVista = useEnVista(escenario, { umbral: 0.6 });
   const menosMovimiento = useMenosMovimiento();
@@ -101,19 +73,7 @@ export default function VideoNieve({
   /** Con el cuadro aún en camino el reloj espera: no se salta ninguna fecha. */
   const esperando = !imagen;
 
-  useEffect(() => {
-    if (!corriendo || esperando) return;
-    let raf = 0;
-    let previo = performance.now();
-    const paso = (ahora: number) => {
-      const dt = Math.min(0.1, (ahora - previo) / 1000);
-      previo = ahora;
-      setAvance((a) => Math.min(1, a + dt / segundos));
-      raf = requestAnimationFrame(paso);
-    };
-    raf = requestAnimationFrame(paso);
-    return () => cancelAnimationFrame(raf);
-  }, [corriendo, esperando, segundos]);
+  useReloj(corriendo && !esperando, segundos, setAvance);
 
   const terminado = avance >= 1;
   useEffect(() => {
@@ -125,28 +85,7 @@ export default function VideoNieve({
     return () => clearTimeout(id);
   }, [corriendo, terminado]);
 
-  useEffect(() => {
-    const canvas = lienzo.current;
-    const ctx = canvas?.getContext('2d');
-    // Un cuadro que no se pudo bajar mide 0: se conserva el anterior.
-    if (!canvas || !ctx || !imagen?.naturalWidth) return;
-    let raf = 0;
-    const inicio = performance.now();
-    const base = document.createElement('canvas');
-    base.width = canvas.width;
-    base.height = canvas.height;
-    base.getContext('2d')?.drawImage(canvas, 0, 0);
-    const pintar = (ahora: number) => {
-      const alfa = menosMovimiento ? 1 : Math.min(1, Math.max(0, (ahora - inicio) / FUNDIDO_MS));
-      ctx.globalAlpha = 1;
-      ctx.drawImage(base, 0, 0);
-      ctx.globalAlpha = alfa;
-      ctx.drawImage(imagen, 0, 0, canvas.width, canvas.height);
-      if (alfa < 1) raf = requestAnimationFrame(pintar);
-    };
-    raf = requestAnimationFrame(pintar);
-    return () => cancelAnimationFrame(raf);
-  }, [imagen, menosMovimiento]);
+  useLienzoFundido(lienzo, imagen, menosMovimiento);
 
   const { otros, foco } = useMemo(() => {
     const anios = porAnio(serie);
@@ -173,7 +112,7 @@ export default function VideoNieve({
     <section ref={seccion} className="relative h-[170svh] bg-black text-white" aria-label="Video: la nieve en la cuenca alta del Mapocho">
       <div ref={escenario} className="sticky top-0 grid h-svh overflow-hidden md:grid-cols-[auto_1fr]">
         <canvas
-          ref={lienzo}
+          ref={setLienzo}
           width={width}
           height={height}
           role="img"

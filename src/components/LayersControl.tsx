@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { createContext, useContext, useEffect, useDeferredValue, useRef, useState, type ReactNode } from 'react';
 import { DEFAULT_LAYER_OPACITY, type LayerOpacity } from '@/lib/layer-opacity';
 import { CATEGORY_COLORS } from '@/lib/protected-areas';
@@ -52,6 +53,7 @@ import {
   CATASTRO_FRUTICOLA_LEGEND,
   CATASTRO_FRUTICOLA_SOURCE_URL,
 } from '@/lib/catastro-fruticola';
+import { PAISAJES, PAISAJES_ATTRIBUTION } from '@/lib/paisajes';
 import { CBR_POINT_COLOR } from '@/lib/cbr-points';
 import { CONSERVADORES_ATTRIBUTION, conservadorIconSvg, type ConservadoresStatus } from '@/lib/conservadores';
 import {
@@ -668,6 +670,8 @@ export function LayersControl({
   showNdviVisual,
   onToggleNdviVisual,
   ndviVisualStatus,
+  showPaisajes,
+  onTogglePaisajes,
   showRelieve,
   onToggleRelieve,
   relieveModo,
@@ -748,6 +752,8 @@ export function LayersControl({
   propiedadesRuralesStatus: PropiedadesRuralesStatus;
   showNdviVisual: boolean;
   onToggleNdviVisual: (v: boolean) => void;
+  showPaisajes: boolean;
+  onTogglePaisajes: (v: boolean) => void;
   showRelieve: boolean;
   onToggleRelieve: (v: boolean) => void;
   relieveModo: RelieveModo;
@@ -824,6 +830,7 @@ export function LayersControl({
         ['humedales', showHumedales], ['zonificacionPrc', showZonificacionPrc],
         ['zonificacionPri', showZonificacionPri], ['propiedadesRurales', showPropiedadesRurales],
         ['siiPredios', showSiiPredios], ['ndviVisual', showNdviVisual], ['relieve', showRelieve],
+        ['paisajes', showPaisajes],
       ] satisfies [CatalogLayerId, boolean][]
     )
       .filter(([, on]) => on)
@@ -874,7 +881,7 @@ export function LayersControl({
   );
   const activeLayerCount = [showConservadores, showHexbins, showProtected, showUrbanLimit, showComunas,
     showRedVial, showRedDrenaje, showLineasTransmision, showRedFerroviaria, showSuelos, showBioclima,
-    showCatastroFruticola, showVegetacional, showHumedales, showZonificacionPrc, showZonificacionPri, showPropiedadesRurales, showSiiPredios, showNdviVisual, showRelieve].filter(Boolean).length;
+    showCatastroFruticola, showVegetacional, showHumedales, showZonificacionPrc, showZonificacionPri, showPropiedadesRurales, showSiiPredios, showNdviVisual, showRelieve, showPaisajes].filter(Boolean).length;
   const catalogue = (
       <div className="space-y-0.5">
         <LayerGroupHeader id="cbr" />
@@ -1305,6 +1312,33 @@ export function LayersControl({
               Ver fuente oficial →
             </a>
           </p>
+        </LayerRow>
+
+        <LayerRow
+          checked={showPaisajes}
+          onChange={onTogglePaisajes}
+          layerId="paisajes"
+          label="Paisajes en el tiempo"
+          swatch={
+            <span
+              className="inline-block h-2.5 w-2.5 rounded-full bg-cover"
+              style={{ backgroundImage: `url(${PAISAJES[0].miniatura})` }}
+              aria-hidden="true"
+            />
+          }
+        >
+          <p className="text-xs leading-snug">
+            Haz clic en un marcador para ver cómo cambió el lugar. Son imágenes reales: solo
+            fechas despejadas, sin cuadros inventados entre una y otra.
+          </p>
+          <ul className="mt-1.5 text-xs">
+            {PAISAJES.map((p) => (
+              <li key={p.id}>
+                <Link href={p.pagina} className="underline hover:opacity-100">{p.lugar}</Link>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-[0.6rem] leading-snug opacity-50">Sentinel-2. {PAISAJES_ATTRIBUTION}.</p>
         </LayerRow>
 
         <LayerGroupHeader id="soil" />

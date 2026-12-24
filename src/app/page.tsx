@@ -487,6 +487,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
   }, [showPoints]);
   const [showConservadores, setShowConservadores] = useState(on('conservadores'));
   const [conservadoresStatus, setConservadoresStatus] = useState<ConservadoresStatus>({ kind: 'idle' });
+  const [showPaisajes, setShowPaisajes] = useState(on('paisajes'));
   const [showProtected, setShowProtected] = useState(on('areas_protegidas'));
   const [showUrbanLimit, setShowUrbanLimit] = useState(on('limite_urbano'));
   const [showComunas, setShowComunas] = useState(on('comunas'));
@@ -598,11 +599,12 @@ function SigApp({ initial }: { initial: PermalinkState }) {
     sii_predios: showSiiPredios,
     ndvi_visual: showNdviVisual,
     relieve: showRelieve,
+    paisajes: showPaisajes,
   }) satisfies Record<PermalinkLayer, boolean>, [
     showPoints, showConservadores, showHexbins, showProtected, showUrbanLimit, showComunas,
     showRedVial, showRedDrenaje, showLineasTransmision, showRedFerroviaria, showSuelos, showBioclima,
     showCatastroFruticola, showVegetacional, showHumedales, showPropiedadesRurales, showSiiPredios, showNdviVisual, showRelieve,
-    showZonificacionPrc, showZonificacionPri,
+    showZonificacionPrc, showZonificacionPri, showPaisajes,
   ]);
   // Permalink: todo lo que define la vista, menos el encuadre (que llega de
   // MapView en cada `moveend`). `satisfies` arriba obliga a que cada capa
@@ -1059,6 +1061,8 @@ function SigApp({ initial }: { initial: PermalinkState }) {
           showNdviVisual={showNdviVisual}
           onToggleNdviVisual={setShowNdviVisual}
           ndviVisualStatus={ndviVisualStatus}
+          showPaisajes={showPaisajes}
+          onTogglePaisajes={setShowPaisajes}
           showRelieve={showRelieve}
           onToggleRelieve={setShowRelieve}
           relieveModo={relieveModo}
@@ -1126,6 +1130,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
               showPropiedadesRurales={showPropiedadesRurales}
               showNdviVisual={showNdviVisual}
               onNdviVisualStatus={setNdviVisualStatus}
+              showPaisajes={showPaisajes}
               showRelieve={showRelieve}
               relieveModo={relieveModo}
               onRelieveStatus={setRelieveStatus}
