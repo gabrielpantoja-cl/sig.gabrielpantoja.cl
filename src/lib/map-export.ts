@@ -51,6 +51,7 @@ import { NDVI_VISUAL_ATTRIBUTION } from '@/lib/ndvi-visual';
 import { FUENTE_TRANSACCIONES } from '@/lib/fuente-datos';
 import { cbrPinSvg, paintCbrRing } from '@/lib/cbr-points';
 import { formatoEscala } from '@/lib/medicion';
+import { grillaTeselas, type RectTesela } from '@/lib/grilla-teselas';
 import { FallbackTileLayer, type TileSource } from '@/lib/tile-fallback';
 import {
   BASEMAP_FILTER,
@@ -103,7 +104,6 @@ async function drawTileLayersToCanvas(
   basemap: BasemapId,
 ): Promise<void> {
   const size = map.getSize();
-  const pxBounds = map.getPixelBounds() as L.Bounds;
   const zoom = map.getZoom();
 
   const tileTasks: Promise<void>[] = [];
@@ -118,23 +118,16 @@ async function drawTileLayersToCanvas(
     const maxZoom = layer.options.maxZoom ?? 19;
     const minZoom = layer.options.minZoom ?? 0;
     if (zoom > maxZoom || zoom < minZoom) return;
+    // La grilla se arma en el nivel ENTERO que Leaflet tiene cargado y se
+    // escala al zoom del mapa, que es fraccionario (`zoomSnap` 0,25) o pasa
+    // de `maxNativeZoom`. Con el zoom del mapa a secas, un 14,5 pedía los
+    // tiles de otro país.
+    const tileZoom = (layer as unknown as { _tileZoom?: number })._tileZoom ?? Math.round(zoom);
+    const { min, max, rect } = grillaTeselas(map.getPixelBounds(), zoom, tileZoom, tileSize);
 
-    // Cuadrante de tiles que cubren el viewport en coordenadas de tile.
-    const tileBounds = L.bounds(
-      // `_floor` y `_pathRoot` / `_adjustTilePoint` son API privada de Leaflet
-      // pero estable: la usan leaflet-image y todos los plugins de raster.
-      // TS no los expone para no atar a un detalle de implementación, pero
-      // los necesitamos para hacer lo mismo sin reimplementar el cálculo.
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (pxBounds.min as any).divideBy(tileSize)._floor(),
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (pxBounds.max as any).divideBy(tileSize)._floor(),
-    );
-
-    for (let y = (tileBounds.min as L.Point).y; y <= (tileBounds.max as L.Point).y; y++) {
-      for (let x = (tileBounds.min as L.Point).x; x <= (tileBounds.max as L.Point).x; x++) {
-        const original = new L.Point(x, y);
-        const adjusted = original.clone();
+    for (let y = min.y; y <= max.y; y++) {
+      for (let x = min.x; x <= max.x; x++) {
+        const adjusted = new L.Point(x, y);
         // OSM usa wrapX=true (longitude wrap), pero `_adjustTilePoint` puede
         // mutar coords fuera de rango a una URL válida. leaflet-image confiaba
         // ciegamente en el resultado; aquí defendemos con try/catch + cast al
@@ -162,27 +155,19 @@ async function drawTileLayersToCanvas(
           continue;
         }
 
-        // Posición en el canvas maestro: (x*tileSize - pxBounds.min.x,
-        // y*tileSize - pxBounds.min.y). Reescrito a mano porque `scaleBy` y
-        // `subtract` de `L.Point` están sobrecargadas en @types/leaflet y los
-        // casts a `any` colapsan la inferencia de los argumentos.
-        const pMin = pxBounds.min!;
-        const tilePos = new L.Point(
-          original.x * tileSize - pMin.x,
-          original.y * tileSize - pMin.y,
-        );
+        const destino = rect(x, y);
 
         // Ortoimagen con respaldo: las mismas fuentes que en pantalla (el
         // tile y luego sus padres ampliados), para que el PNG no salga con
         // huecos donde el mapa muestra la imagen del nivel anterior.
         if (layer instanceof FallbackTileLayer) {
           const fuentes = layer
-            .sourcesFor({ x: adjusted.x, y: adjusted.y, z: zoom } as L.Coords)
+            .sourcesFor({ x: adjusted.x, y: adjusted.y, z: tileZoom } as L.Coords)
             .map((f) => ({ ...f, url: addCacheString(layer.sourceUrl(f)) }));
-          tileTasks.push(loadAndDrawTileFallback(fuentes, tilePos, tileSize, ctx, size));
+          tileTasks.push(loadAndDrawTileFallback(fuentes, destino, ctx, size));
           continue;
         }
-        tileTasks.push(loadAndDrawTile(url, tilePos, tileSize, ctx, size));
+        tileTasks.push(loadAndDrawTile(url, destino, ctx, size));
       }
     }
   });
@@ -206,8 +191,7 @@ async function drawTileLayersToCanvas(
 
 function loadAndDrawTile(
   url: string,
-  tilePos: L.Point,
-  tileSize: number,
+  destino: RectTesela,
   ctx: CanvasRenderingContext2D,
   canvasSize: L.Point,
 ): Promise<void> {
@@ -218,10 +202,7 @@ function loadAndDrawTile(
       try {
         ctx.drawImage(
           img,
-          Math.floor(tilePos.x),
-          Math.floor(tilePos.y),
-          tileSize,
-          tileSize,
+          destino.x, destino.y, destino.w, destino.h,
         );
       } catch {
         // tile OK pero drawImage falló (¿canvas tainted?): descartar.
@@ -239,8 +220,7 @@ function loadAndDrawTile(
  *  el cuadrante del padre que corresponde, ampliado al tamaño del tile. */
 async function loadAndDrawTileFallback(
   fuentes: (TileSource & { url: string })[],
-  tilePos: L.Point,
-  tileSize: number,
+  destino: RectTesela,
   ctx: CanvasRenderingContext2D,
   canvasSize: L.Point,
 ): Promise<void> {
@@ -258,7 +238,7 @@ async function loadAndDrawTileFallback(
       ctx.drawImage(
         img,
         f.cropX, f.cropY, f.cropSize, f.cropSize,
-        Math.floor(tilePos.x), Math.floor(tilePos.y), tileSize, tileSize,
+        destino.x, destino.y, destino.w, destino.h,
       );
     } catch {
       // canvas tainted: descartar este tile.
@@ -1078,8 +1058,7 @@ function mapaCargando(map: L.Map): boolean {
 /**
  * Encuadra `extension`, espera a que carguen las teselas, ejecuta `capturar` y
  * devuelve el mapa a la vista que tenía, pase lo que pase. El zoom se fuerza a
- * entero: el compositor de teselas calcula su grilla sobre el zoom del mapa y
- * con un nivel fraccionario (`zoomSnap` 0,25) quedarían corridas.
+ * entero para que las teselas del anexo salgan a su tamaño nativo, nítidas.
  */
 export async function conEncuadre<T>(
   map: L.Map,

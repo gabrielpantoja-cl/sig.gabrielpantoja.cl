@@ -22,7 +22,8 @@ rules that are easy to break.
 
 ```
 captureBaseCanvas
-  ├─ drawTileLayersToCanvas   basemap tiles; one Image per tile (loadAndDrawTile)
+  ├─ drawTileLayersToCanvas   basemap tiles; one Image per tile (loadAndDrawTile),
+  │                           grid at the integer `_tileZoom` (grilla-teselas.ts)
   └─ drawOverlayPaneToCanvas  every <canvas> AND <img> in overlayPane, in DOM order
 drawCbrMarkers                cluster bubbles + singleton pin sprite (cbrPinSvg)
 drawFrame                     compass, scale bar, measurements, metadata card,
