@@ -145,6 +145,9 @@ versionado.
 
 ### Corregido
 
+- **Filtros y estadísticas ya no mezclan dos conjuntos.** Un corte de un instante mandaba las consultas a la copia, más
+  chica, por 5 minutos, y la respuesta podía quedar guardada un día. Ahora se reintenta de inmediato, la espera es de 1
+  minuto y lo que responde la copia se guarda solo 30 segundos.
 - **Si falla el archivo del mapa, el sitio ya no pide todas las compraventas a la base.** Reintenta, usa el último mapa
   que cargó en ese navegador y, si tampoco se puede, lo avisa con un botón «Reintentar». Las estadísticas, los filtros y
   las demás capas siguen funcionando.

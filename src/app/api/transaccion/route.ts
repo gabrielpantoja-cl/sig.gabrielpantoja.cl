@@ -1,5 +1,5 @@
 import { enforce, corsHeaders, apiError } from '@/lib/security';
-import { getSql } from '@/lib/neon';
+import { cacheDatos, getSql } from '@/lib/neon';
 
 /**
  * GET /api/transaccion?id=<uuid | s-<n>> — complemento de la ficha de un punto
@@ -11,7 +11,8 @@ import { getSql } from '@/lib/neon';
  * nota pública de una corrección (auditada al escribirla), nunca las
  * `observaciones` de una curada; `referenciales_secundarios`, los ROL de una
  * venta conjunta. Nada de comprador, vendedor, RUT ni userId.
- * Solo responde por filas publicadas: una retirada da 404.
+ * Solo responde por filas publicadas: una retirada da 404. La copia no tiene las
+ * ventas del SII: si contestó ella, su ausencia no dice nada y se responde 503.
  */
 
 const UUID = /^[0-9a-fA-F-]{8,64}$/;
@@ -55,6 +56,12 @@ export async function GET(req: Request) {
     )) as Record<string, unknown>[];
 
     const r = rows[0];
+    if (!r && sii && sql.copiaEnVezDeLectura) {
+      return apiError(503, 'UNAVAILABLE', 'Temporarily unavailable, try again later', 'transaccion', {
+        ...headers,
+        'Cache-Control': 'no-store',
+      });
+    }
     if (!r) {
       return Response.json(
         { error: { code: 'NOT_FOUND', message: 'transacción no publicada', service: 'transaccion', operation: 'GET' } },
@@ -67,7 +74,7 @@ export async function GET(req: Request) {
       secundarios: Array.isArray(r.secundarios) ? (r.secundarios as FichaTransaccion['secundarios']) : [],
     };
     return Response.json(body, {
-      headers: { ...headers, 'Cache-Control': 's-maxage=3600, stale-while-revalidate=86400' },
+      headers: { ...headers, 'Cache-Control': cacheDatos(sql) },
     });
   } catch (error) {
     console.error('Error fetching transaccion:', error);

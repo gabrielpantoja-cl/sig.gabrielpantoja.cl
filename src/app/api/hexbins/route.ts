@@ -1,6 +1,6 @@
 import { enforce, corsHeaders, apiError } from '@/lib/security';
 import { buildFilters } from '@/lib/filters';
-import { getSql } from '@/lib/neon';
+import { cacheDatos, getSql } from '@/lib/neon';
 import {
   DESTINO_DEFAULT,
   HEXBIN_MAX_CELLS,
@@ -188,7 +188,7 @@ export async function GET(req: Request) {
       {
         headers: {
           ...headers,
-          'Cache-Control': 's-maxage=3600, stale-while-revalidate=86400',
+          'Cache-Control': cacheDatos(sql),
         },
       },
     );

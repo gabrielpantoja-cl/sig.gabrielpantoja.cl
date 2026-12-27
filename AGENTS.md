@@ -90,7 +90,8 @@ Neon as before. Its role sees the public views, never the `referenciales` table.
 
 Optional `FALLBACK_DATABASE_URL`: read-only role on the restored copy of the same
 tables. `getSql()` falls back to it when the first database is unavailable and
-retries that one after 5 min. The official layers of the ficha del predio
+retries that one after 5 min (1 min for the read database, whose copy is a
+smaller set: routes must set their cache header with `cacheDatos(sql)`). The official layers of the ficha del predio
 (`capas.*`) exist only in Neon: use `getSqlCapas()`, which has no copy.
 
 Optional `/estado`: `ESTADO_SUPABASE_URL` + `ESTADO_SUPABASE_KEY` (publishable

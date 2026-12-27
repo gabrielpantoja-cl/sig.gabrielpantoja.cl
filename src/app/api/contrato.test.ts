@@ -13,7 +13,10 @@ import { parse } from 'yaml';
  */
 
 const query = vi.fn();
-vi.mock('@/lib/neon', () => ({ getSql: () => ({ query }) }));
+vi.mock('@/lib/neon', () => ({
+  getSql: () => ({ query }),
+  cacheDatos: () => 's-maxage=3600, stale-while-revalidate=86400',
+}));
 // El contrato de /api/export se sigue probando aunque la descarga esté en pausa.
 const descargas = vi.hoisted(() => ({ DESCARGAS_PAUSADAS: false }));
 vi.mock('@/lib/descargas', () => descargas);

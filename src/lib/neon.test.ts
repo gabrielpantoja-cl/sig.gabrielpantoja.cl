@@ -90,6 +90,14 @@ describe('getSql sin LECTURA_URL: Neon y después la copia', () => {
     },
   );
 
+  it('sin base de lectura, la copia se guarda en la CDN como siempre', async () => {
+    const { getSql, cacheDatos } = await load();
+    neonQuery.mockRejectedValue(dbError());
+    const sql = getSql();
+    await expect(sql.query('select 1')).resolves.toEqual(COPIA);
+    expect(cacheDatos(sql)).toContain('s-maxage=3600');
+  });
+
   it('una URL sin clave se ignora', async () => {
     vi.stubEnv('LECTURA_URL', 'https://lectura.test/sql');
     const { getSql } = await load();
@@ -116,25 +124,47 @@ describe('getSql con la base de lectura', () => {
     expect(unsafe).not.toHaveBeenCalled();
   });
 
-  it.each([
-    ['401', responde(401, {})],
-    ['500', responde(500, {})],
-    ['503 sin JSON', async () => new Response('caído', { status: 503 })],
-    ['400 por conexión perdida', responde(400, { code: '08006' })],
-    ['200 con otra forma', responde(200, { rows: [{ from: 'x' }] })],
-    ['502 con HTML', async () => new Response('<html>Bad Gateway</html>', { status: 502 })],
-    ['red', async () => { throw new TypeError('fetch failed'); }],
-  ])('%s: usa la copia y espera 5 min, sin pasar por Neon', async (_caso, respuesta) => {
+  it.each<[string, () => Promise<Response>, number]>([
+    ['401', responde(401, {}), 1],
+    ['500', responde(500, {}), 1],
+    ['503 sin JSON', async () => new Response('caído', { status: 503 }), 2],
+    ['400 por conexión perdida', responde(400, { code: '08006' }), 1],
+    ['200 con otra forma', responde(200, { rows: [{ from: 'x' }] }), 1],
+    ['502 con HTML', async () => new Response('<html>Bad Gateway</html>', { status: 502 }), 2],
+    ['red', async () => { throw new TypeError('fetch failed'); }, 2],
+  ])('%s: usa la copia y espera 1 min, sin pasar por Neon', async (_caso, respuesta, intentos) => {
     const { getSql } = await load();
     fetchMock.mockImplementation(respuesta);
-    await expect(getSql().query('select 1')).resolves.toEqual(COPIA);
-    vi.advanceTimersByTime(5 * 60_000 - 1);
+    const primera = getSql().query('select 1');
+    await vi.advanceTimersByTimeAsync(150);
+    await expect(primera).resolves.toEqual(COPIA);
+    expect(fetchMock).toHaveBeenCalledTimes(intentos);
+    fetchMock.mockClear().mockImplementation(responde(200, CUERPO));
+    vi.advanceTimersByTime(60_000 - 151);
     await getSql().query('select 1');
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    vi.advanceTimersByTime(1);
-    await getSql().query('select 1');
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(151);
+    await expect(getSql().query('select 1')).resolves.toEqual(LECTURA);
     expect(neonQuery).not.toHaveBeenCalled();
+  });
+
+  it('un corte aislado se reintenta y no pasa a la copia', async () => {
+    const { getSql, cacheDatos } = await load();
+    fetchMock.mockImplementationOnce(async () => { throw new TypeError('fetch failed'); });
+    const sql = getSql();
+    const r = sql.query('select 1');
+    await vi.advanceTimersByTimeAsync(150);
+    await expect(r).resolves.toEqual(LECTURA);
+    expect(unsafe).not.toHaveBeenCalled();
+    expect(cacheDatos(sql)).toContain('s-maxage=3600');
+  });
+
+  it('lo que responde la copia no queda guardado en la CDN', async () => {
+    const { getSql, cacheDatos } = await load();
+    fetchMock.mockImplementation(responde(500, {}));
+    const sql = getSql();
+    await sql.query('select 1');
+    expect(cacheDatos(sql)).toBe('s-maxage=30');
   });
 
   it('429: usa la copia y espera solo 30 s', async () => {

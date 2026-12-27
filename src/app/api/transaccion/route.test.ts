@@ -1,7 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const query = vi.fn();
-vi.mock('@/lib/neon', () => ({ getSql: () => ({ query }) }));
+let copiaEnVezDeLectura = false;
+vi.mock('@/lib/neon', () => ({
+  getSql: () => ({ query, copiaEnVezDeLectura }),
+  cacheDatos: () => 's-maxage=3600, stale-while-revalidate=86400',
+}));
 
 const { GET } = await import('./route');
 
@@ -12,6 +16,7 @@ const request = (path: string) =>
 describe('/api/transaccion', () => {
   beforeEach(() => {
     query.mockReset();
+    copiaEnVezDeLectura = false;
   });
 
   it('rechaza un id inválido sin consultar la base', async () => {
@@ -43,5 +48,15 @@ describe('/api/transaccion', () => {
     query.mockResolvedValue([]);
     const res = await GET(request('/api/transaccion?id=s-7'));
     expect(res.status).toBe(404);
+  });
+
+  it('si contestó la copia, una venta del SII ausente es 503 sin caché y una curada sigue en 404', async () => {
+    copiaEnVezDeLectura = true;
+    query.mockResolvedValue([]);
+    const sii = await GET(request('/api/transaccion?id=s-7'));
+    expect(sii.status).toBe(503);
+    expect(sii.headers.get('Cache-Control')).toBe('no-store');
+    expect((await sii.json()).error.code).toBe('UNAVAILABLE');
+    expect((await GET(request('/api/transaccion?id=6c7771a0-230a-4a40-9c82-c404c627c356'))).status).toBe(404);
   });
 });

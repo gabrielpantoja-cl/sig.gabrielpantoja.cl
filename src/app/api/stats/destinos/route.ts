@@ -1,6 +1,6 @@
 import { enforce, corsHeaders, apiError } from '@/lib/security';
 import { buildFilters } from '@/lib/filters';
-import { getSql } from '@/lib/neon';
+import { cacheDatos, getSql } from '@/lib/neon';
 import type { StatsDestino } from '@/lib/types';
 
 /**
@@ -32,7 +32,8 @@ export async function GET(req: Request) {
 
   try {
     const { where, params } = buildFilters(new URL(req.url).searchParams);
-    const rows = (await getSql().query(
+    const sql = getSql();
+    const rows = (await sql.query(
       `SELECT destino, en_edificio, bool_or(construida) AS construida,
          count(*)::int AS n,
          count("montoUf")::int AS n_uf, ${mediana('"montoUf"')} AS mediana_uf,
@@ -67,7 +68,7 @@ export async function GET(req: Request) {
 
     return Response.json(
       { grupos },
-      { headers: { ...headers, 'Cache-Control': 's-maxage=3600, stale-while-revalidate=86400' } },
+      { headers: { ...headers, 'Cache-Control': cacheDatos(sql) } },
     );
   } catch (error) {
     console.error('Error fetching stats by destino:', error);

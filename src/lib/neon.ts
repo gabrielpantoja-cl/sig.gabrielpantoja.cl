@@ -26,6 +26,11 @@ import { consultarLectura, LecturaError } from '@/lib/lectura';
  * is not a dead database): that query moves on at once, but the cooldown
  * starts only at the second timeout in a row. A 429 cools for 30 s.
  *
+ * The read database gets one immediate retry after a cut connection, a 502 or
+ * a 503, and cools for 1 min only: the copy holds a smaller set, and one stray
+ * cut used to serve it for 5 min (2026-12-27). For the same reason an answer
+ * that came from the copy must not stay in the CDN: see `cacheDatos`.
+ *
  * Each production instance also stamps, at most once per `MARK_EVERY_MS` each,
  * the two service events shown on `/estado`: «the copy was used»
  * (`public.marcar_uso_respaldo()`) and «the main database answered»
@@ -38,10 +43,14 @@ import { consultarLectura, LecturaError } from '@/lib/lectura';
  */
 export interface ReadOnlySql {
   query(text: string, params?: unknown[]): Promise<unknown[]>;
+  /** `true` once a query of this object was answered by the copy instead of the read database. */
+  copiaEnVezDeLectura?: boolean;
 }
 
 const COOLDOWN_MS = 5 * 60_000;
 const COOLDOWN_429_MS = 30_000;
+const COOLDOWN_LECTURA_MS = 60_000;
+const REINTENTO_LECTURA_MS = 150;
 /** Per query, on the read database. */
 const LECTURA_TIMEOUT_MS = 6_000;
 /** Per query, on the official layers (polygon intersections). */
@@ -55,6 +64,8 @@ class Salud {
   private caidaHasta = 0;
   private agotadas = 0;
 
+  constructor(private readonly esperaMs = COOLDOWN_MS) {}
+
   disponible(): boolean {
     return Date.now() >= this.caidaHasta;
   }
@@ -67,11 +78,11 @@ class Salud {
     if (agotada && ++this.agotadas < 2) return;
     this.agotadas = 0;
     const es429 = err instanceof LecturaError && err.status === 429;
-    this.caidaHasta = Date.now() + (es429 ? COOLDOWN_429_MS : COOLDOWN_MS);
+    this.caidaHasta = Date.now() + (es429 ? COOLDOWN_429_MS : this.esperaMs);
   }
 }
 
-const saludLectura = new Salud();
+const saludLectura = new Salud(COOLDOWN_LECTURA_MS);
 const saludNeon = new Salud();
 const saludCapas = new Salud();
 
@@ -224,6 +235,29 @@ async function conPlazo(
   }
 }
 
+/** A cut connection, or a gateway/pool that had no room: worth one more try. */
+function esPasajera(err: unknown): boolean {
+  if (err instanceof LecturaError) return err.status === 502 || err.status === 503;
+  return err instanceof TypeError;
+}
+
+/** Both attempts share the same deadline (`signal`). */
+async function consultarConReintento(
+  lectura: { url: string; key: string },
+  text: string,
+  params: unknown[],
+  signal: AbortSignal,
+): Promise<unknown[]> {
+  try {
+    return await consultarLectura(lectura, text, params, signal);
+  } catch (err) {
+    if (signal.aborted || !esPasajera(err)) throw err;
+    console.warn('[db] read database, retrying:', describir(err));
+    await new Promise((r) => setTimeout(r, REINTENTO_LECTURA_MS));
+    return consultarLectura(lectura, text, params, signal);
+  }
+}
+
 /** `null` unless both variables are set: half a configuration is not used. */
 function configLectura(): { url: string; key: string } | null {
   const url = process.env.LECTURA_URL?.trim();
@@ -241,7 +275,7 @@ function principal(): { nombre: string; salud: Salud; consulta: Consulta } | nul
       salud: saludLectura,
       consulta: (text, params) =>
         conPlazo(saludLectura, LECTURA_TIMEOUT_MS, (signal) =>
-          consultarLectura(lectura, text, params, signal),
+          consultarConReintento(lectura, text, params, signal),
         ),
     };
   }
@@ -269,7 +303,7 @@ export function getSql(): ReadOnlySql {
     throw new Error('No database is configured for the transactions');
   }
 
-  return {
+  const sql: ReadOnlySql = {
     async query(text, params = []) {
       if (primera && (!copia || primera.salud.disponible())) {
         try {
@@ -281,9 +315,20 @@ export function getSql(): ReadOnlySql {
           console.warn(`[db] ${primera.nombre} failed, using the copy:`, describir(err));
         }
       }
+      if (primera?.salud === saludLectura) sql.copiaEnVezDeLectura = true;
       return queryFallback(copia as string, text, params);
     },
   };
+  return sql;
+}
+
+/**
+ * `Cache-Control` for an answer built with `sql`. The copy holds an older and
+ * smaller set than the read database, and the CDN key (`ds`) does not say which
+ * one answered: kept for a day, one stray failure would mix both sets.
+ */
+export function cacheDatos(sql: ReadOnlySql): string {
+  return sql.copiaEnVezDeLectura ? 's-maxage=30' : 's-maxage=3600, stale-while-revalidate=86400';
 }
 
 /**

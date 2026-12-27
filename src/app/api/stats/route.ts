@@ -1,6 +1,6 @@
 import { enforce, corsHeaders, apiError } from '@/lib/security';
 import { buildFilters } from '@/lib/filters';
-import { getSql } from '@/lib/neon';
+import { cacheDatos, getSql } from '@/lib/neon';
 
 /**
  * GET /api/stats — descriptive statistics over the same filtered set as
@@ -116,7 +116,7 @@ export async function GET(req: Request) {
     return Response.json(stats, {
       headers: {
         ...headers,
-        'Cache-Control': 's-maxage=3600, stale-while-revalidate=86400',
+        'Cache-Control': cacheDatos(sql),
       },
     });
   } catch (error) {

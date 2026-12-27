@@ -1,6 +1,6 @@
 import { enforce, corsHeaders, apiError } from '@/lib/security';
 import { buildFilters, parsePartition, partitionCondition } from '@/lib/filters';
-import { getSql } from '@/lib/neon';
+import { cacheDatos, getSql } from '@/lib/neon';
 
 /**
  * GET /api/points — geolocated CBR transactions for the map, filtered server-side.
@@ -95,7 +95,7 @@ export async function GET(req: Request) {
         'X-Total-Bytes': String(Buffer.byteLength(body)),
         'X-Truncated': String(truncated),
         'Access-Control-Expose-Headers': 'X-Total-Bytes, X-Truncated',
-        'Cache-Control': 's-maxage=3600, stale-while-revalidate=86400',
+        'Cache-Control': cacheDatos(sql),
       },
     });
   } catch (error) {

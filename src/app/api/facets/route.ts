@@ -1,5 +1,5 @@
 import { enforce, corsHeaders, apiError } from '@/lib/security';
-import { getSql } from '@/lib/neon';
+import { cacheDatos, getSql } from '@/lib/neon';
 
 /**
  * GET /api/facets — values needed to populate the filter UI: the list of
@@ -84,7 +84,7 @@ export async function GET(req: Request) {
     return Response.json(facets, {
       headers: {
         ...headers,
-        'Cache-Control': 's-maxage=3600, stale-while-revalidate=86400',
+        'Cache-Control': cacheDatos(sql),
       },
     });
   } catch (error) {
