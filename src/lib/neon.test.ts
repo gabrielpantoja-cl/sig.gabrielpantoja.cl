@@ -9,7 +9,9 @@ vi.mock('@neondatabase/serverless', async (original) => ({
   types: (await original<typeof import('@neondatabase/serverless')>()).types,
   neon: () => ({ query: neonQuery }),
 }));
-vi.mock('postgres', () => ({ default: () => ({ unsafe, begin }) }));
+const end = vi.fn(async () => {});
+const crearCliente = vi.fn<(...args: unknown[]) => object>(() => ({ unsafe, begin, end }));
+vi.mock('postgres', () => ({ default: (...args: unknown[]) => crearCliente(...args) }));
 
 const dbError = (code?: string) => Object.assign(new Error('boom'), code ? { code } : {});
 const responde = (status: number, body: unknown) => async () => Response.json(body, { status });
@@ -40,6 +42,8 @@ beforeEach(() => {
   neonQuery.mockReset().mockResolvedValue([{ from: 'neon' }]);
   unsafe.mockReset().mockResolvedValue(COPIA);
   begin.mockReset().mockResolvedValue(undefined);
+  end.mockClear();
+  crearCliente.mockClear();
   fetchMock.mockReset().mockImplementation(responde(200, CUERPO));
   vi.stubGlobal('fetch', fetchMock);
   vi.stubEnv('NEON_DATABASE_URL', 'postgres://neon');
@@ -243,6 +247,43 @@ describe('getSql con la base de lectura', () => {
     fetchMock.mockImplementation(responde(500, {}));
     await getSql().query('select 1');
     await expect(getSqlCapas().query('select 1')).resolves.toEqual([{ from: 'neon' }]);
+  });
+});
+
+describe('la copia de respaldo', () => {
+  beforeEach(() => {
+    neonQuery.mockRejectedValue(dbError());
+  });
+
+  it('no encadena consultas en una misma conexión del pooler', async () => {
+    const { getSql } = await load();
+    await getSql().query('select 1');
+    expect(crearCliente.mock.calls[0][1]).toMatchObject({ prepare: false, max_pipeline: 0 });
+  });
+
+  it('una consulta colgada se reintenta en una conexión nueva', async () => {
+    const { getSql } = await load();
+    unsafe.mockReturnValueOnce(new Promise(() => {}));
+    const r = getSql().query('select 1');
+    await vi.advanceTimersByTimeAsync(12_000);
+    await expect(r).resolves.toEqual(COPIA);
+    expect(crearCliente).toHaveBeenCalledTimes(2);
+    expect(end).toHaveBeenCalledTimes(1);
+  });
+
+  it('si tampoco responde la segunda vez, falla en vez de esperar para siempre', async () => {
+    const { getSql } = await load();
+    unsafe.mockReturnValue(new Promise(() => {}));
+    const r = expect(getSql().query('select 1')).rejects.toThrow('did not answer');
+    await vi.advanceTimersByTimeAsync(24_000);
+    await r;
+  });
+
+  it('un error de la consulta no se reintenta', async () => {
+    const { getSql } = await load();
+    unsafe.mockRejectedValue(dbError('42501'));
+    await expect(getSql().query('select 1')).rejects.toMatchObject({ code: '42501' });
+    expect(unsafe).toHaveBeenCalledTimes(1);
   });
 });
 

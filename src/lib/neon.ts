@@ -47,6 +47,9 @@ const LECTURA_TIMEOUT_MS = 6_000;
 /** Per query, on the official layers (polygon intersections). */
 const CAPAS_TIMEOUT_MS = 10_000;
 
+/** Per attempt, on the copy; a hung connection is replaced and tried once more. */
+const COPIA_TIMEOUT_MS = 12_000;
+
 /** Availability of one connection, as seen by this instance. */
 class Salud {
   private caidaHasta = 0;
@@ -82,14 +85,20 @@ let fallbackUrl: string | null = null;
 function getFallback(url: string) {
   if (!fallbackClient || fallbackUrl !== url) {
     fallbackUrl = url;
-    fallbackClient = postgres(url, {
+    const opciones = {
       // Transaction pooler: no prepared statements, few connections per
       // serverless instance.
       prepare: false,
-      max: 3,
+      max: 5,
+      // One query at a time per connection. The driver pipelines up to 100 by
+      // default; a query with parameters takes two round-trips, and the pooler
+      // may hand the server connection over in between: the query then hung
+      // forever (2026-12-27, about 1 in 8 requests). Missing from its types.
+      max_pipeline: 0,
       idle_timeout: 20,
       connect_timeout: 10,
-    });
+    };
+    fallbackClient = postgres(url, opciones);
   }
   return fallbackClient;
 }
@@ -152,13 +161,41 @@ function markPrimaryOk(url: string) {
     });
 }
 
-async function queryFallback(url: string, text: string, params: unknown[]) {
+class CopiaColgada extends Error {}
+
+async function intentarCopia(url: string, text: string, params: unknown[]): Promise<unknown[]> {
   const client = getFallback(url);
-  const [rows] = await Promise.all([
-    client.unsafe(text, params as postgres.ParameterOrJSON<never>[]),
-    markFallbackInUse(client),
-  ]);
-  return Array.from(rows) as unknown[];
+  void markFallbackInUse(client);
+  let reloj: ReturnType<typeof setTimeout> | undefined;
+  const plazo = new Promise<never>((_, rechazar) => {
+    reloj = setTimeout(() => rechazar(new CopiaColgada('the copy did not answer in time')), COPIA_TIMEOUT_MS);
+  });
+  try {
+    const rows = await Promise.race([
+      client.unsafe(text, params as postgres.ParameterOrJSON<never>[]),
+      plazo,
+    ]);
+    return Array.from(rows) as unknown[];
+  } catch (err) {
+    if (err instanceof CopiaColgada && fallbackClient === client) {
+      // New queries get a new client; the ones still running here have 5 s to finish.
+      fallbackClient = null;
+      void client.end({ timeout: 5 }).catch(() => {});
+    }
+    throw err;
+  } finally {
+    clearTimeout(reloj);
+  }
+}
+
+async function queryFallback(url: string, text: string, params: unknown[]) {
+  try {
+    return await intentarCopia(url, text, params);
+  } catch (err) {
+    if (!(err instanceof CopiaColgada)) throw err;
+    console.warn('[db] the copy hung, retrying on a new connection');
+    return intentarCopia(url, text, params);
+  }
 }
 
 function describir(err: unknown): string {

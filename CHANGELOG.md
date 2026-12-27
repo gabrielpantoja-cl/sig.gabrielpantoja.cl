@@ -135,6 +135,9 @@ versionado.
 
 ### Corregido
 
+- **Consultas que quedaban esperando para siempre.** Con la copia de respaldo activa, algunas estadísticas, filtros o
+  puntos no llegaban nunca: el cliente encadenaba consultas en una misma conexión compartida. Ahora va una a la vez, y
+  si la copia no contesta en 12 s se reintenta una vez en una conexión nueva.
 - **`/estado` ya no confunde el mapa con la copia de respaldo.** Cada total va por separado y con su fecha. Una
   verificación fallida dice «no se pudo verificar», sin dar a entender que el respaldo está dañado, y los gráficos por
   año y región aclaran que muestran la cobertura de los datos, no el tamaño del mercado. En el celular ya no se corta
