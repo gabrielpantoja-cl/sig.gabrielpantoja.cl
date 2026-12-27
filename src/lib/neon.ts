@@ -52,8 +52,12 @@ const COOLDOWN_MS = 5 * 60_000;
 const COOLDOWN_429_MS = 30_000;
 const COOLDOWN_LECTURA_MS = 60_000;
 const REINTENTO_LECTURA_MS = 150;
-/** Per query, on the read database. */
-const LECTURA_TIMEOUT_MS = 6_000;
+/**
+ * Per query, on the read database. The service waits up to 3 s for a free
+ * connection and cuts the query itself at 5 s: a shorter deadline here (it was
+ * 6 s) dropped answers that were about to arrive.
+ */
+const LECTURA_TIMEOUT_MS = 9_000;
 /** Per query, on the official layers (polygon intersections). */
 const CAPAS_TIMEOUT_MS = 10_000;
 
@@ -250,8 +254,9 @@ async function conPlazo(
     return rows;
   } catch (err) {
     if (isQueryError(err)) salud.ok();
-    // 504: the read database cut the query itself, before our own deadline.
-    else salud.falla(err, signal.aborted || (err instanceof LecturaError && err.status === 504));
+    // 504: the read database cut the query itself. 503: it had no free
+    // connection. Both mean «busy», like our own deadline, not «down».
+    else salud.falla(err, signal.aborted || (err instanceof LecturaError && (err.status === 503 || err.status === 504)));
     throw err;
   }
 }

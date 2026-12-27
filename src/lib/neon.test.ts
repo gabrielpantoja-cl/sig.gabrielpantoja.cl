@@ -134,7 +134,6 @@ describe('getSql con la base de lectura', () => {
   it.each<[string, () => Promise<Response>, number]>([
     ['401', responde(401, {}), 1],
     ['500', responde(500, {}), 1],
-    ['503 sin JSON', async () => new Response('caído', { status: 503 }), 2],
     ['400 por conexión perdida', responde(400, { code: '08006' }), 1],
     ['200 con otra forma', responde(200, { rows: [{ from: 'x' }] }), 1],
     ['502 con HTML', async () => new Response('<html>Bad Gateway</html>', { status: 502 }), 2],
@@ -186,12 +185,12 @@ describe('getSql con la base de lectura', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it('colgada: a los 6 s pasa a la copia; solo la segunda seguida la descarta', async () => {
+  it('colgada: a los 9 s pasa a la copia; solo la segunda seguida la descarta', async () => {
     const { getSql } = await load();
     fetchMock.mockImplementation(colgada);
     const consultar = async () => {
       const r = getSql().query('select 1');
-      await vi.advanceTimersByTimeAsync(6_000);
+      await vi.advanceTimersByTimeAsync(9_000);
       return r;
     };
     await expect(consultar()).resolves.toEqual(COPIA);
@@ -214,12 +213,27 @@ describe('getSql con la base de lectura', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it('503 (sin conexiones libres): se reintenta, y solo la segunda consulta seguida descarta la base', async () => {
+    const { getSql } = await load();
+    fetchMock.mockImplementation(async () => new Response('ocupado', { status: 503 }));
+    const consultar = async () => {
+      const r = getSql().query('select 1');
+      await vi.advanceTimersByTimeAsync(150);
+      return r;
+    };
+    await expect(consultar()).resolves.toEqual(COPIA);
+    await expect(consultar()).resolves.toEqual(COPIA);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    await consultar();
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
+
   it('una respuesta buena entre dos tiempos agotados reinicia la cuenta', async () => {
     const { getSql } = await load();
     for (const lenta of [true, false, true]) {
       fetchMock.mockImplementation(lenta ? colgada : responde(200, CUERPO));
       const r = getSql().query('select 1');
-      await vi.advanceTimersByTimeAsync(6_000);
+      await vi.advanceTimersByTimeAsync(9_000);
       await r;
     }
     fetchMock.mockImplementation(responde(200, CUERPO));
