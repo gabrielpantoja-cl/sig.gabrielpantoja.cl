@@ -9,6 +9,8 @@
 #                 "docker exec -i <contenedor> psql -U postgres -d postgres"
 #   PUNTOS_DEST   destino rclone del bucket PÚBLICO de puntos, p. ej. "remoto:bucket/sig"
 #                 (un bucket solo para esto; nunca el de los respaldos)
+#   PUNTOS_DESCARGAS  opcional: 1 publica también las descargas completas (2 y 3).
+#                 En pausa: sin esta variable no se generan ni se anuncian
 #   PUNTOS_MIN    opcional: mínimo de filas aceptable (por defecto 90 % del
 #                 manifiesto vigente) — una copia rota no reemplaza a la buena
 #
@@ -96,6 +98,8 @@ fi
 
 # Descargas completas. Un fallo aquí no detiene el mapa: el manifiesto sale sin
 # la descarga que falló y la interfaz vuelve a /api/export.
+csv=""; geojson=""
+if [[ "${PUNTOS_DESCARGAS:-0}" == 1 ]]; then
 csv="referenciales-$token.csv.gz"
 if ! ya_publicado "$csv"; then
   {
@@ -126,6 +130,7 @@ if ! ya_publicado "$geojson"; then
     geojson=""
   fi
 fi
+fi   # PUNTOS_DESCARGAS
 
 # El manifiesto va al final: si algo falló antes, sigue apuntando al anterior.
 # `csv` y `geojson` solo aparecen si el archivo está publicado.

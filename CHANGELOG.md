@@ -28,6 +28,8 @@ versionado.
 - **Descarga de compraventas en pausa.** Se retiran los botones CSV y GeoJSON de los filtros y `/api/export`
   responde 503 (`UNAVAILABLE`) mientras se define cómo anonimizar el archivo. Sale sin aviso previo por la excepción
   de privacidad de `docs/api-contrato.md` § 5. El mapa, los filtros y las estadísticas no cambian.
+- Los archivos estáticos de descarga completa (`referenciales-<token>.{csv,geojson}.gz`) también quedan en pausa: ya no
+  se generan ni figuran en `manifest.json`.
 
 ### Añadido
 

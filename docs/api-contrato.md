@@ -25,7 +25,8 @@ credencial `NEXT_PUBLIC_`, y solo `/api/version` y `/api/analytics` omiten
 Además del nivel A hay una **segunda superficie pública**: los archivos
 estáticos diarios en `NEXT_PUBLIC_PUNTOS_URL` (`https://datos.gabrielpantoja.cl/sig/`):
 `manifest.json`, `points-<token>.json.gz` (= `/api/points` sin filtros) y
-`referenciales-<token>.{csv,geojson}.gz` (= `/api/export` sin filtros ni tope).
+`referenciales-<token>.{csv,geojson}.gz` (= `/api/export` sin filtros ni tope; **en pausa** junto con `/api/export`,
+`manifest.json` sale sin `csv` ni `geojson`).
 Su contrato es el mismo `MapPoint`, protegido por `points-snapshot.test.ts`.
 
 ## 2. Nivel A en detalle
