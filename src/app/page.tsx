@@ -35,6 +35,7 @@ import {
   setBasemapPreference,
   subscribeBasemap,
 } from '@/lib/basemap-store';
+import { urlStatsDestinos } from '@/lib/stats-destino';
 import { SearchFields, FilterFields, StatsFields } from '@/components/FieldGroups';
 import { GeocoderSearch } from '@/components/GeocoderSearch';
 import { InfoPanel } from '@/components/InfoPanel';
@@ -873,7 +874,13 @@ function SigApp({ initial }: { initial: PermalinkState }) {
   );
 
   const statsFields = (
-    <StatsFields loading={loading} stats={stats} fmtCLP={fmtCLP} fmtInt={fmtInt} />
+    <StatsFields
+      loading={loading}
+      stats={stats}
+      urlDestinos={urlStatsDestinos(debouncedQs, datasetToken)}
+      fmtCLP={fmtCLP}
+      fmtInt={fmtInt}
+    />
   );
 
   const pageInert = !loaderGone && !loaderSkipped;

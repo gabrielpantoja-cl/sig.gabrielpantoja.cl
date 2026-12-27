@@ -40,6 +40,7 @@ const pointRow = {
 
 const { GET: points } = await import('./points/route');
 const { GET: stats } = await import('./stats/route');
+const { GET: statsDestinos } = await import('./stats/destinos/route');
 const { GET: facets } = await import('./facets/route');
 const { GET: exporta } = await import('./export/route');
 const { GET: hexbins } = await import('./hexbins/route');
@@ -58,7 +59,7 @@ describe('contrato de /api/* contra docs/openapi.yaml', () => {
   it('la especificación cubre exactamente los niveles A y B', () => {
     expect(Object.keys(spec.paths).sort()).toEqual([
       '/api/conservadores', '/api/dataset', '/api/export', '/api/facets', '/api/health',
-      '/api/hexbins', '/api/points', '/api/stats', '/api/version',
+      '/api/hexbins', '/api/points', '/api/stats', '/api/stats/destinos', '/api/version',
     ]);
   });
 
@@ -77,6 +78,23 @@ describe('contrato de /api/* contra docs/openapi.yaml', () => {
     const res = await points(request('/api/points'));
     expect(res.headers.get('X-Truncated')).toBe('true');
     expect((await res.json()).length).toBe(120000);
+  });
+
+  it('/api/stats/destinos → StatsDestinos, con los mismos filtros que /api/stats', async () => {
+    query.mockResolvedValue([
+      { destino: 'H', en_edificio: true, construida: true, n: 7, n_uf: 7, mediana_uf: 3000 },
+      { destino: null, en_edificio: false, construida: false, n: 3 },
+    ]);
+    const body = await (await statsDestinos(request('/api/stats/destinos?comuna=Lota&anio_min=2020'))).json();
+    validar('StatsDestinos', body);
+    expect(body.grupos).toMatchObject([
+      { destino: 'H', en_edificio: true, base_m2: 'construida', n: 7, mediana_uf: 3000 },
+      { destino: null, en_edificio: false, base_m2: 'terreno', n: 3, mediana_uf: null },
+    ]);
+    await stats(request('/api/stats?comuna=Lota&anio_min=2020'));
+    const [[texto, a], [general, b]] = query.mock.calls;
+    expect(a).toEqual(b);
+    expect(texto).toContain(String(general).split('WHERE ').pop()!.trim());
   });
 
   it('/api/stats → Stats', async () => {
@@ -179,7 +197,8 @@ describe('contrato de /api/* contra docs/openapi.yaml', () => {
   });
 
   const rutasError: [string, () => (r: Request) => Promise<Response>][] = [
-    ['/api/points', () => points], ['/api/stats', () => stats], ['/api/facets', () => facets],
+    ['/api/points', () => points], ['/api/stats', () => stats], ['/api/stats/destinos', () => statsDestinos],
+    ['/api/facets', () => facets],
     ['/api/export', () => exporta], ['/api/conservadores', () => conservadores], ['/api/dataset', () => dataset],
     ['/api/hexbins?bbox=-73.5,-40.2,-72.6,-39.4', () => hexbins],
   ];

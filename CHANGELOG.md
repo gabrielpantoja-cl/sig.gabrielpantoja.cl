@@ -33,6 +33,9 @@ versionado.
 
 ### Añadido
 
+- **Mediana por destino en Estadísticas**, con el número de ventas de cada uno y el valor por m²: por superficie
+  construida en edificios, bodegas y estacionamientos, por terreno en los demás. Con menos de 10 ventas dice «Pocas
+  ventas» en vez de dar la cifra. Ruta nueva: `/api/stats/destinos`.
 - **Edificios con muchas ventas.** La lista que se abre al tocar un punto con varias transacciones se puede filtrar por
   destino y año, y conserva el filtro y la página al volver de una ficha. Si el punto es el del edificio y no el de la
   unidad, la ficha dice «Ubicación: edificio».

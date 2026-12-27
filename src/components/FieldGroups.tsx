@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
-import type { Facets, Stats } from '@/lib/types';
+import { useEffect, useState } from 'react';
+import { DESTINOS_VISIBLES, filasDestino, MIN_VENTAS_MEDIANA } from '@/lib/stats-destino';
+import type { Facets, Stats, StatsDestino } from '@/lib/types';
 import { normalizePropiedadRuralRol, type PropiedadRuralSearchMatch } from '@/lib/propiedades-rurales';
 import { track } from '@/lib/analytics';
 import {
@@ -591,11 +592,14 @@ function YearRangeField({
 export function StatsFields({
   loading,
   stats,
+  urlDestinos,
   fmtCLP,
   fmtInt,
 }: {
   loading: boolean;
   stats: Stats | null;
+  /** Se pide después de las cifras generales, sin frenarlas. */
+  urlDestinos: string;
   fmtCLP: (v: number | null | undefined) => string;
   fmtInt: (v: number) => string;
 }) {
@@ -684,6 +688,98 @@ export function StatsFields({
           }
         />
       </div>
+
+      {!loading && count > 0 && <PorDestino url={urlDestinos} unidad={unidad} fmt={fmt} porM2={porM2} />}
+    </div>
+  );
+}
+
+/**
+ * Mediana por destino: al filtrar, la mediana general se mueve por la mezcla de
+ * destinos aunque ningún precio cambie. Con pocas ventas se dice, no se cita.
+ */
+function PorDestino({
+  url,
+  unidad,
+  fmt,
+  porM2,
+}: {
+  url: string;
+  unidad: 'uf' | 'clp';
+  fmt: (v: number | null | undefined) => string;
+  porM2: string;
+}) {
+  const [todos, setTodos] = useState(false);
+  const [resp, setResp] = useState<{ url: string; grupos: StatsDestino[] | null } | null>(null);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    fetch(url, { signal: ctrl.signal })
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((d: { grupos: StatsDestino[] }) => setResp({ url, grupos: d.grupos }))
+      .catch(() => {
+        if (!ctrl.signal.aborted) setResp({ url, grupos: null });
+      });
+    return () => ctrl.abort();
+  }, [url]);
+
+  // Nunca las cifras de otro filtro: mientras llega la respuesta se dice.
+  const grupos = resp?.url === url ? resp.grupos : undefined;
+  if (!grupos) {
+    return (
+      <div className="border-t border-border pt-3">
+        <h3 className="text-xs uppercase tracking-wide opacity-50">Mediana por destino</h3>
+        <p role="status" className="mt-1.5 text-xs opacity-55">
+          {grupos === null ? 'No disponible por ahora.' : 'Calculando…'}
+        </p>
+      </div>
+    );
+  }
+  const filas = filasDestino(grupos, unidad).filter((f) => f.n > 0);
+  if (filas.length === 0) return null;
+  const visibles = todos ? filas : filas.slice(0, DESTINOS_VISIBLES);
+  return (
+    <div className="border-t border-border pt-3">
+      <h3 className="text-xs uppercase tracking-wide opacity-50">Mediana por destino</h3>
+      <ul className="mt-1.5 flex flex-col gap-2">
+        {visibles.map((f) => (
+          <li key={f.clave} className="flex items-baseline justify-between gap-3 text-sm">
+            <span className="min-w-0">
+              <span className="block leading-tight">{f.nombre}</span>
+              <span className="text-[0.7rem] tabular-nums opacity-55">
+                {f.n.toLocaleString('es-CL')} {f.n === 1 ? 'venta' : 'ventas'}
+              </span>
+            </span>
+            <span className="shrink-0 text-right tabular-nums">
+              {f.mediana === null ? (
+                <span className="text-xs opacity-55">Pocas ventas</span>
+              ) : (
+                <>
+                  <span className="block font-medium leading-tight">{fmt(f.mediana)}</span>
+                  {f.porM2 !== null && (
+                    <span className="text-[0.7rem] opacity-55">
+                      {fmt(f.porM2)}/m² {f.baseM2 === 'construida' ? 'construido' : 'de terreno'}
+                    </span>
+                  )}
+                </>
+              )}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {filas.length > DESTINOS_VISIBLES && (
+        <button
+          type="button"
+          onClick={() => setTodos(!todos)}
+          aria-expanded={todos}
+          className="mt-1 min-h-9 text-xs underline underline-offset-2 opacity-70 hover:opacity-100"
+        >
+          {todos ? 'Ver menos' : `Ver los ${filas.length} destinos`}
+        </button>
+      )}
+      <p className="mt-1 text-[0.7rem] leading-snug opacity-55">
+        Con menos de {MIN_VENTAS_MEDIANA} ventas no se muestra la mediana. {porM2} por superficie
+        construida en edificios, bodegas y estacionamientos; por terreno en los demás.
+      </p>
     </div>
   );
 }

@@ -120,6 +120,35 @@ paths:
         '403': { $ref: '#/components/responses/Error' }
         '429': { $ref: '#/components/responses/RateLimited' }
         '500': { $ref: '#/components/responses/Error' }
+  /api/stats/destinos:
+    get:
+      tags: [Datos CBR]
+      summary: Medianas por destino del conjunto filtrado
+      parameters:
+        - $ref: '#/components/parameters/ds'
+        - $ref: '#/components/parameters/comuna'
+        - $ref: '#/components/parameters/anio_min'
+        - $ref: '#/components/parameters/anio_max'
+        - $ref: '#/components/parameters/fecha_desde'
+        - $ref: '#/components/parameters/fecha_hasta'
+        - $ref: '#/components/parameters/monto_min'
+        - $ref: '#/components/parameters/monto_max'
+        - $ref: '#/components/parameters/uf_min'
+        - $ref: '#/components/parameters/uf_max'
+        - $ref: '#/components/parameters/sup_min'
+        - $ref: '#/components/parameters/sup_max'
+        - $ref: '#/components/parameters/destinos'
+        - $ref: '#/components/parameters/predio'
+        - $ref: '#/components/parameters/rol'
+      responses:
+        '200':
+          description: Un grupo por destino y por ubicación en edificio. Cálculo en `docs/estadisticas.md`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StatsDestinos' }
+        '403': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+        '500': { $ref: '#/components/responses/Error' }
   /api/facets:
     get:
       tags: [Datos CBR]
@@ -443,6 +472,29 @@ components:
         max_uf: { type: [number, 'null'] }
         uf_m2: { type: [number, 'null'] }
         uf_m2_mediana: { type: [number, 'null'] }
+    StatsDestinos:
+      type: object
+      required: [grupos]
+      properties:
+        grupos:
+          type: array
+          description: 'De más a menos ventas. Incluye los grupos con pocas ventas: revisar `n_*` antes de citar una mediana.'
+          items:
+            type: object
+            required: [destino, en_edificio, base_m2, n, n_uf, mediana_uf, n_monto, mediana, n_uf_m2, uf_m2_mediana, n_precio_m2, precio_m2_mediana]
+            properties:
+              destino: { type: [string, 'null'], description: 'Código SII; `null` = sin destino informado.' }
+              en_edificio: { type: boolean, description: 'Unidades ubicadas en el punto de su edificio.' }
+              base_m2: { type: string, enum: [terreno, construida], description: 'Superficie que divide el valor por m².' }
+              n: { type: integer }
+              n_uf: { type: integer }
+              mediana_uf: { type: [number, 'null'] }
+              n_monto: { type: integer }
+              mediana: { type: [number, 'null'] }
+              n_uf_m2: { type: integer }
+              uf_m2_mediana: { type: [number, 'null'] }
+              n_precio_m2: { type: integer }
+              precio_m2_mediana: { type: [number, 'null'] }
     Facets:
       type: object
       required: [comunas, minAnio, maxAnio, anios, destinos, minMonto, maxMonto]

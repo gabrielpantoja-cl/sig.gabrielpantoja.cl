@@ -42,6 +42,7 @@ caché**, nunca toca el SQL.
 |---|---|---|---|---|
 | `/api/points` | `part`, `parts` (≤16) | **arreglo** de `MapPoint` (15 campos); cabecera `X-Total-Bytes` | 1 h + SWR 1 d | 120.000 filas |
 | `/api/stats` | — | objeto plano con 17 claves en snake_case (`count`, `avg`, `mediana`, `precio_m2`, `uf_m2_mediana`…) | 1 h + SWR 1 d | — |
+| `/api/stats/destinos` | — | `{ grupos[] }`: un grupo por destino y por ubicación en edificio, con sus conteos y medianas | 1 h + SWR 1 d | — |
 | `/api/facets` | — | `{ comunas[], minAnio, maxAnio, anios{}, destinos{}, minMonto, maxMonto }` | 1 h | — |
 | `/api/export` | `format=csv\|geojson` (def. csv) | archivo adjunto (CSV con BOM y `;`, o GeoJSON) | sin `Cache-Control` | 120.000 filas |
 | `/api/hexbins` | `bbox` (≤40°), `destino` (A–Z), `unidad`, `min_n`, `z` | `FeatureCollection` de puntos + miembros extra (`edge_m`, `destino`, `unidad`, `min_n`, `cells`, `points`) | 1 h + SWR 1 d | `HEXBIN_MAX_CELLS` |

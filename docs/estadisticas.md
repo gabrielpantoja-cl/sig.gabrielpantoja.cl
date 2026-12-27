@@ -185,3 +185,21 @@ Del diagnóstico original quedaron sin implementar (ver
 - Espejar los filtros activos dentro del panel de estadísticas
   (la lógica ya existe para el cajetín de exportación, `page.tsx`).
 - Notación compacta en `fmtCLP` con el valor exacto en `title`.
+
+## Desglose por destino (`/api/stats/destinos`)
+
+La mediana general se mueve con la mezcla: si entran muchas bodegas, baja aunque
+ningún precio cambie. Por eso el panel muestra además la mediana de cada destino
+con su número de ventas.
+
+- **Casas y departamentos comparten el código `H`.** Se separan por
+  `coord_tipo = 'edificio'`; un departamento sin esa marca queda con las casas.
+- **Valor por m².** En edificios, bodegas (`L`) y estacionamientos (`Z`) se divide
+  por la superficie **construida**: casi ninguno trae terreno (medido: 6 % de `L` y
+  3 % de `Z`, contra 99 % con construida). En los demás, por terreno. `base_m2` lo
+  dice en la respuesta y el panel en cada fila.
+- **Mínimo de 10 ventas** (`MIN_VENTAS_MEDIANA`): con 10, el intervalo de confianza
+  del 95 % de una mediana va de la 2.ª a la 9.ª venta. Con menos, el panel dice
+  «Pocas ventas». La API entrega todos los grupos con su conteo.
+- **Ruta aparte:** sin filtros tarda varias veces más que `/api/stats`; el panel la
+  pide después y las cifras generales no la esperan.

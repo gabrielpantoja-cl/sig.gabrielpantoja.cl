@@ -85,6 +85,25 @@ export interface Stats {
   uf_m2_mediana: number | null;
 }
 
+/** Un grupo de `/api/stats/destinos`, de más a menos ventas. Cada mediana trae su propio denominador. */
+export interface StatsDestino {
+  /** Código SII; `null` = sin destino informado. */
+  destino: string | null;
+  /** Unidades ubicadas en el punto de su edificio (separa departamentos de casas). */
+  en_edificio: boolean;
+  /** Superficie que divide el valor por m²: construida en edificios, bodegas y estacionamientos. */
+  base_m2: 'terreno' | 'construida';
+  n: number;
+  n_uf: number;
+  mediana_uf: number | null;
+  n_monto: number;
+  mediana: number | null;
+  n_uf_m2: number;
+  uf_m2_mediana: number | null;
+  n_precio_m2: number;
+  precio_m2_mediana: number | null;
+}
+
 /**
  * Resultado del geocodificador (/api/geocode, proxy de Nominatim/OSM). Solo
  * navegación espacial: nombre para mostrar, coordenada y bounding box opcional
