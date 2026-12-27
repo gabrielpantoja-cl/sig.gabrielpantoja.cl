@@ -10,7 +10,14 @@ vi.mock('@neondatabase/serverless', async (original) => ({
   neon: () => ({ query: neonQuery }),
 }));
 const end = vi.fn(async () => {});
-const crearCliente = vi.fn<(...args: unknown[]) => object>(() => ({ unsafe, begin, end }));
+const crearCliente = vi.fn<(...args: unknown[]) => object>((_url, opciones) => ({
+  unsafe,
+  end,
+  // Igual que el driver: con `max_pipeline: 0` rechaza BEGIN. Así se perdieron las marcas.
+  begin: (opciones as { max_pipeline?: number }).max_pipeline === 0
+    ? async () => { throw dbError('UNSAFE_TRANSACTION'); }
+    : begin,
+}));
 vi.mock('postgres', () => ({ default: (...args: unknown[]) => crearCliente(...args) }));
 
 const dbError = (code?: string) => Object.assign(new Error('boom'), code ? { code } : {});

@@ -1,4 +1,5 @@
 import 'server-only';
+import { after } from 'next/server';
 import { neon } from '@neondatabase/serverless';
 import postgres from 'postgres';
 import { consultarLectura, LecturaError } from '@/lib/lectura';
@@ -135,8 +136,23 @@ function marcaServicio(): boolean {
   return process.env.VERCEL_ENV === 'production';
 }
 
+/**
+ * The role defaults to read-only transactions; a stamp must write, so it needs
+ * `begin`. That fails on the query client (`max_pipeline: 0` makes the driver
+ * reject BEGIN, and the stamps were lost for 12 h on 2026-12-27): it goes on a
+ * short-lived connection of its own, at most once per `MARK_EVERY_MS`.
+ */
+async function marcar(url: string, funcion: 'marcar_uso_respaldo' | 'marcar_exito_principal') {
+  const client = postgres(url, { prepare: false, max: 1, connect_timeout: 10 });
+  try {
+    await client.begin('read write', (tx) => tx.unsafe(`select public.${funcion}()`));
+  } finally {
+    void client.end({ timeout: 5 }).catch(() => {});
+  }
+}
+
 /** Never throws: the stamp is informative, the query is what matters. */
-async function markFallbackInUse(client: ReturnType<typeof postgres>) {
+async function markFallbackInUse(url: string) {
   if (!marcaServicio()) return;
   const now = Date.now();
   if (now - lastMark < MARK_EVERY_MS) return;
@@ -145,13 +161,21 @@ async function markFallbackInUse(client: ReturnType<typeof postgres>) {
   // `/estado` saying «copy» until the interval passes.
   lastPrimaryMark = 0;
   try {
-    // The role defaults to read-only transactions; this one must write.
-    await client.begin('read write', (tx) => tx`select public.marcar_uso_respaldo()`);
+    await marcar(url, 'marcar_uso_respaldo');
   } catch (err) {
     console.warn(
       '[db] could not stamp fallback use:',
       err instanceof Error ? err.message.slice(0, 200) : 'unknown error',
     );
+  }
+}
+
+/** Keeps the instance alive until `tarea` ends, without delaying the answer. */
+function trasResponder(tarea: Promise<void>) {
+  try {
+    after(tarea);
+  } catch {
+    // Outside a request (tests, scripts): it just runs.
   }
 }
 
@@ -162,21 +186,18 @@ function markPrimaryOk(url: string) {
   if (now - lastPrimaryMark < MARK_EVERY_MS) return;
   lastPrimaryMark = now;
   lastMark = 0;
-  getFallback(url)
-    .begin('read write', (tx) => tx`select public.marcar_exito_principal()`)
-    .catch((err: unknown) => {
-      console.warn(
-        '[db] could not stamp primary success:',
-        err instanceof Error ? err.message.slice(0, 200) : 'unknown error',
-      );
-    });
+  trasResponder(
+    marcar(url, 'marcar_exito_principal').catch((err: unknown) => {
+      console.warn('[db] could not stamp primary success:', describir(err));
+    }),
+  );
 }
 
 class CopiaColgada extends Error {}
 
 async function intentarCopia(url: string, text: string, params: unknown[]): Promise<unknown[]> {
   const client = getFallback(url);
-  void markFallbackInUse(client);
+  trasResponder(markFallbackInUse(url));
   let reloj: ReturnType<typeof setTimeout> | undefined;
   const plazo = new Promise<never>((_, rechazar) => {
     reloj = setTimeout(() => rechazar(new CopiaColgada('the copy did not answer in time')), COPIA_TIMEOUT_MS);

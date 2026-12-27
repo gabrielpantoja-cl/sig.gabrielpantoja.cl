@@ -145,6 +145,8 @@ versionado.
 
 ### Corregido
 
+- **`/estado` y `/api/health` vuelven a decir qué base atiende.** Desde el 27 de diciembre la marca no se anotaba y
+  quedaba fija en «respaldo».
 - **Filtros y estadísticas ya no mezclan dos conjuntos.** Un corte de un instante mandaba las consultas a la copia, más
   chica, por 5 minutos, y la respuesta podía quedar guardada un día. Ahora se reintenta de inmediato, la espera es de 1
   minuto y lo que responde la copia se guarda solo 30 segundos.
