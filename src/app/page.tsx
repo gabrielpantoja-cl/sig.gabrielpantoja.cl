@@ -1348,9 +1348,6 @@ function SigApp({ initial }: { initial: PermalinkState }) {
                 {activeFilters + activeSearch}
               </span>
             )}
-            <span className="tabular-nums opacity-60">
-              · {loading ? '…' : fmtInt(stats?.count ?? 0)}
-            </span>
           </button>
         </section>
       </div>

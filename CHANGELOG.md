@@ -130,6 +130,8 @@ versionado.
 
 ### Corregido
 
+- El botón «Buscar y filtrar» del celular ya no muestra el conteo de transacciones: con la base de respaldo activa no coincidía
+  con lo que dibuja el mapa.
 - **El PNG ya no corta las fuentes de atribución**: con muchas capas encendidas los créditos se reparten en varias
   líneas en vez de salirse del borde, y el cajetín de trazabilidad y la barra de escala suben lo necesario para
   dejarles espacio. Probado con nueve capas activas.
