@@ -83,6 +83,10 @@ versionado.
 
 ### Cambiado
 
+- **Filtros y estadísticas cuentan las mismas ventas que el mapa** (27 de diciembre de 2026, 16:00 UTC): producción lee
+  de la base de lectura. Para volver atrás, quitar `LECTURA_URL` y `LECTURA_KEY` de Production y volver a desplegar.
+- **Los filtros cargan con un tercio del trabajo para la base:** `/api/facets` recorre las ventas una vez en vez de cuatro,
+  con los mismos datos. Las comunas quedan en orden alfabético, también las que llevan ñ o tilde.
 - **Estadísticas avisa cuando cuenta menos ventas que el mapa.** Se publican por separado; el aviso desaparece solo al
   quedar al día.
 - **El mapa de calor deja fuera las ventas ubicadas en el punto de un edificio:** su valor por m² de terreno no describe

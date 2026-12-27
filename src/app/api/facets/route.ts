@@ -21,64 +21,60 @@ export async function GET(req: Request) {
   try {
     const sql = getSql();
 
-    const comunaRows = (await sql.query(
-      `SELECT DISTINCT comuna FROM referenciales_todas
-       WHERE comuna IS NOT NULL AND comuna <> ''
-       ORDER BY comuna`,
-    )) as Record<string, unknown>[];
-
-    const rangeRows = (await sql.query(
-      `SELECT
-         min(EXTRACT(YEAR FROM COALESCE(fechaescritura, "fechaInscripcion")))::int AS min_anio,
-         max(EXTRACT(YEAR FROM COALESCE(fechaescritura, "fechaInscripcion")))::int AS max_anio,
-         min(monto)::float8 AS min_monto,
-         max(monto)::float8 AS max_monto
-       FROM referenciales_todas
-       WHERE lat IS NOT NULL AND lng IS NOT NULL`,
-    )) as Record<string, unknown>[];
-
-    // Same year expression and same row set as `buildFilters`, so a bar of
+    // One pass over the table instead of one per facet: on a cold cache those
+    // four scans, times the visits arriving together, saturated the database.
+    // `ubicada` is the row set of `buildFilters` without filters, so a bar of
     // the histogram and the filtered count agree.
-    const yearRows = (await sql.query(
-      `SELECT comuna,
-         EXTRACT(YEAR FROM COALESCE(fechaescritura, "fechaInscripcion"))::int AS anio,
-         count(*)::int AS n
-       FROM referenciales_todas
-       WHERE lat IS NOT NULL AND lng IS NOT NULL
-         AND comuna IS NOT NULL AND comuna <> ''
-         AND COALESCE(fechaescritura, "fechaInscripcion") IS NOT NULL
-       GROUP BY 1, 2`,
+    const rows = (await sql.query(
+      `SELECT comuna, anio, destino,
+              count(*) FILTER (WHERE ubicada)::int AS n,
+              (min(monto) FILTER (WHERE ubicada))::float8 AS min_monto,
+              (max(monto) FILTER (WHERE ubicada))::float8 AS max_monto
+       FROM (SELECT comuna, destino, monto,
+                    EXTRACT(YEAR FROM COALESCE(fechaescritura, "fechaInscripcion"))::int AS anio,
+                    (lat IS NOT NULL AND lng IS NOT NULL) AS ubicada
+             FROM referenciales_todas) t
+       GROUP BY comuna, anio, destino`,
     )) as Record<string, unknown>[];
+
+    const comunas = new Set<string>();
     const anios: Record<string, Record<string, number>> = {};
-    for (const row of yearRows) {
-      const comuna = String(row.comuna);
-      (anios[comuna] ??= {})[String(row.anio)] = Number(row.n);
-    }
-
-    // Same row set as `buildFilters`; rows without destino cannot be selected
-    // by the filter, so they are not offered.
-    const destinoRows = (await sql.query(
-      `SELECT comuna, destino, count(*)::int AS n
-       FROM referenciales_todas
-       WHERE lat IS NOT NULL AND lng IS NOT NULL
-         AND comuna IS NOT NULL AND comuna <> ''
-         AND destino ~ '^[A-Z]$'
-       GROUP BY 1, 2`,
-    )) as Record<string, unknown>[];
     const destinos: Record<string, Record<string, number>> = {};
-    for (const row of destinoRows) {
-      (destinos[String(row.comuna)] ??= {})[String(row.destino)] = Number(row.n);
+    let minAnio = Infinity;
+    let maxAnio = -Infinity;
+    let minMonto = Infinity;
+    let maxMonto = -Infinity;
+    for (const row of rows) {
+      const comuna = typeof row.comuna === 'string' ? row.comuna : '';
+      if (comuna) comunas.add(comuna);
+      const n = Number(row.n);
+      if (!(n > 0)) continue;
+      if (row.min_monto != null) minMonto = Math.min(minMonto, Number(row.min_monto));
+      if (row.max_monto != null) maxMonto = Math.max(maxMonto, Number(row.max_monto));
+      if (row.anio != null) {
+        const anio = Number(row.anio);
+        minAnio = Math.min(minAnio, anio);
+        maxAnio = Math.max(maxAnio, anio);
+        if (comuna) {
+          const porAnio = (anios[comuna] ??= {});
+          porAnio[anio] = (porAnio[anio] ?? 0) + n;
+        }
+      }
+      // Rows without a destino cannot be selected by the filter: not offered.
+      if (comuna && typeof row.destino === 'string' && /^[A-Z]$/.test(row.destino)) {
+        const porDestino = (destinos[comuna] ??= {});
+        porDestino[row.destino] = (porDestino[row.destino] ?? 0) + n;
+      }
     }
 
-    const r = rangeRows[0] ?? {};
     const facets = {
-      comunas: comunaRows.map((c) => String(c.comuna)),
-      minAnio: Number(r.min_anio ?? 2015),
-      maxAnio: Number(r.max_anio ?? new Date().getFullYear()),
+      comunas: [...comunas].sort((a, b) => a.localeCompare(b, 'es')),
+      minAnio: Number.isFinite(minAnio) ? minAnio : 2015,
+      maxAnio: Number.isFinite(maxAnio) ? maxAnio : new Date().getFullYear(),
       anios,
       destinos,
-      minMonto: Number(r.min_monto ?? 0),
-      maxMonto: Number(r.max_monto ?? 0),
+      minMonto: Number.isFinite(minMonto) ? minMonto : 0,
+      maxMonto: Number.isFinite(maxMonto) ? maxMonto : 0,
     };
 
     return Response.json(facets, {

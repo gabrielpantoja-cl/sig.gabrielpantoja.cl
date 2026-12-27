@@ -107,12 +107,25 @@ describe('contrato de /api/* contra docs/openapi.yaml', () => {
   });
 
   it('/api/facets → Facets', async () => {
-    query.mockResolvedValueOnce([{ comuna: 'Valdivia' }])
-      .mockResolvedValueOnce([{ min_anio: 2015, max_anio: 2026, min_monto: 1, max_monto: 9 }])
-      .mockResolvedValueOnce([{ comuna: 'Valdivia', anio: 2025, n: 3 }])
-      .mockResolvedValueOnce([{ comuna: 'Valdivia', destino: 'H', n: 3 }]);
+    const fila = { comuna: 'Valdivia', anio: 2025, destino: 'H', n: 3, min_monto: 5, max_monto: 9 };
+    query.mockResolvedValue([
+      fila,
+      { ...fila, anio: 2015, destino: 'A', n: 2, min_monto: 1, max_monto: 4 },
+      { ...fila, anio: null, destino: null, n: 1, min_monto: null, max_monto: null },
+      // Sin coordenadas: la comuna se ofrece, pero no cuenta en años, destinos ni montos.
+      { ...fila, comuna: 'Ñuñoa', anio: 1990, n: 0, min_monto: null, max_monto: null },
+      { ...fila, comuna: 'Osorno', n: 4 },
+    ]);
     const res = await facets(request('/api/facets'));
-    validar('Facets', await res.json());
+    const body = await res.json();
+    validar('Facets', body);
+    expect(body).toEqual({
+      comunas: ['Ñuñoa', 'Osorno', 'Valdivia'],
+      minAnio: 2015, maxAnio: 2025, minMonto: 1, maxMonto: 9,
+      anios: { Valdivia: { 2015: 2, 2025: 3 }, Osorno: { 2025: 4 } },
+      destinos: { Valdivia: { A: 2, H: 3 }, Osorno: { H: 4 } },
+    });
+    expect(query).toHaveBeenCalledTimes(1);
   });
 
   it('/api/export (geojson y csv) lleva los 15 campos de MapPoint', async () => {
