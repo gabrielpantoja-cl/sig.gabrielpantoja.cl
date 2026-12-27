@@ -593,11 +593,14 @@ export function StatsFields({
   loading,
   stats,
   urlDestinos,
+  parcial = false,
   fmtCLP,
   fmtInt,
 }: {
   loading: boolean;
   stats: Stats | null;
+  /** La base tiene bastantes menos ventas que el mapa (`baseAtrasada`). */
+  parcial?: boolean;
   /** Se pide después de las cifras generales, sin frenarlas. */
   urlDestinos: string;
   fmtCLP: (v: number | null | undefined) => string;
@@ -622,6 +625,12 @@ export function StatsFields({
 
   return (
     <div className="flex flex-col gap-3">
+      {parcial && (
+        <p className="text-xs leading-snug opacity-75">
+          Estas cifras se calculan con una parte de las ventas que muestra el mapa. El resto todavía no está
+          incluido.
+        </p>
+      )}
       <div role="group" aria-label="Unidad de los montos" className="flex self-start rounded-md border border-border p-0.5 text-xs ">
         {(['uf', 'clp'] as const).map((u) => (
           <button

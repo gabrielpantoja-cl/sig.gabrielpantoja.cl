@@ -20,3 +20,18 @@ export function totalCargador(manifiesto: ManifiestoCargador, datasetCount: numb
   if (manifiesto === 'pendiente' || manifiesto === 'fallo') return null;
   return manifiesto.count;
 }
+
+/**
+ * Las estadísticas salen de la base y el mapa del `.pmtiles`, que se publican
+ * por separado: `true` si a la base le faltan más del 5 % de las ventas que
+ * dibuja el mapa. El margen cubre las ventas sin fecha, que `facets.anios` no
+ * cuenta. Sin manifiesto o sin facetas no se afirma nada.
+ */
+export function baseAtrasada(
+  manifiesto: ManifiestoCargador,
+  anios: Record<string, Record<string, number>> | undefined,
+): boolean {
+  if (typeof manifiesto !== 'object' || !anios) return false;
+  const enBase = Object.values(anios).flatMap((c) => Object.values(c)).reduce((a, b) => a + b, 0);
+  return enBase > 0 && enBase < manifiesto.count * 0.95;
+}

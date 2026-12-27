@@ -83,6 +83,8 @@ versionado.
 
 ### Cambiado
 
+- **Estadísticas avisa cuando cuenta menos ventas que el mapa.** Se publican por separado; el aviso desaparece solo al
+  quedar al día.
 - **El mapa de calor deja fuera las ventas ubicadas en el punto de un edificio:** su valor por m² de terreno no describe
   la unidad, y cientos en un mismo punto fijarían solas el color de la zona.
 - **Las compraventas pueden salir de una base de lectura propia** (`LECTURA_URL`), con la copia de respaldo detrás. Si

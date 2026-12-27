@@ -70,7 +70,7 @@ import type { RangoAnios } from '@/lib/anios';
 import { leerRam } from '@/lib/cbr-cache';
 import { vistaRecordada } from '@/lib/vista-sesion';
 import { fetchTilesManifest, recordarTeselas, teselasPedidas } from '@/lib/transacciones-manifest';
-import { totalCargador, type ManifiestoCargador } from '@/lib/total-cargador';
+import { baseAtrasada, totalCargador, type ManifiestoCargador } from '@/lib/total-cargador';
 
 // El RetroLoader de page.tsx cubre también la carga del módulo, así que el
 // dynamic no necesita fallback propio (evita dos loaders superpuestos).
@@ -878,6 +878,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
       loading={loading}
       stats={stats}
       urlDestinos={urlStatsDestinos(debouncedQs, datasetToken)}
+      parcial={baseAtrasada(manifiestoTeselas, facets?.anios)}
       fmtCLP={fmtCLP}
       fmtInt={fmtInt}
     />
