@@ -38,7 +38,7 @@ export type DatasetVersion = {
   token: string;
   /** Transacciones geolocalizadas (las que el mapa puede dibujar). */
   count: number;
-  /** Última escritura conocida sobre `referenciales`, ISO-8601, o null. */
+  /** Fecha de publicación del conjunto, ISO-8601; null si `tiles.json` no respondió. */
   updated: string | null;
   /** Origen de los datos (`FUENTE_TRANSACCIONES`); atribución obligatoria. */
   fuente?: string;

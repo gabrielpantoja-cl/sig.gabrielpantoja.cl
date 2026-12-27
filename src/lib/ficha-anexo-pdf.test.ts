@@ -60,7 +60,7 @@ describe('anexoAPdf', () => {
     const ficha = fichaDePrueba({ comparables: { estado: 'error' } });
     const doc = await anexoAPdf(fichaAAnexo(ficha, opciones), null);
     expect(doc.getNumberOfPages()).toBe(3);
-    expect(contenido(doc)).toContain('No se pudo consultar esta capa');
+    expect(contenido(doc)).toContain('No disponible al generar la ficha');
   });
 
   it('no escribe campos fuera de la lista permitida', async () => {

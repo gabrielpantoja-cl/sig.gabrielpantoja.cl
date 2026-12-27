@@ -51,7 +51,7 @@ function Estado({ seccion }: { seccion: Seccion<unknown> }) {
     return <p className="opacity-60">Capa aún no cargada en la base de análisis.</p>;
   }
   if (seccion.estado === 'error') {
-    return <p className="text-red-800 dark:text-red-200">No se pudo consultar esta capa.</p>;
+    return <p className="opacity-60">No disponible por ahora.</p>;
   }
   return null;
 }

@@ -243,6 +243,24 @@ export function estadoServicio(marca: MarcaRespaldo): EstadoServicio {
   return { fuente: 'desconocida', desde: null };
 }
 
+/**
+ * Lo primero que ve quien visita `/estado`: si el SITIO entrega datos hoy. La
+ * verificación del respaldo NO entra aquí: puede fallar con el sitio sano y se
+ * muestra aparte.
+ *
+ * - `normal`: el último evento es una respuesta de la base principal y el
+ *   manifiesto del mapa se pudo leer.
+ * - `copia`: las consultas salen de la copia de respaldo.
+ * - `sin-comprobar`: falta alguna señal. No es una caída confirmada, así que
+ *   no se pinta de rojo ni de verde.
+ */
+export type SituacionSitio = 'normal' | 'copia' | 'sin-comprobar';
+
+export function situacionSitio(fuente: FuenteServicio, mapaPublicado: boolean): SituacionSitio {
+  if (fuente === 'respaldo') return 'copia';
+  return fuente === 'principal' && mapaPublicado ? 'normal' : 'sin-comprobar';
+}
+
 /** Atajo: solo la fuente. */
 export function fuenteServicio(marca: MarcaRespaldo): FuenteServicio {
   return estadoServicio(marca).fuente;

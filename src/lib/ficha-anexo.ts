@@ -24,7 +24,7 @@ import {
 import { FUENTE_TRANSACCIONES } from '@/lib/fuente-datos';
 
 export const SIN_CAPA = 'Capa aún no cargada en la base de análisis.';
-export const CON_ERROR = 'No se pudo consultar esta capa al generar la ficha.';
+export const CON_ERROR = 'No disponible al generar la ficha.';
 export const AVISO_DATUM =
   'Polígono ingresado por vértices UTM, leídos como WGS84 / SIRGAS-Chile. Un plano antiguo en PSAD56 o SAD69 queda desplazado unos 200-400 m.';
 export const FUENTE_CBR = `Compraventas: ${FUENTE_TRANSACCIONES}.`;

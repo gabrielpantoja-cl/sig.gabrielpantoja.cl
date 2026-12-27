@@ -44,12 +44,12 @@ CI (`.github/workflows/lint.yml`) runs lint → typecheck → test → build on
 ```
 Browser → NEXT_PUBLIC_PUNTOS_URL/{manifest.json,points-<token>.json.gz} → static file (unfiltered points, PRIMARY)
 Browser → NEXT_PUBLIC_PUNTOS_URL/referenciales-<token>.{csv,geojson}.gz → static file (unfiltered export, no 120k cap)
-Browser → /api/{points,stats,export,facets,hexbins,conservadores} → Neon (web_readonly, SELECT)
-Browser → /api/dataset → Neon (huella del conjunto: count + max timestamp; `s-maxage=30`)
+Browser → /api/{points,stats,export,facets,hexbins,conservadores} → read database (LECTURA_URL) or Neon (web_readonly), SELECT only
+Browser → /api/dataset → tiles.json (token of the published set; if it fails, count + fingerprint of the view; `s-maxage=30`)
 Browser → /api/{suelos,vegetacional,humedales,propiedades-rurales}/* → official ArcGIS (validated proxy)
 Browser → /api/ipt/{export,punto} → MINVU IPT ArcGIS (only services listed in src/lib/ipt-indice.json)
 Browser → /api/{ndvi,relieve}/* → public COGs on AWS, rendered by our server
-Browser → POST /api/analisis/predio → Neon PostGIS (capas.* + referenciales) + Copernicus COGs
+Browser → POST /api/analisis/predio → Neon PostGIS (capas.*) + read database (comparables) + Copernicus COGs
 Browser → /api/geocode → Nominatim/OSM (Chile only, cached proxy)
 Browser → /api/analytics (sendBeacon) → Neon analytics.events (analytics_writer, INSERT)
 Browser → /estado, monitors → /api/health, /api/estado/grilla → public daily backup-verification table + grid of the restored copy (NOT Neon)
@@ -83,10 +83,15 @@ with `npx vercel link` once, then
 `npx vercel env pull .env.local --environment=development`. Without it the CBR
 routes answer 500 but every other layer works.
 
-Optional `FALLBACK_DATABASE_URL`: read-only role on the daily restored copy of
-the same tables. `getSql()` (`src/lib/neon.ts`) falls back to it when a Neon
-query fails (e.g. the monthly network-transfer quota is exhausted) and retries
-Neon after 5 min. The ficha del predio (`capas.*`) has no copy and still fails.
+Optional `LECTURA_URL` + `LECTURA_KEY` (server-side only): the read database, an
+HTTPS service (`src/lib/lectura.ts`). With both set, `getSql()` (`src/lib/neon.ts`)
+serves the transactions from it and Neon leaves that chain; without them, from
+Neon as before. Its role sees the public views, never the `referenciales` table.
+
+Optional `FALLBACK_DATABASE_URL`: read-only role on the restored copy of the same
+tables. `getSql()` falls back to it when the first database is unavailable and
+retries that one after 5 min. The official layers of the ficha del predio
+(`capas.*`) exist only in Neon: use `getSqlCapas()`, which has no copy.
 
 Optional `/estado`: `ESTADO_SUPABASE_URL` + `ESTADO_SUPABASE_KEY` (publishable
 key; see `docs/estado.md`). Without them the page shows «no disponible».

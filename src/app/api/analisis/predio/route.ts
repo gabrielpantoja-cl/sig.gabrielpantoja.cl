@@ -5,7 +5,7 @@ import {
   rateLimitResponse,
 } from '@/lib/security';
 import { buildFilters } from '@/lib/filters';
-import { getSql, isUsingFallback } from '@/lib/neon';
+import { getSql, getSqlCapas } from '@/lib/neon';
 import { relieveEnPoligono } from '@/lib/relieve-raster';
 import { poligonosIpt, resumirZonas } from '@/lib/ipt-predio';
 import type { RelieveZonal } from '@/lib/zonal';
@@ -50,6 +50,9 @@ import {
  * sobre Copernicus GLO-30 (`relieveEnPoligono`, la misma grilla y el mismo
  * gradiente de Horn que la capa Relieve), con su propio presupuesto de tiempo.
  *
+ * Las capas oficiales (`capas.*`) y las transacciones viven en bases distintas
+ * (`src/lib/neon.ts`), con conexiones y caídas independientes.
+ *
  * Cada sección se consulta en paralelo y falla por separado: una capa aún no
  * cargada responde `sin-capa`, no 500. El polígono no se guarda ni se registra.
  * Privacidad: los comparables salen con la misma porción sin PII que
@@ -82,9 +85,9 @@ async function seccion<T>(nombre: string, consulta: () => Promise<T>): Promise<S
   try {
     return { estado: 'ok', datos: await consulta() };
   } catch (err) {
-    // Con la base principal caída, las capas no faltan: solo existen en ella.
-    // Decir «capa aún no cargada» sería falso; es un error temporal.
-    if (sinCapa(err)) return isUsingFallback() ? { estado: 'error' } : { estado: 'sin-capa' };
+    // `getSqlCapas` no tiene respaldo: si su base está caída el error no trae
+    // este código, así que aquí la capa de verdad no se ha cargado.
+    if (sinCapa(err)) return { estado: 'sin-capa' };
     console.error(`[analisis/predio] ${nombre}:`, err instanceof Error ? err.message : err);
     return { estado: 'error' };
   }
@@ -119,7 +122,10 @@ export async function POST(req: Request) {
   const { searchParams } = new URL(req.url);
   const radioM = parseRadioM(searchParams.get('radio_m'));
   const geojson = JSON.stringify(validacion.geometry);
+  // Dos conexiones: la geometría y los comparables van con las transacciones;
+  // las capas oficiales, aparte. Si una falla, la otra sigue.
   const sql = getSql();
+  const sqlCapas = getSqlCapas();
 
   try {
     const [base] = (await sql.query(
@@ -138,7 +144,7 @@ export async function POST(req: Request) {
     const totalM2 = Number(base.m2);
 
     const comunas = seccion('comunas', async (): Promise<ComunaIntersectada[]> => {
-      const rows = (await sql.query(
+      const rows = (await sqlCapas.query(
         `WITH ${PREDIO_CTE}
          SELECT c.cut_com, c.comuna, c.provincia, c.region,
                 sum(ST_Area(ST_Intersection(c.geom, u.g)::geography)) AS m2
@@ -159,7 +165,7 @@ export async function POST(req: Request) {
     });
 
     const limiteUrbano = seccion('limite_urbano', async (): Promise<LimiteUrbanoPredio> => {
-      const rows = (await sql.query(
+      const rows = (await sqlCapas.query(
         `WITH ${PREDIO_CTE},
          i AS (
            SELECT l.fid, l.nombre, l.comuna, l.instrumento, l.publicacion_do,
@@ -208,7 +214,7 @@ export async function POST(req: Request) {
     });
 
     const areasProtegidas = seccion('areas_protegidas', async (): Promise<AreasProtegidasPredio> => {
-      const rows = (await sql.query(
+      const rows = (await sqlCapas.query(
         `WITH ${PREDIO_CTE}
          SELECT a.fid, a.cod_rnap, a.nombre, a.designacion,
                 sum(ST_Area(ST_Intersection(a.geom, u.g)::geography)) AS m2
@@ -230,7 +236,7 @@ export async function POST(req: Request) {
       // KNN `<->` ordena por distancia de cajas en GRADOS (rápido, con el
       // índice); entre los 20 trozos más cercanos se elige por la distancia
       // real en geography, que es la que se informa.
-      const [cercana] = (await sql.query(
+      const [cercana] = (await sqlCapas.query(
         `WITH ${PREDIO_CTE},
          cand AS (
            SELECT a.nombre, a.designacion, a.geom
@@ -359,7 +365,7 @@ export async function POST(req: Request) {
 
     const fuentes = (async (): Promise<FuenteCapa[]> => {
       try {
-        const rows = (await sql.query(
+        const rows = (await sqlCapas.query(
           `SELECT capa, fuente, licencia, descargado::text AS descargado, cargado::text AS cargado
            FROM capas.fuentes ORDER BY capa`,
         )) as Record<string, unknown>[];

@@ -1,43 +1,76 @@
 import 'server-only';
 import { neon } from '@neondatabase/serverless';
 import postgres from 'postgres';
+import { consultarLectura, LecturaError } from '@/lib/lectura';
 
 /**
- * Read-only access to the CBR land transactions.
+ * Read-only access to the transactions and to the official layers.
  *
- * Primary: Neon, role `web_readonly` (SELECT only), `NEON_DATABASE_URL`.
+ * Transactions (`getSql`), in order:
+ * - With `LECTURA_URL` + `LECTURA_KEY`: the read database (`lectura.ts`), then
+ *   the copy. Neon is NOT in this chain, so it spends none of its quota.
+ * - Without them: Neon (`NEON_DATABASE_URL`, role `web_readonly`), then the
+ *   copy. Removing `LECTURA_URL` is the way back.
  *
- * Fallback: `FALLBACK_DATABASE_URL`, a read-only role on the daily restored
- * copy of the same tables (identical columns, at most ~1 day behind). Used
- * when Neon is unavailable (network, auth, quota; never for an error of the
- * query itself, see `isQueryError`) — above all when Neon blocks the project for
- * exhausting its monthly network-transfer quota, which took the whole map
- * down on 2026-11-13. The role's `search_path` points at the copy's schema, so
- * every route runs its SQL unchanged. Tables only the primary has (the
- * `capas.*` of the ficha del predio) still fail while on the fallback.
+ * The copy is `FALLBACK_DATABASE_URL`, a read-only role on a restored copy of
+ * the same tables, whose `search_path` points at the copy's schema. It answers
+ * when the first database is unavailable (network, auth, quota, timeout),
+ * never for an error of the query itself (`isQueryError`).
  *
- * After a Neon failure the instance skips Neon for `NEON_COOLDOWN_MS`, so an
- * exhausted quota does not add a failing round-trip to every request; then it
- * tries Neon again and recovers on its own when the quota resets.
+ * Official layers (`getSqlCapas`): the `capas.*` tables exist only in Neon, so
+ * they have their own connection and no fallback.
  *
- * Each instance also stamps, at most once per `MARK_EVERY_MS` each, the two
- * service events on the fallback database: «the fallback was used»
- * (`public.marcar_uso_respaldo()`) and «a Neon query succeeded»
+ * Each connection has its own cooldown (`Salud`): after an outage it is
+ * skipped for `COOLDOWN_MS`, so a dead database does not add a failing
+ * round-trip to every request. A timeout is weaker evidence (one heavy query
+ * is not a dead database): that query moves on at once, but the cooldown
+ * starts only at the second timeout in a row. A 429 cools for 30 s.
+ *
+ * Each production instance also stamps, at most once per `MARK_EVERY_MS` each,
+ * the two service events shown on `/estado`: «the copy was used»
+ * (`public.marcar_uso_respaldo()`) and «the main database answered»
  * (`public.marcar_exito_principal()`) — SECURITY DEFINER functions that only
- * write a timestamp; they are the only thing the role can write. `/estado`
- * shows whichever event is newest, so it never says «principal» just because
- * nobody stamped anything for a while. The Neon-success stamp is fire-and-
- * forget: it must never slow down or fail a request Neon already answered. A
- * missing function only skips the stamp.
+ * write a timestamp. Previews and local servers never stamp: they share that
+ * record with production. The success stamp is fire-and-forget: it must never
+ * slow down or fail a request already answered.
  *
- * Both URLs are server-side only, never `NEXT_PUBLIC_`.
+ * All URLs are server-side only, never `NEXT_PUBLIC_`.
  */
 export interface ReadOnlySql {
   query(text: string, params?: unknown[]): Promise<unknown[]>;
 }
 
-const NEON_COOLDOWN_MS = 5 * 60_000;
-let neonDownUntil = 0;
+const COOLDOWN_MS = 5 * 60_000;
+const COOLDOWN_429_MS = 30_000;
+/** Per query, on the read database. */
+const LECTURA_TIMEOUT_MS = 6_000;
+/** Per query, on the official layers (polygon intersections). */
+const CAPAS_TIMEOUT_MS = 10_000;
+
+/** Availability of one connection, as seen by this instance. */
+class Salud {
+  private caidaHasta = 0;
+  private agotadas = 0;
+
+  disponible(): boolean {
+    return Date.now() >= this.caidaHasta;
+  }
+
+  ok() {
+    this.agotadas = 0;
+  }
+
+  falla(err: unknown, agotada: boolean) {
+    if (agotada && ++this.agotadas < 2) return;
+    this.agotadas = 0;
+    const es429 = err instanceof LecturaError && err.status === 429;
+    this.caidaHasta = Date.now() + (es429 ? COOLDOWN_429_MS : COOLDOWN_MS);
+  }
+}
+
+const saludLectura = new Salud();
+const saludNeon = new Salud();
+const saludCapas = new Salud();
 
 const MARK_EVERY_MS = 5 * 60_000;
 let lastMark = 0;
@@ -70,16 +103,27 @@ function getFallback(url: string) {
  * sent every parcel report to the fallback for 5 minutes (2026-12-03).
  */
 function isQueryError(err: unknown): boolean {
+  // Request or response too large: the database is fine, this query is not.
+  if (err instanceof LecturaError && err.status === 413) return true;
   const code = (err as { code?: unknown } | null)?.code;
   if (typeof code !== 'string') return false;
   return code === '57014' || /^(0A|22|23|3F|42|54)[0-9A-Z]{3}$/.test(code);
 }
 
+/** Only production stamps: previews and local servers share its record. */
+function marcaServicio(): boolean {
+  return process.env.VERCEL_ENV === 'production';
+}
+
 /** Never throws: the stamp is informative, the query is what matters. */
 async function markFallbackInUse(client: ReturnType<typeof postgres>) {
+  if (!marcaServicio()) return;
   const now = Date.now();
   if (now - lastMark < MARK_EVERY_MS) return;
   lastMark = now;
+  // The next success stamps right away: one slow query must not leave
+  // `/estado` saying «copy» until the interval passes.
+  lastPrimaryMark = 0;
   try {
     // The role defaults to read-only transactions; this one must write.
     await client.begin('read write', (tx) => tx`select public.marcar_uso_respaldo()`);
@@ -91,11 +135,13 @@ async function markFallbackInUse(client: ReturnType<typeof postgres>) {
   }
 }
 
-/** Never throws, never awaited by the request: Neon already answered. */
+/** Never throws, never awaited by the request: it was already answered. */
 function markPrimaryOk(url: string) {
+  if (!marcaServicio()) return;
   const now = Date.now();
   if (now - lastPrimaryMark < MARK_EVERY_MS) return;
   lastPrimaryMark = now;
+  lastMark = 0;
   getFallback(url)
     .begin('read write', (tx) => tx`select public.marcar_exito_principal()`)
     .catch((err: unknown) => {
@@ -115,40 +161,111 @@ async function queryFallback(url: string, text: string, params: unknown[]) {
   return Array.from(rows) as unknown[];
 }
 
-/**
- * True while this instance is serving from the fallback (Neon failed less
- * than `NEON_COOLDOWN_MS` ago). Lets a route tell «this table only exists in
- * Neon» apart from «this layer was never loaded».
- */
-export function isUsingFallback(): boolean {
-  return Boolean(process.env.FALLBACK_DATABASE_URL) && Date.now() < neonDownUntil;
+function describir(err: unknown): string {
+  // Only the error class/message: never the query params or rows.
+  return err instanceof Error ? err.message.slice(0, 200) : 'unknown error';
 }
 
+type Consulta = (text: string, params: unknown[]) => Promise<unknown[]>;
+
+/** Runs `consulta` with a deadline and records the outcome in `salud`. */
+async function conPlazo(
+  salud: Salud,
+  plazoMs: number,
+  consulta: (signal: AbortSignal) => Promise<unknown[]>,
+): Promise<unknown[]> {
+  const signal = AbortSignal.timeout(plazoMs);
+  try {
+    const rows = await consulta(signal);
+    salud.ok();
+    return rows;
+  } catch (err) {
+    if (isQueryError(err)) salud.ok();
+    // 504: the read database cut the query itself, before our own deadline.
+    else salud.falla(err, signal.aborted || (err instanceof LecturaError && err.status === 504));
+    throw err;
+  }
+}
+
+/** `null` unless both variables are set: half a configuration is not used. */
+function configLectura(): { url: string; key: string } | null {
+  const url = process.env.LECTURA_URL?.trim();
+  const key = process.env.LECTURA_KEY?.trim();
+  if (url && !key) console.error('[db] LECTURA_URL is set without LECTURA_KEY: ignored');
+  return url && key ? { url, key } : null;
+}
+
+/** First database for the transactions, with its name for the logs. */
+function principal(): { nombre: string; salud: Salud; consulta: Consulta } | null {
+  const lectura = configLectura();
+  if (lectura) {
+    return {
+      nombre: 'read database',
+      salud: saludLectura,
+      consulta: (text, params) =>
+        conPlazo(saludLectura, LECTURA_TIMEOUT_MS, (signal) =>
+          consultarLectura(lectura, text, params, signal),
+        ),
+    };
+  }
+  const url = process.env.NEON_DATABASE_URL;
+  if (!url) return null;
+  return {
+    nombre: 'Neon',
+    salud: saludNeon,
+    consulta: async (text, params) => {
+      try {
+        return (await neon(url).query(text, params)) as unknown[];
+      } catch (err) {
+        if (!isQueryError(err)) saludNeon.falla(err, false);
+        throw err;
+      }
+    },
+  };
+}
+
+/** Transactions: `referenciales_todas` and its companion views, `conservadores`. */
 export function getSql(): ReadOnlySql {
-  const primary = process.env.NEON_DATABASE_URL;
-  const fallback = process.env.FALLBACK_DATABASE_URL;
-  if (!primary && !fallback) {
-    throw new Error('NEON_DATABASE_URL is not configured');
+  const primera = principal();
+  const copia = process.env.FALLBACK_DATABASE_URL;
+  if (!primera && !copia) {
+    throw new Error('No database is configured for the transactions');
   }
 
   return {
     async query(text, params = []) {
-      if (primary && (!fallback || Date.now() >= neonDownUntil)) {
+      if (primera && (!copia || primera.salud.disponible())) {
         try {
-          const rows = (await neon(primary).query(text, params)) as unknown[];
-          if (fallback) markPrimaryOk(fallback);
+          const rows = await primera.consulta(text, params);
+          if (copia) markPrimaryOk(copia);
           return rows;
         } catch (err) {
-          if (!fallback || isQueryError(err)) throw err;
-          neonDownUntil = Date.now() + NEON_COOLDOWN_MS;
-          // Only the error class/message: never the query params or rows.
-          console.warn(
-            '[db] Neon failed, using fallback for 5 min:',
-            err instanceof Error ? err.message.slice(0, 200) : 'unknown error',
-          );
+          if (!copia || isQueryError(err)) throw err;
+          console.warn(`[db] ${primera.nombre} failed, using the copy:`, describir(err));
         }
       }
-      return queryFallback(fallback as string, text, params);
+      return queryFallback(copia as string, text, params);
+    },
+  };
+}
+
+/**
+ * Official layers (`capas.*`): only in Neon, no fallback. An outage throws an
+ * error without a «missing table» code, so a missing layer (42P01) always
+ * means that it was never loaded.
+ */
+export function getSqlCapas(): ReadOnlySql {
+  return {
+    async query(text, params = []) {
+      const url = process.env.NEON_DATABASE_URL;
+      if (!url) throw new Error('NEON_DATABASE_URL is not configured');
+      if (!saludCapas.disponible()) throw new Error('official layers unavailable, waiting to retry');
+      return conPlazo(
+        saludCapas,
+        CAPAS_TIMEOUT_MS,
+        async (signal) =>
+          (await neon(url).query(text, params, { fetchOptions: { signal } })) as unknown[],
+      );
     },
   };
 }

@@ -9,6 +9,7 @@ import {
   normalizarGrilla,
   radioCelda,
   resumirEstado,
+  situacionSitio,
   type Verificacion,
 } from '@/lib/estado';
 
@@ -149,6 +150,18 @@ describe('grilla del respaldo', () => {
     expect(escalaPorZoom(10)).toBe(1);
     expect(escalaPorZoom(5)).toBe(0.5);
     expect(escalaPorZoom(1)).toBe(0.3);
+  });
+});
+
+describe('situacionSitio', () => {
+  it('es normal solo con la principal y el mapa comprobados', () => {
+    expect(situacionSitio('principal', true)).toBe('normal');
+    expect(situacionSitio('principal', false)).toBe('sin-comprobar');
+    expect(situacionSitio('desconocida', true)).toBe('sin-comprobar');
+  });
+  it('la copia manda aunque falte el manifiesto', () => {
+    expect(situacionSitio('respaldo', true)).toBe('copia');
+    expect(situacionSitio('respaldo', false)).toBe('copia');
   });
 });
 

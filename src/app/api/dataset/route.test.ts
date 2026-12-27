@@ -18,49 +18,40 @@ describe('GET /api/dataset', () => {
   });
 
   it('counts only the rows the map can draw', async () => {
-    query.mockResolvedValue([{ n: 0, updated: null, created: null }]);
+    query.mockResolvedValue([{ n: 0, huella: '0' }]);
     await GET(request());
     const sqlText = String(query.mock.calls[0][0]);
-    expect(sqlText).toContain('FROM referenciales');
+    expect(sqlText).toContain('FROM referenciales_todas');
+    // El rol de lectura no ve la tabla `referenciales`: solo la vista, sin fechas de escritura.
+    expect(sqlText).not.toMatch(/FROM referenciales\b|updatedAt|createdAt/);
     expect(sqlText).toContain('WHERE lat IS NOT NULL AND lng IS NOT NULL');
   });
 
-  it('derives a token from the count and the newest timestamp', async () => {
-    const updated = new Date('2026-11-05T02:32:51.385Z');
-    query.mockResolvedValue([{ n: 130512, updated, created: new Date('2026-11-05T02:12:38.009Z') }]);
+  it('derives a token from the count and the fingerprint of the amounts', async () => {
+    query.mockResolvedValue([{ n: 130512, huella: '48213' }]);
     const res = await GET(request());
     expect(res.status).toBe(200);
-    const body = await res.json();
-    expect(body).toEqual({
-      token: `130512.${updated.getTime()}`,
+    expect(await res.json()).toEqual({
+      token: '130512.48213',
       count: 130512,
-      updated: updated.toISOString(),
+      updated: null,
       fuente: FUENTE_TRANSACCIONES,
     });
   });
 
-  it('falls back to createdAt when the ETL never touched updatedAt', async () => {
-    const created = new Date('2026-11-05T02:12:38.009Z');
-    query.mockResolvedValue([{ n: 10, updated: null, created }]);
-    const body = await (await GET(request())).json();
-    expect(body.updated).toBe(created.toISOString());
-    expect(body.token).toBe(`10.${created.getTime()}`);
-  });
-
-  it('changes the token when a row is added, and only then', async () => {
-    const stamp = new Date('2026-11-05T02:32:51.385Z');
-    query.mockResolvedValue([{ n: 100, updated: stamp, created: stamp }]);
-    const first = await (await GET(request())).json();
-    const second = await (await GET(request())).json();
-    expect(second.token).toBe(first.token);
-
-    query.mockResolvedValue([{ n: 101, updated: stamp, created: stamp }]);
-    const third = await (await GET(request())).json();
-    expect(third.token).not.toBe(first.token);
+  it('changes the token when a row is added or corrected, and only then', async () => {
+    const token = async (fila: object) => {
+      query.mockResolvedValue([fila]);
+      return (await (await GET(request())).json()).token;
+    };
+    const primero = await token({ n: 100, huella: '7' });
+    expect(await token({ n: 100, huella: '7' })).toBe(primero);
+    expect(await token({ n: 101, huella: '7' })).not.toBe(primero);
+    expect(await token({ n: 100, huella: '8' })).not.toBe(primero);
   });
 
   it('caps the staleness at 30 s of CDN cache', async () => {
-    query.mockResolvedValue([{ n: 1, updated: null, created: null }]);
+    query.mockResolvedValue([{ n: 1, huella: '5' }]);
     const res = await GET(request());
     expect(res.headers.get('Cache-Control')).toBe('s-maxage=30');
   });

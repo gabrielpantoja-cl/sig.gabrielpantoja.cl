@@ -8,10 +8,12 @@ import {
   historialDiario,
   INICIO_VERIFICACIONES,
   resumirEstado,
+  situacionSitio,
   type Barra,
   type DiaHistorial,
   type FuenteServicio,
   type NivelEstado,
+  type SituacionSitio,
 } from '@/lib/estado';
 import { leerEstado } from '@/lib/estado-server';
 import EstadoMapa from '@/components/EstadoMapa';
@@ -35,46 +37,61 @@ const DIAS_HISTORIAL = 30;
 const ANIOS_GRAFICO = 12;
 const ACENTO = 'hsl(153 28% 35%)';
 
-const NIVELES: Record<NivelEstado, { titulo: string; color: string; detalle: string }> = {
-  'al-dia': {
-    titulo: 'Datos respaldados y verificados',
+const AMBAR = 'hsl(38 90% 45%)';
+const GRIS = 'hsl(0 0% 55%)';
+
+/**
+ * Arriba va lo que nota quien usa el mapa. No hay rojo: el registro no anota
+ * caídas totales ni si un respaldo está dañado, y no se afirma lo que no se sabe.
+ */
+const SITUACION: Record<SituacionSitio, { titulo: string; color: string; frase: string }> = {
+  normal: {
+    titulo: 'El mapa y las estadísticas funcionan con normalidad',
     color: ACENTO,
-    detalle: 'El respaldo de hoy se restauró en una base independiente y sus conteos coinciden.',
+    frase: 'La base principal está respondiendo.',
+  },
+  copia: {
+    titulo: 'Funcionando con la copia de respaldo',
+    color: AMBAR,
+    frase: 'El mapa se ve completo, pero las estadísticas pueden estar incompletas: no las cites por ahora.',
+  },
+  'sin-comprobar': {
+    titulo: 'Estado no disponible por ahora',
+    color: GRIS,
+    frase: 'No se pudo comprobar el funcionamiento del sitio. No significa que esté caído.',
+  },
+};
+
+/** La verificación del respaldo: línea secundaria, nunca roja (ver arriba). */
+const NIVELES: Record<NivelEstado, { color: string; detalle: string }> = {
+  'al-dia': {
+    color: ACENTO,
+    detalle: 'El último respaldo se restauró en una base independiente y sus conteos coinciden.',
   },
   falla: {
-    titulo: 'No se pudo verificar el último respaldo',
-    color: 'hsl(0 65% 48%)',
+    color: AMBAR,
     detalle:
-      'La verificación diaria no terminó bien y el registro no indica la causa: no significa por sí solo que el respaldo esté dañado. Los datos publicados no cambian y se conserva el último respaldo verificado.',
+      'La última verificación diaria no terminó bien y el registro no indica la causa: no significa por sí solo que el respaldo esté dañado. Los datos publicados no cambian y se conserva el último respaldo verificado.',
   },
   atrasado: {
-    titulo: 'La verificación diaria está atrasada',
-    color: 'hsl(38 90% 45%)',
+    color: AMBAR,
     detalle: 'Hace más de un día que no se registra una verificación. Los datos publicados no cambian.',
   },
   'sin-datos': {
-    titulo: 'Estado no disponible por ahora',
-    color: 'hsl(0 0% 55%)',
-    detalle: 'No se pudo leer el registro de verificaciones. El mapa sigue funcionando.',
+    color: GRIS,
+    detalle: 'No se pudo leer el registro de verificaciones. El mapa no depende de él.',
   },
 };
 
-const AMBAR = 'hsl(38 90% 45%)';
-const ROJO = 'hsl(0 65% 48%)';
-
-/** Qué base atiende las consultas (los puntos del mapa salen de las teselas). `desconocida` no se muestra: no hay nada que afirmar. */
-const SERVICIO: Record<Exclude<FuenteServicio, 'desconocida'>, {
-  base: string;
-  ficha: string;
-  fichaOk: boolean;
-}> = {
-  principal: { base: 'Base principal', ficha: 'Disponible', fichaOk: true },
-  respaldo: {
-    base: 'Copia de respaldo (puede estar incompleta)',
-    ficha: 'Parcial: sin comuna, límite urbano ni áreas protegidas',
-    fichaOk: false,
-  },
+/** Qué base atiende las consultas. `desconocida` no se muestra: no hay nada que afirmar. */
+const SERVICIO: Record<Exclude<FuenteServicio, 'desconocida'>, string> = {
+  principal: 'Base principal',
+  respaldo: 'Copia de respaldo (puede estar incompleta)',
 };
+
+/** Las capas oficiales de la ficha viven en otra base, cuyo estado no se registra. */
+const FICHA_APARTE =
+  'Comuna, límite urbano y áreas protegidas dependen de otra base y pueden no estar disponibles.';
 
 const fmtNumero = new Intl.NumberFormat('es-CL');
 const fmtFechaHora = new Intl.DateTimeFormat('es-CL', {
@@ -84,6 +101,12 @@ const fmtFechaHora = new Intl.DateTimeFormat('es-CL', {
   year: 'numeric',
   hour: '2-digit',
   minute: '2-digit',
+});
+const fmtFechaLarga = new Intl.DateTimeFormat('es-CL', {
+  timeZone: 'America/Santiago',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
 });
 const fmtFecha = new Intl.DateTimeFormat('es-CL', {
   timeZone: 'America/Santiago',
@@ -104,6 +127,8 @@ export default async function EstadoPage() {
   const { nivel, ultima, ultimaOk } = resumirEstado(filas, ahora);
   const nivelInfo = NIVELES[nivel];
   const { fuente, desde: servicioDesde } = estadoServicio(marca);
+  const situacion = situacionSitio(fuente, mapa !== null);
+  const sitio = SITUACION[situacion];
   const historial = historialDiario(filas, ahora, DIAS_HISTORIAL, INICIO_VERIFICACIONES);
   const porAnio = barrasPorAnio(ultimaOk?.por_anio ?? null, ANIOS_GRAFICO);
   const porRegion = barrasPorRegion(ultimaOk?.por_region ?? null);
@@ -132,57 +157,55 @@ export default async function EstadoPage() {
         <div className="flex items-center gap-3">
           <span
             className="h-3 w-3 shrink-0 rounded-full"
-            style={{ background: nivelInfo.color }}
+            style={{ background: sitio.color }}
             aria-hidden="true"
           />
-          <h2 className="text-base font-medium">{nivelInfo.titulo}</h2>
+          <h2 className="text-base font-medium">{sitio.titulo}</h2>
         </div>
-        <p className="mt-2 text-sm opacity-75">{nivelInfo.detalle}</p>
-        {fuente === 'respaldo' && (
-          <div
-            className="mt-3 rounded-md border p-3 text-sm"
-            style={{ borderColor: AMBAR, background: 'hsl(38 90% 45% / 0.08)' }}
-          >
-            <p className="flex items-center gap-2 font-medium">
-              <span
-                className="h-2.5 w-2.5 shrink-0 rounded-full"
-                style={{ background: AMBAR }}
-                aria-hidden="true"
-              />
-              Funcionando con la copia de respaldo
-            </p>
-            <p className="mt-1 opacity-80">
+        <p className="mt-2 text-sm opacity-75">{sitio.frase}</p>
+        {situacion === 'copia' && (
+          <Detalle resumen="Ver detalle">
+            <p>
               La base principal no está respondiendo. Los puntos del mapa no cambian, porque se
               publican aparte. Las estadísticas, las opciones de los filtros, el mapa de calor y
-              los comparables salen de la última copia
+              los comparables de la ficha del predio salen de la última copia
               {ultimaOk?.referenciales != null &&
                 `, que tiene ${fmtNumero.format(ultimaOk.referenciales)} transacciones`}
               . Puede tener menos registros que la base principal: no cites sus totales ni sus
-              medianas mientras dure este aviso. La ficha del predio funciona en parte: calcula
-              superficie, comparables y relieve, pero no comuna, límite urbano ni áreas protegidas.
-              El resto de las capas funciona con normalidad.
+              medianas mientras dure este aviso.
             </p>
             {servicioDesde && (
-              <p className="mt-1 text-xs opacity-60">
+              <p className="mt-2">
                 Último uso registrado de la copia: {fmtFechaHora.format(Date.parse(servicioDesde))}{' '}
                 (hora de Chile). El aviso se quita cuando la base principal vuelva a responder.
               </p>
             )}
-          </div>
+          </Detalle>
         )}
-        {ultima && (
-          <p className="mt-2 text-xs opacity-60">
-            Última verificación: {fmtFechaHora.format(Date.parse(ultima.verificado_en))} (hora de
-            Chile, {hace(ultima.verificado_en, ahora)})
-            {ultimaOk && ultimaOk !== ultima && (
-              <>
-                {' '}
-                · Último respaldo verificado:{' '}
-                {fmtFechaHora.format(Date.parse(ultimaOk.verificado_en))} (hora de Chile)
-              </>
-            )}
+
+        <div className="mt-4 border-t border-border pt-3">
+          <p className="flex items-start gap-2 text-sm">
+            <span
+              className="mt-1.5 h-2 w-2 shrink-0 rounded-full"
+              style={{ background: nivelInfo.color }}
+              aria-hidden="true"
+            />
+            <span>
+              {ultimaOk
+                ? `Último respaldo verificado: ${fmtFechaLarga.format(Date.parse(ultimaOk.verificado_en))}`
+                : 'Último respaldo verificado: sin información'}
+            </span>
           </p>
-        )}
+          <Detalle resumen="Sobre la verificación">
+            <p>{nivelInfo.detalle}</p>
+            {ultima && (
+              <p className="mt-2">
+                Última verificación: {fmtFechaHora.format(Date.parse(ultima.verificado_en))} (hora
+                de Chile, {hace(ultima.verificado_en, ahora)}).
+              </p>
+            )}
+          </Detalle>
+        </div>
       </section>
 
       <section className="mt-8">
@@ -255,21 +278,14 @@ export default async function EstadoPage() {
                     style={{ background: fuente === 'principal' ? ACENTO : AMBAR }}
                     aria-hidden="true"
                   />
-                  {SERVICIO[fuente].base}
+                  {SERVICIO[fuente]}
                 </dd>
               </div>
               <div>
                 <dt className="text-[0.7rem] uppercase tracking-wide opacity-55">
                   Ficha del predio
                 </dt>
-                <dd className="mt-0.5 flex items-center gap-2">
-                  <span
-                    className="h-2 w-2 shrink-0 rounded-full"
-                    style={{ background: SERVICIO[fuente].fichaOk ? ACENTO : AMBAR }}
-                    aria-hidden="true"
-                  />
-                  {SERVICIO[fuente].ficha}
-                </dd>
+                <dd className="mt-0.5">{FICHA_APARTE}</dd>
               </div>
             </dl>
           )}
@@ -343,6 +359,18 @@ export default async function EstadoPage() {
   );
 }
 
+/** Desplegable nativo: funciona sin JavaScript y con teclado. */
+function Detalle({ resumen, children }: { resumen: string; children: React.ReactNode }) {
+  return (
+    <details className="mt-1 text-xs">
+      <summary className="w-fit cursor-pointer py-1 underline underline-offset-2 opacity-70 hover:opacity-100">
+        {resumen}
+      </summary>
+      <div className="mt-1 opacity-75">{children}</div>
+    </details>
+  );
+}
+
 function NotaCobertura() {
   return (
     <p className="mt-1 text-xs opacity-60">
@@ -373,7 +401,7 @@ const RAYADO =
 
 function fondoDia(e: DiaHistorial['estado']): string {
   if (e === 'ok') return ACENTO;
-  if (e === 'falla') return ROJO;
+  if (e === 'falla') return AMBAR;
   if (e === 'antes-del-inicio') return RAYADO;
   return 'transparent';
 }

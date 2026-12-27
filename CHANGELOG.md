@@ -77,6 +77,11 @@ versionado.
 
 ### Cambiado
 
+- **Las compraventas pueden salir de una base de lectura propia** (`LECTURA_URL`), con la copia de respaldo detrás. Si
+  esa base no contesta en 6 s, responde la copia. Las capas oficiales de la ficha del predio usan su propia conexión:
+  si falla, solo esas secciones dicen «No disponible por ahora».
+- **`/estado` parte por lo que importa al visitante:** si el mapa y las estadísticas funcionan. La verificación del
+  respaldo pasa a una línea aparte con detalle desplegable, y el botón «i» del mapa sigue el mismo criterio.
 - **Pantalla de carga renovada**: una sola tarjeta con el contador en grande, la barra de bloques, el porcentaje y la
   fuente. El botón para explorar el mapa mientras carga queda dentro, con fondo propio: antes era letra chica sobre el
   mapa y casi no se leía.

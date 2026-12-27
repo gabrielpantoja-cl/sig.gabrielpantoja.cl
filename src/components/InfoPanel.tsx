@@ -13,17 +13,17 @@ import type { FuenteServicio, NivelEstado } from '@/lib/estado';
  */
 type Resumen = { texto: string; color: string };
 
-const OK: Resumen = { texto: 'Todo funciona', color: 'bg-emerald-500' };
+const OK: Resumen = { texto: 'Funciona con normalidad', color: 'bg-emerald-500' };
 const PARCIAL: Resumen = { texto: 'Funcionamiento parcial', color: 'bg-amber-500' };
-const REVISION: Resumen = { texto: 'Respaldo en revisión', color: 'bg-amber-500' };
 const SIN_DATOS: Resumen = { texto: 'Ver estado', color: 'bg-gray-400' };
 
-function resumen(servicio: FuenteServicio | null, nivel: NivelEstado): Resumen {
-  // Funcionar con la copia pesa más que el respaldo: es lo que nota quien usa
-  // el mapa ahora (datos con atraso, ficha del predio parcial).
+/**
+ * Solo si el sitio funciona hoy. La verificación del respaldo no entra: puede
+ * fallar con el sitio sano, y su detalle vive en `/estado`.
+ */
+function resumen(servicio: FuenteServicio | null): Resumen {
   if (servicio === 'respaldo') return PARCIAL;
-  if (nivel === 'falla' || nivel === 'atrasado') return REVISION;
-  if (nivel === 'al-dia') return OK;
+  if (servicio === 'principal') return OK;
   return SIN_DATOS;
 }
 
@@ -122,10 +122,10 @@ export function InfoPanel() {
             <span
               aria-hidden="true"
               className={`h-2 w-2 shrink-0 rounded-full ${
-                nivel ? resumen(servicio, nivel).color : 'animate-pulse bg-gray-400'
+                nivel ? resumen(servicio).color : 'animate-pulse bg-gray-400'
               }`}
             />
-            <span className="flex-1">{nivel ? resumen(servicio, nivel).texto : 'Estado…'}</span>
+            <span className="flex-1">{nivel ? resumen(servicio).texto : 'Estado…'}</span>
             <span className="opacity-60">Estado →</span>
           </Link>
           <p className="mt-3 border-t border-border pt-2 text-xs opacity-60 ">

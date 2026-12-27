@@ -289,7 +289,7 @@ paths:
                   status: { type: string, example: ok }
                   version: { type: string }
                   build: { type: string }
-                  servicio: { type: string, description: 'Base que atiende el mapa; `respaldo` = copia diaria.' }
+                  servicio: { type: string, description: 'Base que atiende el mapa; `principal` o `respaldo` (copia).' }
                   servicio_desde: { type: [string, 'null'] }
                   datos:
                     type: object

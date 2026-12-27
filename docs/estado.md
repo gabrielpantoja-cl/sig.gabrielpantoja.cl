@@ -11,7 +11,8 @@ muestra CPU, conexiones ni dónde se guardan los respaldos.
 
 | Bloque | Origen |
 |---|---|
-| Estado general (al día / falla / atrasado / no disponible) | Última verificación diaria (`resumirEstado`) |
+| Arriba: si el sitio funciona (normal / con la copia / sin comprobar) | `situacionSitio`: último evento de servicio y `tiles.json` |
+| Línea secundaria «Último respaldo verificado», con detalle desplegable | Última verificación diaria (`resumirEstado`) |
 | «En el mapa»: total y fecha de publicación | `tiles.json` (lo que dibuja el mapa); «—» si no responde |
 | «En la copia de respaldo»: transacciones, comunas, período, último ingreso | Última verificación **exitosa** |
 | Copia restaurada en el mapa (micro visor) | `/api/estado/grilla`: la copia restaurada agrupada en celdas de 0,1° (~10 km) |
@@ -56,6 +57,15 @@ Columnas: `verificado_en`, `ok`, `respaldo_fecha`, `referenciales`,
 3. **Independencia.** Si Neon se cae, la página igual puede decir que la base
    principal no responde y que hay una copia verificada.
 
+### Dos avisos que no se mezclan
+
+Que el sitio funcione y que el respaldo se haya verificado son cosas distintas:
+la verificación puede fallar con el sitio sano. Por eso el titular habla solo
+del sitio y la verificación va debajo, en ámbar si falló o está atrasada. No hay
+rojo: el registro no anota caídas totales ni respaldos dañados. Las capas
+oficiales de la ficha viven en otra base cuyo estado no se registra, y la página
+lo advierte con un texto fijo.
+
 Regla: **ni `/estado`, ni `/api/health`, ni `/api/estado/grilla` consultan Neon.**
 
 ### Micro visor
@@ -86,6 +96,9 @@ cada 5 min (`src/lib/neon.ts`):
 | Una consulta CBR se respondió con la copia (`FALLBACK_DATABASE_URL`) | `respaldo_usado_en` | `public.marcar_uso_respaldo()` |
 | Una consulta a la base principal funcionó | `principal_ok_en` | `public.marcar_exito_principal()` |
 
+«Principal» es la base de lectura si está configurada y, si no, Neon. **Solo
+producción anota**: las previews comparten este registro y lo falsearían.
+
 Son funciones `SECURITY DEFINER` que solo escriben esa hora; el rol del
 respaldo tiene `EXECUTE` sobre ellas y nada más escribible, y el rol anónimo
 solo lee la fila. La marca del éxito de la principal no se espera: nunca demora
@@ -94,7 +107,7 @@ ni hace fallar una respuesta que la principal ya dio.
 `/estado` y `/api/health` (`servicio`, `servicio_desde`) leen la fila por REST
 (caché 1 min) y `estadoServicio()` decide por el **evento más reciente**, sin
 vencimiento: uso de la copia más nuevo que el último éxito de la principal →
-`respaldo` (aviso ámbar, ficha del predio parcial: sin las capas `capas.*`);
+`respaldo` (aviso ámbar);
 lo contrario → `principal`; sin eventos o sin lectura → `desconocida`.
 
 Por qué sin vencimiento: si la CDN atiende todas las visitas no se anota nada,
