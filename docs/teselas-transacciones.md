@@ -90,7 +90,9 @@ se pueden aplicar bajo z12: el mapa cuenta sin ellos y avisa «Acerca el mapa
 Una feature por transacción, con los mismos atributos de hoy: `id`, `fuente`,
 `calidad`, `monto`, `montoUf`, `anio`, `comuna`, `predio`, `superficie`, `rol`,
 `destino`, `fechaEscritura`, `fechaInscripcion`, `fojas`, `numero`,
-`conservador` y `corregida`. `fuente` es `c` (curada) o `s` (SII); `calidad`
+`conservador`, `corregida` y `ct`. `ct` (tipo de coordenada) vale `e` si el
+punto es el del edificio y no viene en los demás casos: así solo pesa donde hace
+falta. Es opcional; un cliente que no la conoce la ignora. `fuente` es `c` (curada) o `s` (SII); `calidad`
 solo viene en las del SII y `corregida` solo cuando es `true`. Los atributos sin
 valor no vienen (no llegan como `null`). Nunca columnas personales (ver `AGENTS.md`, HARD RULES): el
 `.pmtiles` es público.

@@ -63,8 +63,9 @@ describe('recordarTeselas', () => {
 describe('propsAOrigen', () => {
   it('lee fuente, calidad, corrección e id de la tesela', () => {
     expect(propsAOrigen({ id: 's-9', fuente: 's', calidad: 4, corregida: true }))
-      .toEqual({ id: 's-9', fuente: 'sii', calidad: 4, corregida: true });
+      .toEqual({ id: 's-9', fuente: 'sii', calidad: 4, corregida: true, edificio: false });
     expect(propsAOrigen({ id: 'abc-uuid', fuente: 'c' }))
-      .toEqual({ id: 'abc-uuid', fuente: 'curada', calidad: null, corregida: false });
+      .toEqual({ id: 'abc-uuid', fuente: 'curada', calidad: null, corregida: false, edificio: false });
+    expect(propsAOrigen({ id: 's-9', fuente: 's', ct: 'e' }).edificio).toBe(true);
   });
 });

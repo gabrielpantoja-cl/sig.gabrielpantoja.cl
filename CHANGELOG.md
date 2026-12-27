@@ -33,6 +33,9 @@ versionado.
 
 ### Añadido
 
+- **Edificios con muchas ventas.** La lista que se abre al tocar un punto con varias transacciones se puede filtrar por
+  destino y año, y conserva el filtro y la página al volver de una ficha. Si el punto es el del edificio y no el de la
+  unidad, la ficha dice «Ubicación: edificio».
 - **Capítulo «El corredor verde del Mapocho»** (`/ecoinformatica/mapocho/humedal`): página estática con un vuelo que
   sigue el río desde la cordillera hasta Padre Hurtado y un mapa de calor por kilómetro y mes. El hallazgo: 33 km
   seguidos, entre los kilómetros 10 y 43, con menos del 40 % de la franja de 150 m a cada lado del cauce con

@@ -232,10 +232,10 @@ describe('buildConservadorPopup', () => {
 
 describe('lineaOrigen', () => {
   it('nombra la fuente oficial solo como SII y marca la corrección', () => {
-    expect(lineaOrigen({ id: 'x', fuente: 'curada', calidad: null, corregida: false })).toBe('Registro curado');
-    expect(lineaOrigen({ id: 's-1', fuente: 'sii', calidad: 0, corregida: false }))
+    expect(lineaOrigen({ id: 'x', fuente: 'curada', calidad: null, corregida: false, edificio: false })).toBe('Registro curado');
+    expect(lineaOrigen({ id: 's-1', fuente: 'sii', calidad: 0, corregida: false, edificio: false }))
       .toBe('SII · precio contrastado con el avalúo fiscal');
-    expect(lineaOrigen({ id: 's-1', fuente: 'sii', calidad: 4, corregida: true }))
+    expect(lineaOrigen({ id: 's-1', fuente: 'sii', calidad: 4, corregida: true, edificio: false }))
       .toBe('SII · precio sin contraste con el avalúo · con corrección');
     expect(lineaOrigen(undefined)).toBeNull();
   });

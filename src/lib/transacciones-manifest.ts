@@ -81,6 +81,8 @@ export interface OrigenPunto {
   calidad: number | null;
   /** Tiene una corrección publicada (monto, superficie o destino). */
   corregida: boolean;
+  /** El punto es el del edificio, no el de la unidad. `false` también si la tesela no lo dice. */
+  edificio: boolean;
 }
 
 export type PuntoConOrigen = MapPoint & { origen?: OrigenPunto };
@@ -91,6 +93,7 @@ export function propsAOrigen(p: PropsTesela): OrigenPunto {
     fuente: p.fuente === 's' ? 'sii' : 'curada',
     calidad: typeof p.calidad === 'number' ? p.calidad : null,
     corregida: p.corregida === true,
+    edificio: p.ct === 'e',
   };
 }
 

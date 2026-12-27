@@ -185,6 +185,8 @@ export function buildPopup(p: MapPoint & { origen?: OrigenPunto }): string {
   const fechaEsc = formatDateCL(p.fechaEscritura);
   if (fechaEsc) rows.push(['Fecha de escritura', fechaEsc]);
 
+  if (p.origen?.edificio) rows.push(['Ubicación', 'edificio']);
+
   const origen = lineaOrigen(p.origen);
   if (origen) rows.push(['Origen', esc(origen)]);
 

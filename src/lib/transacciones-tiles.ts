@@ -5,8 +5,7 @@ import { PbfReader } from 'pbf';
 import { marcarClicConsumido } from '@/lib/clic-consumido';
 import { cbrDotRadius, paintCbrDot, paintCbrRing } from '@/lib/cbr-points';
 import { predicadoFiltros, type PuntoFiltrable } from '@/lib/filtros-cliente';
-import { buildPopup } from '@/lib/map-popups';
-import type { MapPoint } from '@/lib/types';
+import { fichaConComplemento, listaApilados } from '@/lib/apilados-popup';
 import {
   propsAOrigen,
   propsAPunto,
@@ -42,7 +41,6 @@ const ZOOM_MIN_TESELAS = 4;
 const PAD = 128;
 const RADIO_CLIC = 8;
 const LRU_MAX = 300;
-const POR_PAGINA = 8;
 
 /**
  * Transacciones desde un PMTiles en R2, dibujadas como los anillos del clúster
@@ -350,9 +348,7 @@ export class TransaccionesLayer extends L.Layer {
   private abrirFichas(puntos: PuntoTesela[]) {
     const map = this._map;
     if (!map || puntos.length === 0) return;
-    const fichas = puntos
-      .map((p) => this.aPunto(p))
-      .sort((a, b) => (b.fechaEscritura ?? b.fechaInscripcion ?? '').localeCompare(a.fechaEscritura ?? a.fechaInscripcion ?? ''));
+    const fichas = puntos.map((p) => this.aPunto(p));
     const popup = L.popup({ maxWidth: 320 }).setLatLng(L.latLng(fichas[0].lat, fichas[0].lng));
     popup.setContent(fichas.length === 1 ? fichaConComplemento(fichas[0], popup) : listaApilados(fichas, popup));
     popup.openOn(map);
@@ -486,119 +482,4 @@ export class TransaccionesLayer extends L.Layer {
     this.setAviso(null);
     return this;
   }
-}
-
-function fechaCorta(p: MapPoint): string {
-  const f = p.fechaEscritura ?? p.fechaInscripcion;
-  return f ? `${f.slice(8, 10)}-${f.slice(5, 7)}-${f.slice(0, 4)}` : 's/f';
-}
-
-function montoCorto(p: MapPoint): string {
-  if (p.montoUf != null) return `UF ${Math.round(p.montoUf).toLocaleString('es-CL')}`;
-  if (p.monto != null) return `$${Math.round(p.monto).toLocaleString('es-CL')}`;
-  return 'sin monto';
-}
-
-/**
- * Ficha de un punto y, si hace falta, su complemento desde `/api/transaccion`:
- * la nota de una corrección y los ROL secundarios de una venta del SII con
- * varios ROL. Se pide solo para esos casos, al abrir la ficha.
- */
-function fichaConComplemento(p: PuntoConOrigen, popup: L.Popup): HTMLElement {
-  const div = document.createElement('div');
-  div.innerHTML = buildPopup(p); // buildPopup escapa cada valor
-  const o = p.origen;
-  if (!o?.id || !(o.corregida || o.fuente === 'sii')) return div;
-  fetch(`/api/transaccion?id=${encodeURIComponent(o.id)}`)
-    .then((r) => (r.ok ? r.json() : null))
-    .then((f: { nota: string | null; secundarios: { rol: string; superficieTerreno: number | null }[] } | null) => {
-      if (!f) return;
-      const extra = document.createElement('div');
-      extra.style.cssText = 'margin-top:.35rem;opacity:.85';
-      if (f.secundarios.length > 0) {
-        const t = document.createElement('div');
-        t.textContent = `Venta conjunta con ${f.secundarios.length} ROL más: ${f.secundarios.map((x) => x.rol).join(', ')}`;
-        extra.append(t);
-      }
-      if (f.nota) {
-        const t = document.createElement('div');
-        t.style.fontStyle = 'italic';
-        t.textContent = f.nota;
-        extra.append(t);
-      }
-      if (extra.childElementCount > 0) {
-        div.append(extra);
-        popup.update();
-      }
-    })
-    .catch(() => {});
-  return div;
-}
-
-/** Lista paginada de transacciones en el mismo punto; al elegir una se ve su ficha con «volver». */
-function listaApilados(puntos: PuntoConOrigen[], popup: L.Popup): HTMLElement {
-  const raiz = document.createElement('div');
-  raiz.style.cssText = 'font-size:0.8rem;line-height:1.45;min-width:230px';
-  let pagina = 0;
-  const paginas = Math.ceil(puntos.length / POR_PAGINA);
-
-  const boton = (texto: string, accion: () => void, deshabilitado = false) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.textContent = texto;
-    b.disabled = deshabilitado;
-    b.style.cssText = 'border:1px solid #ccc;border-radius:4px;padding:0 .45rem;background:#fff;cursor:pointer';
-    L.DomEvent.on(b, 'click', (ev) => {
-      L.DomEvent.stop(ev);
-      accion();
-    });
-    return b;
-  };
-
-  const verLista = () => {
-    raiz.replaceChildren();
-    const titulo = document.createElement('div');
-    titulo.style.cssText = 'font-weight:600;font-size:0.92rem;margin-bottom:.35rem';
-    titulo.textContent = `${puntos.length} transacciones en este punto`;
-    raiz.append(titulo);
-    const ul = document.createElement('ul');
-    ul.style.cssText = 'list-style:none;margin:0;padding:0';
-    for (const p of puntos.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA)) {
-      const li = document.createElement('li');
-      li.style.cssText = 'padding:.2rem 0;border-top:1px solid #eee;cursor:pointer';
-      li.textContent = `${fechaCorta(p)} · ${montoCorto(p)}${p.destino ? ` · ${p.destino}` : ''}${p.rol ? ` · ROL ${p.rol}` : ''}`;
-      L.DomEvent.on(li, 'click', (ev) => {
-        L.DomEvent.stop(ev);
-        verFicha(p);
-      });
-      ul.append(li);
-    }
-    raiz.append(ul);
-    if (paginas > 1) {
-      const nav = document.createElement('div');
-      nav.style.cssText = 'display:flex;gap:.4rem;align-items:center;margin-top:.35rem';
-      const info = document.createElement('span');
-      info.textContent = `${pagina + 1} / ${paginas}`;
-      nav.append(
-        boton('‹', () => { pagina -= 1; verLista(); }, pagina === 0),
-        info,
-        boton('›', () => { pagina += 1; verLista(); }, pagina >= paginas - 1),
-      );
-      raiz.append(nav);
-    }
-    popup.update();
-  };
-
-  const verFicha = (p: PuntoConOrigen) => {
-    raiz.replaceChildren();
-    raiz.append(boton('← volver', verLista));
-    const ficha = document.createElement('div');
-    ficha.style.marginTop = '.35rem';
-    ficha.append(fichaConComplemento(p, popup));
-    raiz.append(ficha);
-    popup.update();
-  };
-
-  verLista();
-  return raiz;
 }
