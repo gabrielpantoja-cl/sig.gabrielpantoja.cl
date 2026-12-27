@@ -214,6 +214,12 @@ describe('contrato de /api/* contra docs/openapi.yaml', () => {
     expect(JSON.stringify(body)).not.toContain('boom');
   });
 
+  it('/api/hexbins deja fuera las unidades de edificios', async () => {
+    query.mockResolvedValue([]);
+    await hexbins(request('/api/hexbins?bbox=-73.5,-40.2,-72.6,-39.4'));
+    expect(query.mock.calls[0][0]).toContain("coord_tipo IS DISTINCT FROM 'edificio'");
+  });
+
   it('un parámetro inválido es 400 BAD_REQUEST con la misma forma', async () => {
     const res = await hexbins(request('/api/hexbins?bbox=nada'));
     expect(res.status).toBe(400);

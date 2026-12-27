@@ -125,6 +125,9 @@ export async function GET(req: Request) {
          WHERE ${where}
            AND ${montoCol} IS NOT NULL
            AND "superficieTerreno" > 0
+           -- Unidades de un edificio: su terreno es el del lote completo, y las
+           -- cientos que comparten un punto fijarían solas la mediana de la celda.
+           AND coord_tipo IS DISTINCT FROM 'edificio'
            AND destino = ${pDestino}
            AND lng BETWEEN ${pWest} AND ${pEast}
            AND lat BETWEEN ${pSouth} AND ${pNorth}

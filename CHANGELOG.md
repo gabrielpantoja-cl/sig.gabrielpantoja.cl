@@ -83,6 +83,8 @@ versionado.
 
 ### Cambiado
 
+- **El mapa de calor deja fuera las ventas ubicadas en el punto de un edificio:** su valor por m² de terreno no describe
+  la unidad, y cientos en un mismo punto fijarían solas el color de la zona.
 - **Las compraventas pueden salir de una base de lectura propia** (`LECTURA_URL`), con la copia de respaldo detrás. Si
   esa base no contesta en 6 s, responde la copia. Las capas oficiales de la ficha del predio usan su propia conexión:
   si falla, solo esas secciones dicen «No disponible por ahora».
