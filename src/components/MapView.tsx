@@ -116,6 +116,7 @@ import { HUMEDALES_EXPORT_URL, HUMEDALES_MIN_ZOOM, HUMEDALES_SERVICE_NAME, type 
 import { VEGETACIONAL_EXPORT_URL, VEGETACIONAL_MIN_ZOOM, VEGETACIONAL_SERVICE_NAME } from '@/lib/vegetacional';
 import type { PermalinkView } from '@/lib/permalink';
 import type { Extension } from '@/lib/encuadre';
+import type { ManifiestoCargador } from '@/lib/total-cargador';
 import type { HexbinUnidad } from '@/lib/hexbins';
 import { BIOCLIMA_DEFAULT_VARIABLE, type BioclimaVariable } from '@/lib/bioclima';
 import { DEFAULT_LAYER_OPACITY, type LayerOpacity } from '@/lib/layer-opacity';
@@ -200,6 +201,7 @@ export default function MapView({
   preferencias = PREFERENCIAS_DEFECTO,
   focus = null,
   encuadre = null,
+  manifiestoTeselas = 'off',
   initialView = null,
   onViewChange,
   onRenderProgress,
@@ -285,6 +287,8 @@ export default function MapView({
   /** Extensión a la que volar una vez por `key` (al elegir una comuna en el
    *  filtro). La misma `key` con otros puntos no vuelve a mover el mapa. */
   encuadre?: { key: number; extension: Extension } | null;
+  /** Manifiesto de la capa de transacciones, leído por la página. */
+  manifiestoTeselas?: ManifiestoCargador;
   /** Encuadre con que nace el mapa (permalink). Solo se lee al crear el mapa. */
   initialView?: PermalinkView | null;
   /** Se llama al terminar cada paneo o zoom, para escribir el permalink. */
@@ -821,6 +825,7 @@ export default function MapView({
   // Capa de teselas (PMTiles, modo por defecto): mientras está pendiente o
   // activa reemplaza al cluster; si su manifiesto falla, vuelve el cluster.
   const teselas = useTransaccionesTiles({
+    manifiesto: manifiestoTeselas,
     mapRef,
     capaRef: teselasCapaRef,
     showPoints,

@@ -333,7 +333,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
   // así que la pantalla de carga cuenta el total de `tiles.json` (ver
   // `totalCargador`) y no se descarga el conjunto de puntos (`sinPuntos`).
   const [manifiestoTeselas, setManifiestoTeselas] = useState<ManifiestoCargador>(() =>
-    !enCaliente && teselasPedidas() ? 'pendiente' : 'off',
+    teselasPedidas() ? 'pendiente' : 'off',
   );
   useEffect(() => {
     if (manifiestoTeselas !== 'pendiente') return;
@@ -347,9 +347,9 @@ function SigApp({ initial }: { initial: PermalinkState }) {
   const debouncedQs = useDebounced(queryString, 400);
   // Con la capa de teselas (modo por defecto) el mapa no necesita el conjunto
   // de puntos. Solo se piden los de una comuna elegida, para encuadrarla
-  // (`encuadre`, más abajo). Si `tiles.json` falla, vuelve el clúster completo.
-  const teselasActivas = manifiestoTeselas !== 'off' && manifiestoTeselas !== 'fallo';
-  const sinPuntos = teselasActivas && !new URLSearchParams(debouncedQs).get('comuna');
+  // (`encuadre`, más abajo). Si `tiles.json` falla tampoco se pide el conjunto
+  // completo: saturaría la base de la que salen filtros y estadísticas.
+  const sinPuntos = manifiestoTeselas !== 'off' && !new URLSearchParams(debouncedQs).get('comuna');
 
   const {
     facets,
@@ -1108,10 +1108,27 @@ function SigApp({ initial }: { initial: PermalinkState }) {
               Las demás capas del mapa siguen disponibles.
             </div>
           )}
+          {!error && manifiestoTeselas === 'fallo' && (
+            <div
+              role="alert"
+              className="absolute left-1/2 top-28 z-(--z-map-overlay) w-[min(30rem,calc(100%-1.5rem))] -translate-x-1/2 rounded-lg border border-red-500/35 bg-[var(--background)]/95 px-3 py-2 text-center md:top-16 text-xs leading-snug text-red-800 shadow-lg backdrop-blur dark:text-red-200"
+            >
+              <strong>No se pudieron dibujar las compraventas en el mapa.</strong>{' '}
+              Las estadísticas y las demás capas siguen disponibles.{' '}
+              <button
+                type="button"
+                className="min-h-6 font-semibold underline"
+                onClick={() => setManifiestoTeselas('pendiente')}
+              >
+                Reintentar
+              </button>
+            </div>
+          )}
           <div className="absolute inset-0">
             <MapView
               layerOpacity={layerOpacity}
               points={points}
+              manifiestoTeselas={manifiestoTeselas}
               showPoints={showPoints}
               showConservadores={showConservadores}
               onConservadoresStatus={setConservadoresStatus}
@@ -1169,7 +1186,7 @@ function SigApp({ initial }: { initial: PermalinkState }) {
             />
           </div>
           {/* Carga en segundo plano tras «Saltar»: avance y aviso de término. */}
-          {loaderSkipped && !error && (!bootDone || loadedNotice) && (
+          {loaderSkipped && !error && manifiestoTeselas !== 'fallo' && (!bootDone || loadedNotice) && (
             <div
               role="status"
               aria-live="polite"

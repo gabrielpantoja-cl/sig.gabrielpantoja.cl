@@ -18,7 +18,7 @@ export interface TilesManifest {
 
 const ARCHIVO = /^transacciones-(\d+\.\d+)\.pmtiles$/;
 
-/** Valida la forma de `tiles.json`; `null` si algo no calza (se usa la capa anterior). */
+/** Valida la forma de `tiles.json`; `null` si algo no calza. */
 export function parseTilesManifest(raw: unknown): TilesManifest | null {
   if (!raw || typeof raw !== 'object') return null;
   const m = raw as Record<string, unknown>;
@@ -35,13 +35,64 @@ export function parseTilesManifest(raw: unknown): TilesManifest | null {
   };
 }
 
-export async function fetchTilesManifest(signal?: AbortSignal): Promise<TilesManifest | null> {
+/** Esperas antes de cada intento de leer `tiles.json`. */
+const ESPERAS_MS = [0, 800, 2_500];
+const PLAZO_MS = 8_000;
+const CLAVE_ULTIMO = 'sig:tiles-ultimo';
+/** El publicador conserva la versión vigente y la anterior: una copia más vieja puede apuntar a un archivo borrado. */
+const VIGENCIA_ULTIMO_MS = 7 * 24 * 3600 * 1000;
+
+function guardarUltimo(raw: unknown): void {
   try {
-    const r = await fetch(TILES_URL, { signal, cache: 'no-cache' });
-    return r.ok ? parseTilesManifest(await r.json()) : null;
+    window.localStorage.setItem(CLAVE_ULTIMO, JSON.stringify({ en: Date.now(), raw }));
+  } catch {
+    // Almacenamiento bloqueado o lleno: solo se pierde el respaldo.
+  }
+}
+
+/** Último manifiesto que sirvió en este navegador, si es reciente y su archivo sigue publicado. */
+async function leerUltimo(signal?: AbortSignal): Promise<TilesManifest | null> {
+  try {
+    const { en, raw } = JSON.parse(window.localStorage.getItem(CLAVE_ULTIMO) ?? '{}');
+    const m = parseTilesManifest(raw);
+    if (!m || !(Date.now() - en < VIGENCIA_ULTIMO_MS)) return null;
+    const r = await fetch(TILES_BASE + m.file, { headers: { Range: 'bytes=0-6' }, signal: conPlazo(signal) });
+    // Solo 206: un 200 traería el archivo completo.
+    void r.body?.cancel();
+    return r.status === 206 ? m : null;
   } catch {
     return null;
   }
+}
+
+function conPlazo(signal?: AbortSignal): AbortSignal {
+  const plazo = AbortSignal.timeout(PLAZO_MS);
+  return signal ? AbortSignal.any([signal, plazo]) : plazo;
+}
+
+/**
+ * Lee `tiles.json` con reintentos; si no llega, usa el último que sirvió en
+ * este navegador. `null` si tampoco hay: el mapa queda sin transacciones y lo
+ * avisa. Nunca se reemplaza por el conjunto completo desde la base, que
+ * dejaría sin servicio a los filtros y las estadísticas de todos.
+ */
+export async function fetchTilesManifest(signal?: AbortSignal): Promise<TilesManifest | null> {
+  for (const espera of ESPERAS_MS) {
+    if (espera) await new Promise((r) => setTimeout(r, espera));
+    if (signal?.aborted) return null;
+    try {
+      const r = await fetch(TILES_URL, { signal: conPlazo(signal), cache: 'no-cache' });
+      const raw: unknown = r.ok ? await r.json() : null;
+      const m = parseTilesManifest(raw);
+      if (m) {
+        guardarUltimo(raw);
+        return m;
+      }
+    } catch {
+      // Red, plazo o JSON inválido: siguiente intento.
+    }
+  }
+  return signal?.aborted ? null : leerUltimo(signal);
 }
 
 /** Tesela de origen para una tesela del mapa: la misma hasta z14, la z14 que la contiene sobre eso. */
@@ -122,8 +173,8 @@ export function recordarTeselas(search: string, almacen?: Pick<Storage, 'setItem
  * Capa de teselas activa: es el modo por defecto desde G4 (universo completo,
  * unas 460 mil transacciones, que como clúster pesarían ~130 MB). Se apaga con
  * `?teselas=0` en la pestaña o con `NEXT_PUBLIC_TRANSACCIONES_TESELAS=0` en el
- * despliegue (interruptor de emergencia). Si `tiles.json` falla, el mapa
- * vuelve solo al clúster.
+ * despliegue (interruptor de emergencia). Si `tiles.json` falla no
+ * se vuelve al clúster: ver `fetchTilesManifest`.
  */
 export function teselasPedidas(): boolean {
   if (process.env.NEXT_PUBLIC_TRANSACCIONES_TESELAS === '0') return false;

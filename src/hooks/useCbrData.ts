@@ -38,8 +38,10 @@ async function fetchPointsWithProgress(
  * (HTTP/2) y son disjuntas, así que concatenarlas da el conjunto completo.
  */
 const POINT_PARTS = 8;
+/** Partes a la vez: las 8 juntas dejaban sin conexiones a la base de lectura. */
+const PARTES_A_LA_VEZ = 2;
 
-/** Descarga las partes en paralelo; el avance es el de los bytes de todas. */
+/** Descarga las partes, de a `PARTES_A_LA_VEZ`; el avance es el de los bytes de todas. */
 async function fetchPointParts(
   suffix: string,
   signal: AbortSignal,
@@ -47,21 +49,30 @@ async function fetchPointParts(
 ): Promise<MapPoint[]> {
   const fracs = new Array<number>(POINT_PARTS).fill(0);
   const sep = suffix ? '&' : '?';
-  const parts = await Promise.all(
-    fracs.map((_, i) =>
-      fetchPointsWithProgress(`/api/points${suffix}${sep}part=${i}&parts=${POINT_PARTS}`, signal, (frac) => {
-        fracs[i] = frac;
-        onProgress(fracs.reduce((a, b) => a + b, 0) / POINT_PARTS);
-      }),
-    ),
-  );
+  const parts = new Array<MapPoint[]>(POINT_PARTS);
+  let siguiente = 0;
+  const bajar = async () => {
+    while (siguiente < POINT_PARTS) {
+      const i = siguiente++;
+      parts[i] = await fetchPointsWithProgress(
+        `/api/points${suffix}${sep}part=${i}&parts=${POINT_PARTS}`,
+        signal,
+        (frac) => {
+          fracs[i] = frac;
+          onProgress(fracs.reduce((a, b) => a + b, 0) / POINT_PARTS);
+        },
+      );
+    }
+  };
+  await Promise.all(Array.from({ length: PARTES_A_LA_VEZ }, bajar));
   return parts.flatMap((p) => (Array.isArray(p) ? p : []));
 }
 
 /**
- * Puntos para un juego de filtros. Sin filtros, la fuente principal es el
- * archivo estático publicado (`lib/points-snapshot.ts`) y /api/points solo el
- * respaldo si el archivo falla; con filtros, /api/points (el filtrado sigue en
+ * Puntos para un juego de filtros. Sin filtros, la única fuente es el archivo
+ * estático publicado (`lib/points-snapshot.ts`): si falla, es un error y no se
+ * pide el conjunto completo a la base (solo un despliegue sin archivo
+ * configurado usa /api/points). Con filtros, /api/points (el filtrado sigue en
  * el servidor). El archivo puede ir hasta un día detrás de la base: es el
  * mismo atraso que la copia de respaldo.
  */
@@ -72,14 +83,8 @@ async function fetchPoints(
   onProgress: (frac: number) => void,
 ): Promise<{ points: MapPoint[]; json?: Uint8Array }> {
   if (!debouncedQs && PUNTOS_URL) {
-    try {
-      const { points, json } = await fetchSnapshotPoints(PUNTOS_URL, signal, onProgress);
-      return { points, json };
-    } catch (err) {
-      if (signal.aborted) throw err;
-      console.warn('[points] archivo estático no disponible, uso /api/points:', (err as Error).message);
-      onProgress(0);
-    }
+    const { points, json } = await fetchSnapshotPoints(PUNTOS_URL, signal, onProgress);
+    return { points, json };
   }
   return { points: await fetchPointParts(suffix, signal, onProgress) };
 }
@@ -170,8 +175,8 @@ export function useCbrData(
   /**
    * `sinPuntos`: la capa de teselas dibuja el mapa, así que no se descarga el
    * conjunto de puntos (solo estadísticas y facetas). Con unas 460 mil
-   * transacciones el clúster pesaría ~130 MB. Si las teselas fallan, la página
-   * lo pasa a `false` y los puntos se piden como antes.
+   * transacciones el clúster pesaría ~130 MB. Sigue en `true` si las teselas
+   * fallan: el mapa queda sin transacciones y la página lo avisa.
    */
   { sinPuntos = false }: { sinPuntos?: boolean } = {},
 ) {

@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import type L from 'leaflet';
-import { teselasPedidas } from '@/lib/transacciones-manifest';
-import { fetchTilesManifest, TransaccionesLayer } from '@/lib/transacciones-tiles';
+import type { ManifiestoCargador } from '@/lib/total-cargador';
+import { TransaccionesLayer } from '@/lib/transacciones-tiles';
 
 /**
  * Capa de transacciones desde PMTiles: modo por defecto desde G4. Se apaga con
  * `?teselas=0` o con `NEXT_PUBLIC_TRANSACCIONES_TESELAS=0` (ver `teselasPedidas`).
  *
- * - `estado`: `off` (modo anterior, cluster), `pendiente` (leyendo
- *   `tiles.json`), `activa` (la capa reemplaza al cluster) o `fallo` (sin
- *   manifiesto válido: vuelve el cluster).
+ * - `manifiesto`: lo lee la página (una sola lectura de `tiles.json`) y de él
+ *   sale el estado: `off` (modo anterior, cluster), `pendiente`, `activa` (la
+ *   capa reemplaza al cluster) o `fallo` (sin manifiesto: no hay puntos que
+ *   dibujar y la página lo avisa).
  * - Los filtros se aplican en el navegador sobre la tesela, con un debounce de
  *   180 ms antes de redibujar: el canvas se repinta por CPU y un control de rango
  *   dispara muchos cambios seguidos.
@@ -21,43 +22,41 @@ export type EstadoTeselas = 'off' | 'pendiente' | 'activa' | 'fallo';
 const DEBOUNCE_FILTRO_MS = 180;
 
 export function useTransaccionesTiles({
+  manifiesto,
   mapRef,
   capaRef,
   showPoints,
   filtrosQs,
   reorderOverlays,
 }: {
+  manifiesto: ManifiestoCargador;
   mapRef: MutableRefObject<L.Map | null>;
   /** Lo lee `reorderOverlays` para dejar la capa al frente. */
   capaRef: MutableRefObject<TransaccionesLayer | null>;
   showPoints: boolean;
   filtrosQs: string;
   reorderOverlays: () => void;
-}): { estado: EstadoTeselas; count: number | null; aviso: string | null } {
-  const [estado, setEstado] = useState<EstadoTeselas>(() => (teselasPedidas() ? 'pendiente' : 'off'));
-  const [count, setCount] = useState<number | null>(null);
+}): { estado: EstadoTeselas; aviso: string | null } {
+  const estado: EstadoTeselas = typeof manifiesto === 'object' ? 'activa' : manifiesto;
   const [aviso, setAviso] = useState<string | null>(null);
   const qsRef = useRef(filtrosQs);
   useEffect(() => {
     qsRef.current = filtrosQs;
   }, [filtrosQs]);
 
-  // Manifiesto y capa: una vez por montaje.
+  // Capa: una por manifiesto. Va antes que los efectos que la usan.
   useEffect(() => {
-    if (estado !== 'pendiente') return;
-    const ctrl = new AbortController();
-    fetchTilesManifest(ctrl.signal).then((m) => {
-      if (ctrl.signal.aborted) return;
-      if (!m) return setEstado('fallo');
-      const capa = new TransaccionesLayer(m);
-      capa.setFiltro(qsRef.current);
-      capa.onAviso = setAviso;
-      capaRef.current = capa;
-      setCount(m.count);
-      setEstado('activa');
-    });
-    return () => ctrl.abort();
-  }, [estado, capaRef]);
+    if (typeof manifiesto !== 'object') return;
+    const capa = new TransaccionesLayer(manifiesto);
+    capa.setFiltro(qsRef.current);
+    capa.onAviso = setAviso;
+    capaRef.current = capa;
+    const map = mapRef.current;
+    return () => {
+      if (map?.hasLayer(capa)) map.removeLayer(capa);
+      if (capaRef.current === capa) capaRef.current = null;
+    };
+  }, [manifiesto, mapRef, capaRef]);
 
   // Visibilidad.
   useEffect(() => {
@@ -68,7 +67,7 @@ export function useTransaccionesTiles({
       capa.addTo(map);
       reorderOverlays();
     } else if (!showPoints && map.hasLayer(capa)) map.removeLayer(capa);
-  }, [mapRef, capaRef, showPoints, estado, reorderOverlays]);
+  }, [mapRef, capaRef, showPoints, manifiesto, estado, reorderOverlays]);
 
   // Filtros, con debounce.
   useEffect(() => {
@@ -78,15 +77,5 @@ export function useTransaccionesTiles({
     return () => window.clearTimeout(t);
   }, [capaRef, filtrosQs, estado]);
 
-  // Al desmontar, fuera del mapa.
-  useEffect(
-    () => () => {
-      const map = mapRef.current;
-      const capa = capaRef.current;
-      if (map && capa && map.hasLayer(capa)) map.removeLayer(capa);
-    },
-    [mapRef, capaRef],
-  );
-
-  return { estado, count, aviso: showPoints ? aviso : null };
+  return { estado, aviso: showPoints ? aviso : null };
 }

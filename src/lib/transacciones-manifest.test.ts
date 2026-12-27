@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { parseTilesManifest, propsAOrigen, propsAPunto, recordarTeselas, teselaOrigen } from '@/lib/transacciones-manifest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fetchTilesManifest, parseTilesManifest, propsAOrigen, propsAPunto, recordarTeselas, teselaOrigen } from '@/lib/transacciones-manifest';
 
 describe('parseTilesManifest', () => {
   const ok = { version: 1, token: '422459.20261123', count: 422459, file: 'transacciones-422459.20261123.pmtiles' };
@@ -67,5 +67,58 @@ describe('propsAOrigen', () => {
     expect(propsAOrigen({ id: 'abc-uuid', fuente: 'c' }))
       .toEqual({ id: 'abc-uuid', fuente: 'curada', calidad: null, corregida: false, edificio: false });
     expect(propsAOrigen({ id: 's-9', fuente: 's', ct: 'e' }).edificio).toBe(true);
+  });
+});
+
+describe('fetchTilesManifest', () => {
+  const ok = { version: 1, token: '100.20261227', count: 100, file: 'transacciones-100.20261227.pmtiles' };
+  let guardado: Map<string, string>;
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'Date'] });
+    guardado = new Map();
+    vi.stubGlobal('window', {
+      localStorage: {
+        getItem: (k: string) => guardado.get(k) ?? null,
+        setItem: (k: string, v: string) => void guardado.set(k, v),
+      },
+    });
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+  const leer = async () => {
+    const p = fetchTilesManifest();
+    await vi.advanceTimersByTimeAsync(10_000);
+    return p;
+  };
+  /** `tiles.json` caído; `archivo` es lo que responde el `.pmtiles`. */
+  const caido = (archivo: number) =>
+    vi.fn(async (url: string) => new Response(null, { status: url.endsWith('.json') ? 503 : archivo }));
+
+  it('reintenta antes de rendirse', async () => {
+    const f = vi.fn(async () => Response.json(ok)).mockRejectedValueOnce(new TypeError('red'));
+    vi.stubGlobal('fetch', f);
+    expect((await leer())?.token).toBe(ok.token);
+    expect(f).toHaveBeenCalledTimes(2);
+  });
+
+  it('sin tiles.json usa el último que sirvió, si su archivo sigue publicado', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json(ok)));
+    await leer();
+    vi.stubGlobal('fetch', caido(206));
+    expect((await leer())?.token).toBe(ok.token);
+    vi.stubGlobal('fetch', caido(404));
+    expect(await leer()).toBeNull();
+  });
+
+  it('descarta una copia de más de 7 días, y sin copia devuelve null', async () => {
+    vi.stubGlobal('fetch', caido(206));
+    expect(await leer()).toBeNull();
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json(ok)));
+    await leer();
+    vi.setSystemTime(Date.now() + 8 * 24 * 3600 * 1000);
+    vi.stubGlobal('fetch', caido(206));
+    expect(await leer()).toBeNull();
   });
 });

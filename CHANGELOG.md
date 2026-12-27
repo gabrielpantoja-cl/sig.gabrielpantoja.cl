@@ -143,6 +143,9 @@ versionado.
 
 ### Corregido
 
+- **Si falla el archivo del mapa, el sitio ya no pide todas las compraventas a la base.** Reintenta, usa el último mapa
+  que cargó en ese navegador y, si tampoco se puede, lo avisa con un botón «Reintentar». Las estadísticas, los filtros y
+  las demás capas siguen funcionando.
 - **Consultas que quedaban esperando para siempre.** Con la copia de respaldo activa, algunas estadísticas, filtros o
   puntos no llegaban nunca: el cliente encadenaba consultas en una misma conexión compartida. Ahora va una a la vez, y
   si la copia no contesta en 12 s se reintenta una vez en una conexión nueva.

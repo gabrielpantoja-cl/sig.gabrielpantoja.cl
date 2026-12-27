@@ -1,7 +1,7 @@
 import { FUENTE_TRANSACCIONES } from '@/lib/fuente-datos';
 import { enforce, corsHeaders, apiError } from '@/lib/security';
 import { getSql } from '@/lib/neon';
-import { parseTilesManifest, TILES_URL } from '@/lib/transacciones-manifest';
+import { leerManifiestoServidor } from '@/lib/tiles-manifest-server';
 import {
   DATASET_MAX_AGE_S,
   type DatasetVersion,
@@ -23,17 +23,8 @@ import {
  */
 
 async function desdeTeselas(): Promise<{ token: string; count: number; updated: string | null } | null> {
-  try {
-    const r = await fetch(TILES_URL, { next: { revalidate: DATASET_MAX_AGE_S } });
-    if (!r.ok) return null;
-    const raw = (await r.json()) as Record<string, unknown>;
-    const m = parseTilesManifest(raw);
-    if (!m) return null;
-    const gen = typeof raw.generatedAt === 'string' ? toIso(raw.generatedAt) : null;
-    return { token: m.token, count: m.count, updated: gen };
-  } catch {
-    return null;
-  }
+  const m = await leerManifiestoServidor(DATASET_MAX_AGE_S);
+  return m && { token: m.token, count: m.count, updated: m.generatedAt ? toIso(m.generatedAt) : null };
 }
 
 export async function OPTIONS(req: Request) {

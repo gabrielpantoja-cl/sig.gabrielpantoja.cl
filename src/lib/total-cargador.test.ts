@@ -18,7 +18,7 @@ describe('totalCargador', () => {
     expect(totalCargador(manifiesto, null)).toBe(422459);
   });
 
-  it('si tiles.json falla vuelve al total de /api/dataset', () => {
-    expect(totalCargador('fallo', 215402)).toBe(215402);
+  it('si tiles.json falla no anuncia un total que el mapa no dibuja', () => {
+    expect(totalCargador('fallo', 215402)).toBeNull();
   });
 });

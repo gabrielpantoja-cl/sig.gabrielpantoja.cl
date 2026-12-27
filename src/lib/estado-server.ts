@@ -6,7 +6,8 @@ import {
   type MarcaRespaldo,
   type Verificacion,
 } from '@/lib/estado';
-import { parseTilesManifest, TILES_URL, type TilesManifest } from '@/lib/transacciones-manifest';
+import { leerManifiestoServidor } from '@/lib/tiles-manifest-server';
+import type { TilesManifest } from '@/lib/transacciones-manifest';
 
 /**
  * Lee las verificaciones diarias del respaldo (ver `estado.ts`). Es una tabla
@@ -80,16 +81,7 @@ export async function obtenerGrilla(): Promise<GrillaRespaldo | null> {
  * mapa, que se publica aparte de la base y de su copia. `null` si no responde.
  */
 export async function obtenerManifiestoMapa(): Promise<TilesManifest | null> {
-  try {
-    const res = await fetch(TILES_URL, {
-      next: { revalidate: REVALIDAR_ESTADO_S },
-      signal: AbortSignal.timeout(5000),
-    });
-    return res.ok ? parseTilesManifest(await res.json()) : null;
-  } catch (error) {
-    console.error('Error leyendo tiles.json:', error);
-    return null;
-  }
+  return leerManifiestoServidor(REVALIDAR_ESTADO_S);
 }
 
 /**
