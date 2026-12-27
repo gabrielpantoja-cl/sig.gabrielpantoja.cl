@@ -139,7 +139,8 @@ Accesibilidad y mobile ([auditoría 2026-08](./historico/auditoria-ux-2026-08.md
 **Frontend, datos y rendimiento**
 
 - [ ] 🟡 Un 429 propio se informa como caída del organismo en los avisos de export.
-- [ ] 🟡 `/api/points` pesa ~61 MB: enviar solo coordenadas e id, o por viewport.
+- [ ] 🟡 `/api/points`: que el mapa deje de pedir los puntos de una comuna solo
+      para encuadrarla, y acotar las respuestas grandes sin romper el contrato.
 - [ ] 🟡 Calendario de refresco de las capas estáticas (revisar metadatos de la
       fuente y abrir un issue, sin descargar).
 - [ ] 🟡 Tests de los ETL (`scripts/build-*.mjs`) y esquema de `meta.json`
