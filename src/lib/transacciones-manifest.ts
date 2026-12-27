@@ -12,6 +12,8 @@ export interface TilesManifest {
   token: string;
   count: number;
   file: string;
+  /** Fecha de publicación (ISO). Informativa: si falta o no es válida, el manifiesto igual sirve. */
+  generatedAt?: string;
 }
 
 const ARCHIVO = /^transacciones-(\d+\.\d+)\.pmtiles$/;
@@ -24,7 +26,13 @@ export function parseTilesManifest(raw: unknown): TilesManifest | null {
   const match = ARCHIVO.exec(m.file);
   if (!match || match[1] !== m.token) return null;
   if (typeof m.count !== 'number' || !Number.isInteger(m.count) || m.count <= 0) return null;
-  return { token: m.token, count: m.count, file: m.file };
+  const fechaOk = typeof m.generatedAt === 'string' && Number.isFinite(Date.parse(m.generatedAt));
+  return {
+    token: m.token,
+    count: m.count,
+    file: m.file,
+    ...(fechaOk && { generatedAt: m.generatedAt as string }),
+  };
 }
 
 export async function fetchTilesManifest(signal?: AbortSignal): Promise<TilesManifest | null> {

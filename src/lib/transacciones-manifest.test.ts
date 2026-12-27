@@ -6,6 +6,15 @@ describe('parseTilesManifest', () => {
   it('acepta el manifiesto del publicador', () => {
     expect(parseTilesManifest(ok)).toEqual({ token: ok.token, count: ok.count, file: ok.file });
   });
+  it('lleva la fecha de publicación solo si es válida, sin rechazar el manifiesto', () => {
+    const generatedAt = '2026-12-11T13:26:04Z';
+    expect(parseTilesManifest({ ...ok, generatedAt })?.generatedAt).toBe(generatedAt);
+    for (const mala of ['ayer', 5, null]) {
+      const m = parseTilesManifest({ ...ok, generatedAt: mala });
+      expect(m?.count).toBe(ok.count);
+      expect(m).not.toHaveProperty('generatedAt');
+    }
+  });
   it('rechaza nombres que no llevan el mismo token o salen de la carpeta', () => {
     expect(parseTilesManifest({ ...ok, file: 'transacciones-1.2.pmtiles' })).toBeNull();
     expect(parseTilesManifest({ ...ok, file: '../otro/transacciones-422459.20261123.pmtiles' })).toBeNull();

@@ -12,10 +12,11 @@ muestra CPU, conexiones ni dónde se guardan los respaldos.
 | Bloque | Origen |
 |---|---|
 | Estado general (al día / falla / atrasado / no disponible) | Última verificación diaria (`resumirEstado`) |
-| Transacciones, comunas, período, último ingreso | Última verificación **exitosa** |
+| «En el mapa»: total y fecha de publicación | `tiles.json` (lo que dibuja el mapa); «—» si no responde |
+| «En la copia de respaldo»: transacciones, comunas, período, último ingreso | Última verificación **exitosa** |
 | Copia restaurada en el mapa (micro visor) | `/api/estado/grilla`: la copia restaurada agrupada en celdas de 0,1° (~10 km) |
 | Historial de 30 días | Una casilla por día en hora de Chile: verificado, falló o sin registro |
-| Transacciones por año y por región | Agregados de la última verificación exitosa |
+| Transacciones por año y por región | Agregados de la última verificación exitosa. Reflejan la cobertura de los datos, no el tamaño del mercado, y la página lo dice |
 | «Cómo cuidamos los datos» | Texto fijo |
 
 Niveles (`src/lib/estado.ts`):
@@ -33,7 +34,9 @@ Cada día un proceso externo al SIG restaura el respaldo de la base de
 transacciones en una base independiente, compara los conteos y publica **una
 fila de agregados** en la tabla `estado_respaldo` de esa base. La tabla es de
 solo lectura pública (RLS + `SELECT` para el rol anónimo) y nunca contiene filas
-de transacciones ni el motivo de un error.
+de transacciones ni el motivo de un error. Por eso la página dice «no se pudo
+verificar» y no afirma una causa ni que el respaldo esté dañado: para
+distinguirlos, el registro tendría que publicar un código de motivo.
 
 El SIG la lee por la API REST de esa base con una **clave publicable**
 (`src/lib/estado-server.ts`), con caché de 15 minutos; `/estado` se regenera por

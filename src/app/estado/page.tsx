@@ -42,10 +42,10 @@ const NIVELES: Record<NivelEstado, { titulo: string; color: string; detalle: str
     detalle: 'El respaldo de hoy se restauró en una base independiente y sus conteos coinciden.',
   },
   falla: {
-    titulo: 'La última verificación del respaldo falló',
+    titulo: 'No se pudo verificar el último respaldo',
     color: 'hsl(0 65% 48%)',
     detalle:
-      'Ya está en revisión. Los datos publicados no cambian y se conserva el último respaldo verificado.',
+      'La verificación diaria no terminó bien y el registro no indica la causa: no significa por sí solo que el respaldo esté dañado. Los datos publicados no cambian y se conserva el último respaldo verificado.',
   },
   atrasado: {
     titulo: 'La verificación diaria está atrasada',
@@ -62,7 +62,7 @@ const NIVELES: Record<NivelEstado, { titulo: string; color: string; detalle: str
 const AMBAR = 'hsl(38 90% 45%)';
 const ROJO = 'hsl(0 65% 48%)';
 
-/** Qué atiende el mapa. `desconocida` no se muestra: no hay nada que afirmar. */
+/** Qué base atiende las consultas (los puntos del mapa salen de las teselas). `desconocida` no se muestra: no hay nada que afirmar. */
 const SERVICIO: Record<Exclude<FuenteServicio, 'desconocida'>, {
   base: string;
   ficha: string;
@@ -100,7 +100,7 @@ function hace(iso: string, ahora: number): string {
 }
 
 export default async function EstadoPage() {
-  const { filas, marca, ahora } = await leerEstado();
+  const { filas, marca, mapa, ahora } = await leerEstado();
   const { nivel, ultima, ultimaOk } = resumirEstado(filas, ahora);
   const nivelInfo = NIVELES[nivel];
   const { fuente, desde: servicioDesde } = estadoServicio(marca);
@@ -152,8 +152,9 @@ export default async function EstadoPage() {
               Funcionando con la copia de respaldo
             </p>
             <p className="mt-1 opacity-80">
-              La base principal no está respondiendo. Las estadísticas, los filtros, el mapa de
-              calor y los comparables salen de la última copia
+              La base principal no está respondiendo. Los puntos del mapa no cambian, porque se
+              publican aparte. Las estadísticas, las opciones de los filtros, el mapa de calor y
+              los comparables salen de la última copia
               {ultimaOk?.referenciales != null &&
                 `, que tiene ${fmtNumero.format(ultimaOk.referenciales)} transacciones`}
               . Puede tener menos registros que la base principal: no cites sus totales ni sus
@@ -184,28 +185,56 @@ export default async function EstadoPage() {
         )}
       </section>
 
+      <section className="mt-8">
+        <h2 className="text-xs font-semibold uppercase tracking-wide opacity-50">En el mapa</h2>
+        <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+          <Cifra etiqueta="Transacciones" valor={mapa ? fmtNumero.format(mapa.count) : '—'} />
+          <Cifra
+            etiqueta="Publicado"
+            valor={mapa?.generatedAt ? fmtFecha.format(Date.parse(mapa.generatedAt)) : '—'}
+          />
+        </div>
+        <p className="mt-2 text-xs opacity-60">
+          {mapa
+            ? 'Es el total de puntos que dibuja el mapa sin filtros.'
+            : 'No se pudo leer el total publicado por ahora.'}
+        </p>
+      </section>
+
       {ultimaOk && (
-        <section className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
-          <Cifra
-            etiqueta="Transacciones"
-            valor={ultimaOk.referenciales != null ? fmtNumero.format(ultimaOk.referenciales) : '—'}
-          />
-          <Cifra
-            etiqueta="Comunas"
-            valor={ultimaOk.comunas != null ? fmtNumero.format(ultimaOk.comunas) : '—'}
-          />
-          <Cifra
-            etiqueta="Período"
-            valor={
-              ultimaOk.anio_min != null && ultimaOk.anio_max != null
-                ? `${ultimaOk.anio_min}–${ultimaOk.anio_max}`
-                : '—'
-            }
-          />
-          <Cifra
-            etiqueta="Último ingreso"
-            valor={ultimaOk.ultimo_ingreso ? fmtFecha.format(Date.parse(ultimaOk.ultimo_ingreso)) : '—'}
-          />
+        <section className="mt-8">
+          <h2 className="text-xs font-semibold uppercase tracking-wide opacity-50">
+            En la copia de respaldo
+          </h2>
+          <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+            <Cifra
+              etiqueta="Transacciones"
+              valor={ultimaOk.referenciales != null ? fmtNumero.format(ultimaOk.referenciales) : '—'}
+            />
+            <Cifra
+              etiqueta="Comunas"
+              valor={ultimaOk.comunas != null ? fmtNumero.format(ultimaOk.comunas) : '—'}
+            />
+            <Cifra
+              etiqueta="Período"
+              valor={
+                ultimaOk.anio_min != null && ultimaOk.anio_max != null
+                  ? `${ultimaOk.anio_min}–${ultimaOk.anio_max}`
+                  : '—'
+              }
+            />
+            <Cifra
+              etiqueta="Último ingreso"
+              valor={ultimaOk.ultimo_ingreso ? fmtFecha.format(Date.parse(ultimaOk.ultimo_ingreso)) : '—'}
+            />
+          </div>
+          <p className="mt-2 text-xs opacity-60">
+            Copia verificada el {fmtFecha.format(Date.parse(ultimaOk.verificado_en))}.
+            {mapa &&
+              ultimaOk.referenciales != null &&
+              ultimaOk.referenciales < mapa.count &&
+              ' Tiene menos transacciones que el mapa: se actualizan por separado y la copia no las incluye todas.'}
+          </p>
         </section>
       )}
 
@@ -218,7 +247,7 @@ export default async function EstadoPage() {
             <dl className="mt-4 space-y-2 rounded-lg border border-border p-3 text-xs  md:text-sm">
               <div>
                 <dt className="text-[0.7rem] uppercase tracking-wide opacity-55">
-                  Transacciones del mapa
+                  Estadísticas, mapa de calor y comparables
                 </dt>
                 <dd className="mt-0.5 flex items-center gap-2">
                   <span
@@ -257,8 +286,9 @@ export default async function EstadoPage() {
       {porAnio.length > 0 && (
         <section className="mt-8">
           <h2 className="text-xs font-semibold uppercase tracking-wide opacity-50">
-            Transacciones por año
+            Transacciones por año · copia de respaldo
           </h2>
+          <NotaCobertura />
           <BarrasVerticales barras={porAnio} anioEnCurso={anioChile(ahora)} />
           {porAnio.some((b) => b.etiqueta === String(anioChile(ahora))) && (
             <p className="mt-1 text-[0.7rem] opacity-55">
@@ -271,8 +301,9 @@ export default async function EstadoPage() {
       {porRegion.length > 0 && (
         <section className="mt-8">
           <h2 className="text-xs font-semibold uppercase tracking-wide opacity-50">
-            Transacciones por región
+            Transacciones por región · copia de respaldo
           </h2>
+          <NotaCobertura />
           <BarrasHorizontales barras={porRegion} />
         </section>
       )}
@@ -312,6 +343,14 @@ export default async function EstadoPage() {
   );
 }
 
+function NotaCobertura() {
+  return (
+    <p className="mt-1 text-xs opacity-60">
+      Muestra la cobertura de los datos, no el tamaño del mercado.
+    </p>
+  );
+}
+
 function Cifra({ etiqueta, valor }: { etiqueta: string; valor: string }) {
   return (
     <div className="rounded-lg border border-border p-3 ">
@@ -323,7 +362,7 @@ function Cifra({ etiqueta, valor }: { etiqueta: string; valor: string }) {
 
 const TEXTO_DIA: Record<DiaHistorial['estado'], string> = {
   ok: 'verificado',
-  falla: 'falló',
+  falla: 'no se pudo verificar',
   'sin-registro': 'sin registro',
   'antes-del-inicio': 'antes del inicio de las verificaciones',
 };
@@ -341,7 +380,7 @@ function fondoDia(e: DiaHistorial['estado']): string {
 
 const LEYENDA: { estado: DiaHistorial['estado']; texto: string }[] = [
   { estado: 'ok', texto: 'Verificado' },
-  { estado: 'falla', texto: 'Falló' },
+  { estado: 'falla', texto: 'No se pudo verificar' },
   { estado: 'sin-registro', texto: 'Sin registro' },
   { estado: 'antes-del-inicio', texto: 'Antes del inicio' },
 ];
@@ -391,7 +430,7 @@ function BarrasVerticales({ barras, anioEnCurso }: { barras: Barra[]; anioEnCurs
   const max = Math.max(...barras.map((b) => b.valor), 1);
   const enCurso = String(anioEnCurso);
   return (
-    <div className="mt-3 flex h-44 items-end gap-1.5" role="list">
+    <div className="mt-3 flex h-44 items-end gap-1 sm:gap-1.5" role="list">
       {barras.map((b) => (
         <div
           key={b.etiqueta}
@@ -412,8 +451,8 @@ function BarrasVerticales({ barras, anioEnCurso }: { barras: Barra[]; anioEnCurs
               opacity: b.etiqueta === enCurso ? 0.45 : 1,
             }}
           />
-          <span className="w-full shrink-0 truncate text-center text-[0.6rem] opacity-60">
-            {b.etiqueta.startsWith('Antes') ? b.etiqueta.replace('Antes de ', '<') : `’${b.etiqueta.slice(2)}`}
+          <span className="shrink-0 whitespace-nowrap text-center text-[0.6rem] opacity-60">
+            {b.etiqueta.startsWith('Antes') ? `<’${b.etiqueta.slice(-2)}` : `’${b.etiqueta.slice(2)}`}
             {b.etiqueta === enCurso && '*'}
           </span>
         </div>

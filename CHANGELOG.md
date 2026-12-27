@@ -130,6 +130,10 @@ versionado.
 
 ### Corregido
 
+- **`/estado` ya no confunde el mapa con la copia de respaldo.** Cada total va por separado y con su fecha. Una
+  verificación fallida dice «no se pudo verificar», sin dar a entender que el respaldo está dañado, y los gráficos por
+  año y región aclaran que muestran la cobertura de los datos, no el tamaño del mercado. En el celular ya no se corta
+  la primera etiqueta del gráfico por año.
 - El botón «Buscar y filtrar» del celular ya no muestra el conteo de transacciones: con la base de respaldo activa no coincidía
   con lo que dibuja el mapa.
 - **El PNG ya no corta las fuentes de atribución**: con muchas capas encendidas los créditos se reparten en varias
