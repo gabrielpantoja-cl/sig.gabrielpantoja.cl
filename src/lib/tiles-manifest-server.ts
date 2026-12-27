@@ -4,7 +4,7 @@ import { parseTilesManifest, TILES_URL, type TilesManifest } from '@/lib/transac
 const PLAZO_MS = 5_000;
 
 /**
- * `tiles.json` leído desde el servidor (`/api/dataset` y `/estado`). `null` si
+ * `tiles.json` leído desde el servidor (`/api/dataset`; `/estado` lo lee en el navegador). `null` si
  * no llega o no es válido, siempre con el motivo en el registro: una lectura
  * que fallaba callada dejó a `/estado` sin total y nadie supo por qué.
  */

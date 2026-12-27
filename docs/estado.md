@@ -11,9 +11,9 @@ muestra CPU, conexiones ni dónde se guardan los respaldos.
 
 | Bloque | Origen |
 |---|---|
-| Arriba: si el sitio funciona (normal / con la copia / sin comprobar) | `situacionSitio`: último evento de servicio y `tiles.json` |
+| Arriba: si el sitio funciona (normal / con la copia / sin comprobar) | `situacionSitio`: último evento de servicio y `tiles.json`, leído en el navegador |
 | Línea secundaria «Último respaldo verificado», con detalle desplegable | Última verificación diaria (`resumirEstado`) |
-| «En el mapa»: total y fecha de publicación | `tiles.json` (lo que dibuja el mapa); «—» si no responde |
+| «En el mapa»: total y fecha de publicación | `tiles.json` (lo que dibuja el mapa), leído en el navegador (`EstadoSitio.tsx`): la protección antibots del dominio de datos rechaza al servidor; «—» si no responde |
 | «En la copia de respaldo»: transacciones, comunas, período, último ingreso | Última verificación **exitosa** |
 | Copia restaurada en el mapa (micro visor) | `/api/estado/grilla`: la copia restaurada agrupada en celdas de 0,1° (~10 km) |
 | Historial de 30 días | Una casilla por día en hora de Chile: verificado, falló o sin registro |

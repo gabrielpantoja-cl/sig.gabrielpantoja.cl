@@ -8,15 +8,20 @@ import {
   historialDiario,
   INICIO_VERIFICACIONES,
   resumirEstado,
-  situacionSitio,
   type Barra,
   type DiaHistorial,
   type FuenteServicio,
   type NivelEstado,
-  type SituacionSitio,
 } from '@/lib/estado';
 import { leerEstado } from '@/lib/estado-server';
 import EstadoMapa from '@/components/EstadoMapa';
+import {
+  Cifra,
+  CifrasMapa,
+  NotaCopiaMenor,
+  ProveedorMapaPublicado,
+  TitularSitio,
+} from '@/components/EstadoSitio';
 
 /**
  * /estado — salud de los datos de transacciones CBR: si el respaldo diario se
@@ -40,29 +45,7 @@ const ACENTO = 'hsl(153 28% 35%)';
 const AMBAR = 'hsl(38 90% 45%)';
 const GRIS = 'hsl(0 0% 55%)';
 
-/**
- * Arriba va lo que nota quien usa el mapa. No hay rojo: el registro no anota
- * caídas totales ni si un respaldo está dañado, y no se afirma lo que no se sabe.
- */
-const SITUACION: Record<SituacionSitio, { titulo: string; color: string; frase: string }> = {
-  normal: {
-    titulo: 'El mapa y las estadísticas funcionan con normalidad',
-    color: ACENTO,
-    frase: 'La base principal está respondiendo.',
-  },
-  copia: {
-    titulo: 'Funcionando con la copia de respaldo',
-    color: AMBAR,
-    frase: 'El mapa se ve completo, pero las estadísticas pueden estar incompletas: no las cites por ahora.',
-  },
-  'sin-comprobar': {
-    titulo: 'Estado no disponible por ahora',
-    color: GRIS,
-    frase: 'No se pudo comprobar el funcionamiento del sitio. No significa que esté caído.',
-  },
-};
-
-/** La verificación del respaldo: línea secundaria, nunca roja (ver arriba). */
+/** La verificación del respaldo: línea secundaria, nunca roja: una verificación fallida no es un respaldo dañado. */
 const NIVELES: Record<NivelEstado, { color: string; detalle: string }> = {
   'al-dia': {
     color: ACENTO,
@@ -123,17 +106,16 @@ function hace(iso: string, ahora: number): string {
 }
 
 export default async function EstadoPage() {
-  const { filas, marca, mapa, ahora } = await leerEstado();
+  const { filas, marca, ahora } = await leerEstado();
   const { nivel, ultima, ultimaOk } = resumirEstado(filas, ahora);
   const nivelInfo = NIVELES[nivel];
   const { fuente, desde: servicioDesde } = estadoServicio(marca);
-  const situacion = situacionSitio(fuente, mapa !== null);
-  const sitio = SITUACION[situacion];
   const historial = historialDiario(filas, ahora, DIAS_HISTORIAL, INICIO_VERIFICACIONES);
   const porAnio = barrasPorAnio(ultimaOk?.por_anio ?? null, ANIOS_GRAFICO);
   const porRegion = barrasPorRegion(ultimaOk?.por_region ?? null);
 
   return (
+    <ProveedorMapaPublicado>
     <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 md:px-6 md:py-10">
       <header className="flex items-center justify-between gap-4 border-b border-border pb-4 ">
         <div>
@@ -154,16 +136,8 @@ export default async function EstadoPage() {
         className="mt-6 rounded-lg border border-border p-4 "
         aria-live="polite"
       >
-        <div className="flex items-center gap-3">
-          <span
-            className="h-3 w-3 shrink-0 rounded-full"
-            style={{ background: sitio.color }}
-            aria-hidden="true"
-          />
-          <h2 className="text-base font-medium">{sitio.titulo}</h2>
-        </div>
-        <p className="mt-2 text-sm opacity-75">{sitio.frase}</p>
-        {situacion === 'copia' && (
+        <TitularSitio fuente={fuente} />
+        {fuente === 'respaldo' && (
           <Detalle resumen="Ver detalle">
             <p>
               La base principal no está respondiendo. Los puntos del mapa no cambian, porque se
@@ -210,18 +184,7 @@ export default async function EstadoPage() {
 
       <section className="mt-8">
         <h2 className="text-xs font-semibold uppercase tracking-wide opacity-50">En el mapa</h2>
-        <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
-          <Cifra etiqueta="Transacciones" valor={mapa ? fmtNumero.format(mapa.count) : '—'} />
-          <Cifra
-            etiqueta="Publicado"
-            valor={mapa?.generatedAt ? fmtFecha.format(Date.parse(mapa.generatedAt)) : '—'}
-          />
-        </div>
-        <p className="mt-2 text-xs opacity-60">
-          {mapa
-            ? 'Es el total de puntos que dibuja el mapa sin filtros.'
-            : 'No se pudo leer el total publicado por ahora.'}
-        </p>
+        <CifrasMapa />
       </section>
 
       {ultimaOk && (
@@ -253,10 +216,7 @@ export default async function EstadoPage() {
           </div>
           <p className="mt-2 text-xs opacity-60">
             Copia verificada el {fmtFecha.format(Date.parse(ultimaOk.verificado_en))}.
-            {mapa &&
-              ultimaOk.referenciales != null &&
-              ultimaOk.referenciales < mapa.count &&
-              ' Tiene menos transacciones que el mapa: se actualizan por separado y la copia no las incluye todas.'}
+            <NotaCopiaMenor enCopia={ultimaOk.referenciales} />
           </p>
         </section>
       )}
@@ -356,6 +316,7 @@ export default async function EstadoPage() {
         </p>
       </section>
     </main>
+    </ProveedorMapaPublicado>
   );
 }
 
@@ -376,15 +337,6 @@ function NotaCobertura() {
     <p className="mt-1 text-xs opacity-60">
       Muestra la cobertura de los datos, no el tamaño del mercado.
     </p>
-  );
-}
-
-function Cifra({ etiqueta, valor }: { etiqueta: string; valor: string }) {
-  return (
-    <div className="rounded-lg border border-border p-3 ">
-      <p className="text-[0.7rem] uppercase tracking-wide opacity-55">{etiqueta}</p>
-      <p className="mt-1 text-lg font-semibold tabular-nums">{valor}</p>
-    </div>
   );
 }
 

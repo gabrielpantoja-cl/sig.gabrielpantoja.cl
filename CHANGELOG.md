@@ -149,6 +149,8 @@ versionado.
 
 ### Corregido
 
+- **`/estado` vuelve a mostrar el total del mapa y si el sitio funciona.** Ahora lee `tiles.json` desde el navegador, igual
+  que el mapa; el servidor tenía el acceso bloqueado y la página decía «Estado no disponible».
 - **`/estado` y `/api/health` vuelven a decir qué base atiende.** Desde el 27 de diciembre la marca no se anotaba y
   quedaba fija en «respaldo».
 - **Filtros y estadísticas ya no mezclan dos conjuntos.** Un corte de un instante mandaba las consultas a la copia, más

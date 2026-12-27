@@ -6,8 +6,6 @@ import {
   type MarcaRespaldo,
   type Verificacion,
 } from '@/lib/estado';
-import { leerManifiestoServidor } from '@/lib/tiles-manifest-server';
-import type { TilesManifest } from '@/lib/transacciones-manifest';
 
 /**
  * Lee las verificaciones diarias del respaldo (ver `estado.ts`). Es una tabla
@@ -77,29 +75,19 @@ export async function obtenerGrilla(): Promise<GrillaRespaldo | null> {
 }
 
 /**
- * Manifiesto de las teselas (`tiles.json`): total y fecha de lo que dibuja el
- * mapa, que se publica aparte de la base y de su copia. `null` si no responde.
- */
-export async function obtenerManifiestoMapa(): Promise<TilesManifest | null> {
-  return leerManifiestoServidor(REVALIDAR_ESTADO_S);
-}
-
-/**
- * Verificaciones, manifiesto del mapa y la hora de lectura. La hora se toma aquí y no en el
+ * Verificaciones, eventos de servicio y la hora de lectura. La hora se toma aquí y no en el
  * componente: en ISR es la hora del render, que se repite cada 15 min.
  */
 export async function leerEstado(): Promise<{
   filas: Verificacion[] | null;
   marca: MarcaRespaldo;
-  mapa: TilesManifest | null;
   ahora: number;
 }> {
-  const [filas, marca, mapa] = await Promise.all([
+  const [filas, marca] = await Promise.all([
     obtenerVerificaciones(),
     obtenerMarcaRespaldo(),
-    obtenerManifiestoMapa(),
   ]);
-  return { filas, marca, mapa, ahora: Date.now() };
+  return { filas, marca, ahora: Date.now() };
 }
 
 /**
